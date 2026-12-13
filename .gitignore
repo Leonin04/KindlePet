@@ -1,0 +1,4 @@
+.local-koreader/
+__pycache__/
+*.pyc
+dist/

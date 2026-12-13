@@ -1,0 +1,34 @@
+name: Release KindlePet Plugin
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package kindlepet.koplugin.zip
+        run: bash tools/package_release.sh
+
+      - name: Create or update GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/kindlepet.koplugin.zip
+          generate_release_notes: true
+
+      - name: Upload workflow artifact
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        uses: actions/upload-artifact@v4
+        with:
+          name: kindlepet.koplugin
+          path: dist/kindlepet.koplugin.zip

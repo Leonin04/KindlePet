@@ -1,0 +1,223 @@
+local Dispatcher = require("dispatcher")
+local InfoMessage = require("ui/widget/infomessage")
+local UIManager = require("ui/uimanager")
+local WidgetContainer = require("ui/widget/container/widgetcontainer")
+local logger = require("logger")
+
+local Engine = require("kindlepet/engine")
+local I18n = require("kindlepet/i18n")
+local PetScreen = require("kindlepet/pet_screen")
+local ReadingTracker = require("kindlepet/reading_tracker")
+local Storage = require("kindlepet/storage")
+
+local PLUGIN_DIR = (debug.getinfo(1, "S").source:match("^@(.*/)") or "")
+
+local KindlePet = WidgetContainer:extend{
+    name = "kindlepet",
+    is_doc_only = false,
+}
+
+function KindlePet:init()
+    self.tracker = ReadingTracker:new()
+    self.last_reward_check_ts = 0
+    self.doc_active = false
+    self._bookshelf_refresh = nil
+
+    self.ui.menu:registerToMainMenu(self)
+    self:onDispatcherRegisterActions()
+end
+
+function KindlePet:registerBookshelfRefresh(fn)
+    if type(fn) == "function" then
+        self._bookshelf_refresh = fn
+    end
+end
+
+function KindlePet:notifyBookshelfRefresh()
+    if type(self._bookshelf_refresh) == "function" then
+        pcall(self._bookshelf_refresh)
+    end
+end
+
+function KindlePet:onDispatcherRegisterActions()
+    Dispatcher:registerAction("kindlepet_open", {
+        category = "none",
+        event = "OpenKindlePet",
+        title = "KindlePet",
+        general = true,
+    })
+end
+
+function KindlePet:addToMainMenu(menu_items)
+    menu_items.kindlepet = {
+        text = "KindlePet",
+        sorting_hint = "tools",
+        keep_menu_open = true,
+        callback = function(touchmenu_instance)
+            if touchmenu_instance then
+                touchmenu_instance:closeMenu()
+            end
+            self:onOpenKindlePet()
+        end,
+    }
+end
+
+function KindlePet:showReadingToast(message)
+    local shown = false
+    local ok, Notification = pcall(require, "ui/widget/notification")
+    if ok and Notification and Notification.notify then
+        local notify_ok = pcall(function()
+            Notification:notify(message)
+        end)
+        shown = notify_ok
+    end
+    if not shown then
+        UIManager:show(InfoMessage:new{
+            text = message,
+            timeout = 3,
+        })
+    end
+end
+
+function KindlePet:formatFoodList(lang, food_ids)
+    local names = {}
+    for _, fid in ipairs(food_ids) do
+        local food = Engine.FOODS[fid]
+        if food then
+            table.insert(names, I18n.t(lang, food.name_key))
+        end
+    end
+    return table.concat(names, ", ")
+end
+
+function KindlePet:syncReadingState(delta_seconds, show_toast)
+    local now = os.time()
+    local state = Storage.load(now)
+    local added = ReadingTracker.addFallbackSeconds(state, delta_seconds, now)
+
+    local today_key, yesterday_key = ReadingTracker.getDateKeys(now)
+    local today_secs, source = ReadingTracker.getTodaySeconds(state, now)
+    local prev_credited = state.reading.last_credited_minutes or 0
+
+    local reward_info = Engine.syncReadingAndGrantRewards(state, today_secs, today_key, yesterday_key, now)
+    local tick_events = Engine.tick(state, now)
+
+    local needs_save = added
+        or reward_info.changed
+        or (state.reading.last_credited_minutes ~= prev_credited)
+        or tick_events.died
+        or (tick_events.evolved_to ~= nil)
+
+    if needs_save then
+        Storage.save(state)
+        self:notifyBookshelfRefresh()
+    end
+
+    if show_toast then
+        local lang = I18n.resolveLanguage(state.settings.language)
+        if reward_info.goal_just_completed then
+            local food_str = self:formatFoodList(lang, reward_info.foods_granted)
+            local msg = I18n.t(lang, "reading_toast_goal", food_str)
+            if reward_info.streak_bonus_food then
+                msg = msg .. I18n.t(
+                    lang,
+                    "reading_streak_bonus",
+                    reward_info.streak_days,
+                    I18n.t(lang, Engine.FOODS[reward_info.streak_bonus_food].name_key)
+                )
+            end
+            self:showReadingToast(msg)
+        elseif #reward_info.extra_foods > 0 then
+            local extra_str = self:formatFoodList(lang, reward_info.extra_foods)
+            self:showReadingToast(I18n.t(lang, "reading_toast_extra", extra_str))
+        end
+    end
+
+    return state, today_secs, source, reward_info, tick_events
+end
+
+function KindlePet:onReaderReady()
+    self.doc_active = true
+    self.tracker:onSessionStart(os.time())
+end
+
+function KindlePet:onPageUpdate()
+    local now = os.time()
+    local delta = self.tracker:onActivity(now)
+    if (now - self.last_reward_check_ts) >= 60 or delta >= 30 then
+        self.last_reward_check_ts = now
+        self:syncReadingState(delta, true)
+    elseif delta > 0 then
+        local state = Storage.load(now)
+        if ReadingTracker.addFallbackSeconds(state, delta, now) then
+            Storage.save(state)
+        end
+    end
+end
+
+function KindlePet:onSuspend()
+    if self.doc_active then
+        local delta = self.tracker:onSessionPause(os.time())
+        self:syncReadingState(delta, false)
+    end
+end
+
+function KindlePet:onResume()
+    if self.doc_active then
+        self.tracker:onSessionStart(os.time())
+    end
+end
+
+function KindlePet:onCloseDocument()
+    if self.doc_active then
+        self.doc_active = false
+        local delta = self.tracker:onSessionPause(os.time())
+        self:syncReadingState(delta, false)
+    end
+end
+
+function KindlePet:onOpenKindlePet()
+    local delta = 0
+    if self.doc_active then
+        delta = self.tracker:onActivity(os.time())
+    end
+
+    local state, today_secs, source, reward_info, tick_events = self:syncReadingState(delta, false)
+    Storage.save(state)
+
+    local lang = I18n.resolveLanguage(state.settings.language)
+    local initial_caption
+    if tick_events.evolved_to then
+        local stage_name = I18n.t(lang, Engine.getStageLabelKey(state.pet))
+        initial_caption = I18n.t(lang, "status_evolved", state.pet.name, stage_name)
+    elseif reward_info.goal_just_completed then
+        local msg = I18n.t(lang, "reading_reward_banner", self:formatFoodList(lang, reward_info.foods_granted))
+        if reward_info.streak_bonus_food then
+            msg = msg .. I18n.t(
+                lang,
+                "reading_streak_bonus",
+                reward_info.streak_days,
+                I18n.t(lang, Engine.FOODS[reward_info.streak_bonus_food].name_key)
+            )
+        end
+        initial_caption = msg
+    elseif #reward_info.extra_foods > 0 then
+        initial_caption = I18n.t(lang, "reading_extra_banner", self:formatFoodList(lang, reward_info.extra_foods))
+    end
+
+    local screen = PetScreen:new{
+        plugin_dir = PLUGIN_DIR,
+        state = state,
+        today_seconds = today_secs,
+        reading_source = source,
+        initial_caption = initial_caption,
+        on_state_changed = function()
+            self:notifyBookshelfRefresh()
+        end,
+    }
+    UIManager:show(screen)
+    UIManager:setDirty(screen, "full")
+    return true
+end
+
+return KindlePet
