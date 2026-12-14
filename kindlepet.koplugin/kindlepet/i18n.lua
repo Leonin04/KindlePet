@@ -16,6 +16,7 @@ local STRINGS = {
         species_chicken = "Gallina",
         species_frog = "Rana",
         species_axolotl = "Ajolote",
+        species_squirrel = "Ardilla",
         header_species_stage = "%s (%s)",
         age_days_one = "1 día",
         age_days_many = "%d días",
@@ -77,10 +78,18 @@ local STRINGS = {
         -- Foods
         food_apple = "Manzana",
         food_onigiri = "Onigiri",
+        food_burger = "Hamburguesa",
         food_ramen = "Ramen",
+        food_icecream = "Helado",
         food_cake = "Pastel",
         food_tea = "Té verde",
         feed_title = "Despensa de comida",
+        feed_card_qty = "x%d",
+        feed_card_hunger = "+%d Hambre",
+        feed_card_mood = "+%d Ánimo",
+        feed_card_hygiene = "+%d Hig.",
+        feed_card_hint = "Toca una comida para dársela a %s",
+        feed_empty_short = "Sin comida: lee %d min más para ganar comida.",
         feed_item_label = "%s (x%d)  +%d Hambre, +%d Ánimo",
         feed_item_label_hyg = "%s (x%d)  +%d Hambre, +%d Ánimo, +%d Higiene",
         feed_empty = "No te queda comida en la despensa.\n\nLee %d min más hoy para completar tu objetivo diario (%d min) y ganar entre 1 y 3 comidas al azar.",
@@ -110,6 +119,28 @@ local STRINGS = {
         source_session = "Contador interno de sesión",
         setting_reset = "Reiniciar mascota (nuevo huevo)",
         setting_reset_confirm = "¿Seguro que quieres reiniciar y empezar un nuevo huevo? La mascota actual pasará al historial si ya nació.",
+        setting_instructions = "Instrucciones / Cómo jugar",
+        setting_test_popup = "Probar aviso de meta",
+        instructions_title = "Cómo jugar a KindlePet",
+        instructions_body = [[• Lectura diaria = Comida
+Lee hasta alcanzar tu objetivo diario (por defecto 30 min) para que tu mascota te dé 1-3 comidas al azar y aparezca sonriendo abajo a la izquierda sin cortar tu lectura.
+• Racha y lectura extra
+Cada 3 días seguidos cumpliendo tu meta recibes un premio especial (Pastel o Té verde). Si lees bloques completos adicionales en el mismo día, ganas hasta 3 comidas extra.
+
+• Controles rápidos en pantalla
+  - Toca el huevo para incubar y elegir nombre.
+  - Toca a tu mascota directamente para acariciarla (30 min entre caricias).
+  - Toca los 3 círculos de abajo directamente:
+    1. Tenedor y cuchillo (Hambre) → Abrir despensa y dar de comer.
+    2. Pastilla de jabón (Higiene) → Limpiar suciedades.
+    3. Carita feliz (Ánimo) → Jugar al minijuego de los vasitos (hasta 5 premios al día).
+
+• Animales, evolución y cuidados
+Al incubar nace al azar uno de 6 animales: Perro, Gato, Gallina, Rana, Ajolote o Ardilla. Evolucionan según sus días de vida y minutos leídos (Huevo → Bebé → Joven → Adulto).
+Con 1-2 cuidados al día estará feliz. Si pasa ~2-3 días descuidada enferma; tras ~5-6 días sin cuidados se marcha al Historial.
+
+• Bookshelf y actualizaciones
+En Ajustes puedes añadir o quitar el icono de KindlePet de tu repisa principal de Bookshelf. Tu mascota se guarda fuera de la carpeta del plugin, así que actualizar desde App Store nunca borra tu partida.]],
 
         -- Memorial dialog
         memorial_title = "Historial de mascotas",
@@ -142,6 +173,11 @@ local STRINGS = {
         bookshelf_style_pet = "Solo mascota",
         bookshelf_show_name = "Mostrar nombre: %s",
         bookshelf_open_now = "Abrir KindlePet",
+
+        -- Bottom-left goal achievement popup
+        goal_popup_title = "¡Meta cumplida! ♥",
+        goal_popup_foods = "+%s",
+        goal_popup_streak = "Racha %d d: +%s",
     },
     en = {
         plugin_name = "KindlePet",
@@ -158,6 +194,7 @@ local STRINGS = {
         species_chicken = "Chicken",
         species_frog = "Frog",
         species_axolotl = "Axolotl",
+        species_squirrel = "Squirrel",
         header_species_stage = "%s (%s)",
         age_days_one = "1 day",
         age_days_many = "%d days",
@@ -219,10 +256,18 @@ local STRINGS = {
         -- Foods
         food_apple = "Apple",
         food_onigiri = "Onigiri",
+        food_burger = "Burger",
         food_ramen = "Ramen",
+        food_icecream = "Ice Cream",
         food_cake = "Cake",
         food_tea = "Green Tea",
         feed_title = "Food Pantry",
+        feed_card_qty = "x%d",
+        feed_card_hunger = "+%d Hunger",
+        feed_card_mood = "+%d Mood",
+        feed_card_hygiene = "+%d Hyg.",
+        feed_card_hint = "Tap a food to feed %s",
+        feed_empty_short = "Empty pantry: read %d more min to earn food.",
         feed_item_label = "%s (x%d)  +%d Hunger, +%d Mood",
         feed_item_label_hyg = "%s (x%d)  +%d Hunger, +%d Mood, +%d Hygiene",
         feed_empty = "Your pantry is empty.\n\nRead %d more min today to reach your daily goal (%d min) and earn 1-3 random foods.",
@@ -252,6 +297,28 @@ local STRINGS = {
         source_session = "Internal session timer",
         setting_reset = "Reset pet (new egg)",
         setting_reset_confirm = "Reset and start a new egg? Your current hatched pet will be recorded in History.",
+        setting_instructions = "Instructions / How to play",
+        setting_test_popup = "Test goal popup",
+        instructions_title = "How to play KindlePet",
+        instructions_body = [[• Daily reading = Food
+Reach your daily reading goal (default 30 min) to earn 1-3 random foods and see your companion pop up smiling at the bottom-left without interrupting your book.
+• Streaks & bonus reading
+Every 3-day goal streak grants a special treat (Cake or Green Tea). Reading extra full goal blocks in the same day awards up to 3 bonus foods.
+
+• Quick screen taps
+  - Tap the egg to hatch & name your pet.
+  - Tap your pet directly to pet them (30-min cooldown).
+  - Tap the 3 bottom circles directly:
+    1. Fork & knife (Hunger) → Open food pantry.
+    2. Soap bar (Hygiene) → Clean up messes.
+    3. Smiley face (Mood) → Play the shell minigame (up to 5 rewarded rounds/day).
+
+• Animals, growth & daily care
+Each egg hatches randomly into 1 of 6 animals: Dog, Cat, Chicken, Frog, Axolotl, or Squirrel. They evolve with days alive & reading time (Egg → Baby → Young → Adult).
+1-2 cares/day keep them thriving. ~2-3 days without care makes them sick; ~5-6 days of neglect archives them in History.
+
+• Bookshelf & safe updates
+In Settings you can toggle the KindlePet icon on your main Bookshelf shelf. Save data lives outside the plugin folder, so updating via App Store keeps your pet safe.]],
 
         -- Memorial dialog
         memorial_title = "Pet History",
@@ -284,6 +351,11 @@ local STRINGS = {
         bookshelf_style_pet = "Pet only",
         bookshelf_show_name = "Show name: %s",
         bookshelf_open_now = "Open KindlePet",
+
+        -- Bottom-left goal achievement popup
+        goal_popup_title = "Goal complete! ♥",
+        goal_popup_foods = "+%s",
+        goal_popup_streak = "%d-day streak: +%s",
     },
 }
 

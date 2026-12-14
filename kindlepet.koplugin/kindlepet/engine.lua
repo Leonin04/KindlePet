@@ -11,7 +11,7 @@ Engine.MAX_REWARDED_GAMES_PER_DAY = 5
 Engine.MAX_EXTRA_MILESTONES_PER_DAY = 3
 Engine.MAX_MEMORIAL_ENTRIES = 30
 
-Engine.SPECIES_ORDER = { "dog", "cat", "chicken", "frog", "axolotl" }
+Engine.SPECIES_ORDER = { "dog", "cat", "chicken", "frog", "axolotl", "squirrel" }
 
 local VALID_SPECIES = {
     dog = true,
@@ -19,9 +19,10 @@ local VALID_SPECIES = {
     chicken = true,
     frog = true,
     axolotl = true,
+    squirrel = true,
 }
 
-Engine.FOOD_ORDER = { "apple", "onigiri", "ramen", "cake", "tea" }
+Engine.FOOD_ORDER = { "apple", "onigiri", "burger", "ramen", "icecream", "cake", "tea" }
 
 Engine.FOODS = {
     apple = {
@@ -42,6 +43,15 @@ Engine.FOODS = {
         hygiene = 0,
         weight = 30,
     },
+    burger = {
+        id = "burger",
+        name_key = "food_burger",
+        sprite = "food_burger.png",
+        hunger = 40,
+        happiness = 15,
+        hygiene = 0,
+        weight = 18,
+    },
     ramen = {
         id = "ramen",
         name_key = "food_ramen",
@@ -50,6 +60,15 @@ Engine.FOODS = {
         happiness = 12,
         hygiene = 0,
         weight = 20,
+    },
+    icecream = {
+        id = "icecream",
+        name_key = "food_icecream",
+        sprite = "food_icecream.png",
+        hunger = 18,
+        happiness = 32,
+        hygiene = 0,
+        weight = 12,
     },
     cake = {
         id = "cake",
@@ -135,7 +154,9 @@ function Engine.newDefaultState(now)
         inventory = {
             apple = 2,
             onigiri = 1,
+            burger = 0,
             ramen = 0,
+            icecream = 0,
             cake = 0,
             tea = 0,
         },
@@ -670,7 +691,8 @@ function Engine.syncReadingAndGrantRewards(state, today_seconds, today_date, yes
         end
 
         if reading.streak_days % 3 == 0 then
-            local bonus_id = (math.random(1, 2) == 1) and "tea" or "cake"
+            local streak_pool = { "tea", "cake", "icecream" }
+            local bonus_id = streak_pool[math.random(1, #streak_pool)]
             state.inventory[bonus_id] = (state.inventory[bonus_id] or 0) + 1
             result.streak_bonus_food = bonus_id
         end

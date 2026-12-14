@@ -1,0 +1,126 @@
+<div align="center">
+
+# KindlePet
+
+**Tu mascota virtual estilo Tamagotchi en blanco y negro para KOReader, conectada con tu lectura diaria.**
+
+**Español** • [English](README.md)
+
+<img src="docs/screenshots/pet_screen.png" alt="Pantalla principal de KindlePet" width="320" />
+
+</div>
+
+---
+
+## ¿Qué es KindlePet?
+
+**KindlePet** convierte tu Kindle (o cualquier dispositivo con KOReader) en una mascota virtual e-ink. Lee un rato cada día para conseguir comida para tu compañero, mantenlo limpio, juega con él y míralo crecer desde un huevo hasta convertirse en adulto, sin interrumpir nunca tu lectura.
+
+### Características principales
+
+- **Leer te da comida automáticamente:** Configura tu objetivo diario (por defecto **30 min/día**). Al cumplirlo mientras lees, aparece un aviso discreto abajo a la izquierda con **tu mascota sonriendo** y te regala **entre 1 y 3 comidas al azar** (más premio especial cada **3 días de racha** y bonus por bloques extra).
+- **6 animales adorables al azar:** Al incubar nace un **Perro, Gato, Gallina, Rana, Ajolote o Ardilla**, con 3 etapas (**Bebé → Joven → Adulto**) y animaciones suaves pensadas para tinta electrónica.
+- **Interfaz táctil y limpia:** Los 3 circulitos centrados debajo de tu mascota sirven también como controles directos: toca la **mascota** para acariciarla, **tenedor y cuchillo** para darle de comer, **jabón** para limpiar y **carita feliz** para jugar.
+- **Despensa visual con tarjetas:** 7 comidas pixel-art (**Manzana, Onigiri, Hamburguesa, Ramen, Helado, Pastel y Té verde**) con lo que suma cada una de Hambre y Ánimo; las que estén a `x0` salen claramente atenuadas en gris.
+- **Minijuego de los vasitos:** Sigue a tu mascota bajo 3 vasos mientras se mezclan para subir su ánimo.
+- **Integración con Bookshelf:** Compatible con [`AndyHazz/bookshelf.koplugin`](https://github.com/AndyHazz/bookshelf.koplugin) para tener tu Tamagotchi vivo directamente en tu repisa y abrirlo al tocarlo.
+- **Actualizaciones seguras:** Tu partida, mascota, racha e historial se guardan en la carpeta `settings/` de KOReader, así que nunca los pierdes al actualizar.
+
+---
+
+## Capturas
+
+<div align="center">
+
+| Pantalla principal y círculos táctiles | Despensa visual de comidas |
+| :---: | :---: |
+| <img src="docs/screenshots/pet_screen.png" alt="Pantalla principal" width="280" /> | <img src="docs/screenshots/food_pantry.png" alt="Despensa de comida" width="280" /> |
+
+| Minijuego de los vasitos y pop-up al cumplir meta leyendo |
+| :---: |
+| <img src="docs/screenshots/minigame_and_popup.png" alt="Minijuego y popup de lectura" width="580" /> |
+
+| 6 animales adoptables y widget en Bookshelf |
+| :---: |
+| <img src="docs/screenshots/animals_and_bookshelf.png" alt="Animales e integración con Bookshelf" width="580" /> |
+
+</div>
+
+---
+
+## Instalación
+
+### Opción 1: Desde KOReader App Store (Recomendado)
+
+Si tienes instalado [`appstore.koplugin`](https://github.com/omer-faruq/appstore.koplugin) en tu dispositivo:
+
+1. Abre **Herramientas → App Store → Plugins** en KOReader.
+2. Busca **KindlePet** *(si todavía no sale, pulsa **⚙️ → Force full refresh**)*.
+3. Pulsa **Instalar** y reinicia KOReader.
+
+Las futuras actualizaciones aparecerán directamente en **App Store → Actualizaciones** conservando tu mascota intacta.
+
+### Opción 2: Instalación manual por USB
+
+1. Descarga el último `kindlepet.koplugin.zip` desde [Releases](https://github.com/Leonin04/KindlePet/releases).
+2. Descomprímelo para obtener la carpeta `kindlepet.koplugin`.
+3. Copia la carpeta completa `kindlepet.koplugin` dentro de `plugins/` en tu dispositivo:
+   - **Kindle:** `/mnt/us/koreader/plugins/kindlepet.koplugin`
+   - **Kobo:** `.adds/koreader/plugins/kindlepet.koplugin`
+   - **Android:** `/sdcard/koreader/plugins/kindlepet.koplugin`
+   - **PocketBook:** `applications/koreader/plugins/kindlepet.koplugin`
+   - **Escritorio Linux / macOS:** `~/.config/koreader/plugins/kindlepet.koplugin`
+4. Reinicia KOReader.
+
+---
+
+## Cómo abrir y jugar
+
+- **Menú principal:** Menú superior → **Herramientas** (llave inglesa) → **KindlePet**.
+- **Gesto rápido (recomendado):** En **Configuración → Gestos y pulsaciones** asigna **KindlePet** (*General*) a una esquina o deslizamiento para abrir tu mascota en cualquier momento.
+- **Guía dentro de la app:** Pulsa la tuerca (⚙️) → **Instrucciones / Cómo jugar** para tener todas las reglas siempre a mano.
+
+### Controles y ritmo diario
+
+| Acción | Cómo hacerlo | Efecto |
+| :--- | :--- | :--- |
+| **Incubar huevo** | Pulsa **Incubar y nombrar** (o toca el huevo) | Le pones nombre y nace uno de los 6 animales al azar |
+| **Acariciar** | Toca directamente a tu mascota | Sube el ánimo (espera de 30 min) |
+| **Comer** | Toca el círculo de **Tenedor y cuchillo** | Abre la despensa con tarjetas para darle comida ganada leyendo |
+| **Limpiar** | Toca el círculo de la **Pastilla de jabón** | Recoge suciedades y restaura la higiene |
+| **Jugar** | Toca el círculo de la **Carita feliz** | Abre el minijuego de *los vasitos* (hasta 5 premios al día) |
+
+- **Ritmo lector diario:** Con **1 o 2 cuidados al día** tu compañero crece sano y contento. Si lo descuidas **~2–3 días** enferma; si pasa **~5–6 días** sin ningún cuidado, se despide y pasa al **Historial** (icono de reloj arriba a la derecha), conservando tu despensa para un huevo nuevo.
+
+---
+
+## Integración con Bookshelf (`AndyHazz/bookshelf.koplugin`)
+
+Si también usas **Bookshelf**, KindlePet trae su propio módulo de repisa integrado:
+
+1. **Con un toque:** Abre **KindlePet → ⚙️ Ajustes → Mostrar en repisa de Bookshelf**.
+2. **O añádelo manualmente:** En el editor de diseño de Bookshelf (`+` o pulsación larga en una repisa), abre el grupo **KindlePet** y colócalo donde quieras (funciona tanto en vista de **portadas** como apoyado en vista de **lomos**).
+3. **Personalizar:** Mantén pulsado el icono en Bookshelf → **Module settings…** para elegir entre carcasa **Tamagotchi** o **Solo mascota**, y mostrar u ocultar su nombre.
+
+---
+
+## Pruebas locales y desarrollo
+
+<details>
+<summary>Ejecutar en PC Linux sin pasarlo al Kindle</summary>
+
+- **KOReader real en escritorio Linux** (descarga el AppImage oficial en `.local-koreader/` y abre en proporción de Kindle 11 de 6"):
+  ```bash
+  bash tools/install_koreader_linux.sh
+  ```
+- **Simulador rápido en Python/Tkinter:**
+  ```bash
+  python3 tools/simulator.py
+  ```
+- **Regenerar sprites o empaquetar release:**
+  ```bash
+  python3 tools/generate_sprites.py
+  bash tools/package_release.sh
+  ```
+
+</details>

@@ -21,6 +21,7 @@ local RightContainer = require("ui/widget/container/rightcontainer")
 local Size = require("ui/size")
 local SpinWidget = require("ui/widget/spinwidget")
 local TextBoxWidget = require("ui/widget/textboxwidget")
+local TextViewer = require("ui/widget/textviewer")
 local TextWidget = require("ui/widget/textwidget")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
@@ -28,12 +29,15 @@ local VerticalSpan = require("ui/widget/verticalspan")
 local Screen = Device.screen
 
 local Engine = require("kindlepet/engine")
+local FeedDialog = require("kindlepet/feed_dialog")
+local GoalPopup = require("kindlepet/goal_popup")
 local I18n = require("kindlepet/i18n")
 local MinigameDialog = require("kindlepet/minigame_dialog")
 local ReadingTracker = require("kindlepet/reading_tracker")
 local Storage = require("kindlepet/storage")
 
 local PetScreen = InputContainer:extend{
+    name = "kindlepet_screen",
     covers_fullscreen = true,
     plugin_dir = "",
     state = nil,
@@ -86,6 +90,7 @@ function PetScreen:init()
     self.anim_index = 1
     self.action_anim_queue = nil
     self.current_frame = nil
+    self.tap_targets = {}
 
     if Device:hasKeys() then
         self.key_events.Close = { { Device.input.group.Back } }
@@ -103,7 +108,26 @@ function PetScreen:init()
     self:scheduleIdleAfterInitialPaint()
 end
 
-function PetScreen:onTap()
+local function pointInDimen(d, pos)
+    if not d or not pos then
+        return false
+    end
+    return d.x and d.y and d.w and d.h
+        and pos.x >= d.x and pos.x <= d.x + d.w
+        and pos.y >= d.y and pos.y <= d.y + d.h
+end
+
+function PetScreen:onTap(_, ges)
+    if ges and ges.pos and self.tap_targets then
+        for _, target in ipairs(self.tap_targets) do
+            if pointInDimen(target.widget and target.widget.dimen, ges.pos) then
+                if target.callback then
+                    target.callback()
+                end
+                return true
+            end
+        end
+    end
     -- Swallow taps on empty background so they never leak to the reader/menu underneath
     return true
 end
@@ -371,6 +395,44 @@ function PetScreen:getDefaultStatusCaption(lang)
     return t(lang, "status_happy", pet.name)
 end
 
+local function statToLevel(val)
+    local clamped = math.max(0, math.min(100, tonumber(val) or 0))
+    if clamped <= 0 then
+        return 0
+    end
+    return math.max(1, math.min(10, math.floor((clamped + 5) / 10)))
+end
+
+function PetScreen:buildIconTapTarget(sprite_file, icon_size, pad, callback)
+    local holder = FrameContainer:new{
+        bordersize = 0,
+        margin = 0,
+        padding = pad or 0,
+        background = Blitbuffer.COLOR_WHITE,
+        ImageWidget:new{
+            file = self.sprite_dir .. sprite_file,
+            width = icon_size,
+            height = icon_size,
+        },
+    }
+    if callback then
+        table.insert(self.tap_targets, {
+            widget = holder,
+            callback = callback,
+        })
+    end
+    return holder
+end
+
+function PetScreen:buildStatIcon(kind, value, icon_size, callback)
+    return self:buildIconTapTarget(
+        string.format("stat_%s_%d.png", kind, statToLevel(value)),
+        icon_size,
+        Screen:scaleBySize(4),
+        callback
+    )
+end
+
 function PetScreen:buildStatRow(label_text, value, row_width, bar_height)
     local clamped = math.max(0, math.min(100, math.floor(value + 0.5)))
     local label_w = math.floor(row_width * 0.24)
@@ -426,6 +488,7 @@ function PetScreen:buildLayout()
     if self[1] then
         self[1]:free()
     end
+    self.tap_targets = {}
 
     local lang = self:getLang()
     local t = I18n.t
@@ -460,46 +523,24 @@ function PetScreen:buildLayout()
         end
     end
 
-    local btn_memorial = Button:new{
-        text = t(lang, "btn_memorial"),
-        bordersize = Size.border.button,
-        padding_h = Size.padding.default,
-        padding_v = Size.padding.small,
-        text_font_size = 16,
-        show_parent = self,
-        callback = function()
-            self:showMemorialDialog()
-        end,
-    }
-    local btn_settings = Button:new{
-        text = t(lang, "btn_settings"),
-        bordersize = Size.border.button,
-        padding_h = Size.padding.default,
-        padding_v = Size.padding.small,
-        text_font_size = 16,
-        show_parent = self,
-        callback = function()
-            self:showSettingsDialog()
-        end,
-    }
-    local btn_close = Button:new{
-        text = t(lang, "btn_close"),
-        bordersize = Size.border.button,
-        padding_h = Size.padding.default,
-        padding_v = Size.padding.small,
-        text_font_size = 16,
-        show_parent = self,
-        callback = function()
-            self:closeScreen()
-        end,
-    }
+    local header_icon_size = Screen:scaleBySize(34)
+    local header_icon_pad = Size.padding.default
+    local btn_memorial = self:buildIconTapTarget("icon_history.png", header_icon_size, header_icon_pad, function()
+        self:showMemorialDialog()
+    end)
+    local btn_settings = self:buildIconTapTarget("icon_settings.png", header_icon_size, header_icon_pad, function()
+        self:showSettingsDialog()
+    end)
+    local btn_close = self:buildIconTapTarget("icon_close.png", header_icon_size, header_icon_pad, function()
+        self:closeScreen()
+    end)
 
     local header_btns = HorizontalGroup:new{
         align = "center",
         btn_memorial,
-        HorizontalSpan:new{ width = Size.padding.small },
+        HorizontalSpan:new{ width = Size.padding.default },
         btn_settings,
-        HorizontalSpan:new{ width = Size.padding.small },
+        HorizontalSpan:new{ width = Size.padding.default },
         btn_close,
     }
 
@@ -583,8 +624,8 @@ function PetScreen:buildLayout()
         },
     }
 
-    -- 3. Pet Stage Viewport
-    local sprite_size = math.floor(math.min(sw * 0.44, sh * 0.25))
+    -- 3. Pet Stage Viewport (clean bordered box with bigger pet)
+    local sprite_size = math.floor(math.min(sw * 0.56, sh * 0.34))
     local badge_size = Screen:scaleBySize(34)
     local poop_size = Screen:scaleBySize(34)
 
@@ -631,6 +672,21 @@ function PetScreen:buildLayout()
         background = Blitbuffer.COLOR_WHITE,
         sprite_widget,
     }
+    if pet.stage == "egg" then
+        table.insert(self.tap_targets, {
+            widget = self.pet_sprite_holder,
+            callback = function()
+                self:showNameDialog(true)
+            end,
+        })
+    elseif pet.alive then
+        table.insert(self.tap_targets, {
+            widget = self.pet_sprite_holder,
+            callback = function()
+                self:handlePet()
+            end,
+        })
+    end
 
     local poop_row
     if pet.alive and pet.stage ~= "egg" and (pet.poops or 0) > 0 then
@@ -654,11 +710,11 @@ function PetScreen:buildLayout()
     local caption_widget = TextBoxWidget:new{
         text = caption_text,
         face = Font:getFace("cfont", 17),
-        width = badge_row_w,
+        width = content_w,
         alignment = "center",
     }
 
-    local stage_frame = FrameContainer:new{
+    local stage_inner_box = FrameContainer:new{
         width = content_w,
         background = Blitbuffer.COLOR_WHITE,
         bordersize = Size.border.window,
@@ -674,27 +730,43 @@ function PetScreen:buildLayout()
             },
             VerticalSpan:new{ width = Size.padding.small },
             poop_row,
-            VerticalSpan:new{ width = Size.padding.small },
-            caption_widget,
         },
     }
 
-    -- 4. Stat bars
-    local bar_h = Screen:scaleBySize(15)
-    local stat_gap = Screen:scaleBySize(12)
-    local stats_group = VerticalGroup:new{
+    local stage_frame = VerticalGroup:new{
         align = "center",
-        self:buildStatRow(t(lang, "stat_hunger"), pet.hunger, content_w, bar_h),
-        VerticalSpan:new{ width = stat_gap },
-        self:buildStatRow(t(lang, "stat_hygiene"), pet.hygiene, content_w, bar_h),
-        VerticalSpan:new{ width = stat_gap },
-        self:buildStatRow(t(lang, "stat_happiness"), pet.happiness, content_w, bar_h),
+        stage_inner_box,
+        VerticalSpan:new{ width = Size.padding.small },
+        caption_widget,
     }
 
-    -- 5. Action Buttons (explicit bordered buttons for clean e-ink visibility)
+    -- 4. Stat circles (hunger = feed, hygiene = clean, happiness = play minigame)
+    local icon_size = math.max(Screen:scaleBySize(78), math.floor(math.min(sw * 0.24, sh * 0.14)))
+    local icon_gap = math.floor(icon_size * 0.26)
+    local circle_pad = Screen:scaleBySize(4)
+    local can_care = pet.alive and pet.stage ~= "egg"
+    local stats_group = CenterContainer:new{
+        dimen = Geom:new{ w = content_w, h = icon_size + circle_pad * 2 },
+        HorizontalGroup:new{
+            align = "center",
+            self:buildStatIcon("hunger", pet.hunger, icon_size, can_care and function()
+                self:showFeedDialog()
+            end or nil),
+            HorizontalSpan:new{ width = icon_gap },
+            self:buildStatIcon("hygiene", pet.hygiene, icon_size, can_care and function()
+                self:handleClean()
+            end or nil),
+            HorizontalSpan:new{ width = icon_gap },
+            self:buildStatIcon("happiness", pet.happiness, icon_size, can_care and function()
+                self:openMinigame()
+            end or nil),
+        },
+    }
+
+    -- 5. Action Buttons (shown only for egg hatch or memorial/new egg; live pet uses direct taps)
     local btn_gap = Size.padding.default
     local half_btn_w = math.floor((content_w - btn_gap) / 2)
-    local action_group
+    local action_group = nil
     if pet.stage == "egg" then
         action_group = Button:new{
             text = t(lang, "btn_hatch"),
@@ -737,73 +809,12 @@ function PetScreen:buildLayout()
                 end,
             },
         }
-    else
-        local total_food = Engine.getTotalFoodCount(self.state)
-        action_group = VerticalGroup:new{
-            align = "center",
-            HorizontalGroup:new{
-                align = "center",
-                Button:new{
-                    text = t(lang, "btn_feed", total_food),
-                    width = half_btn_w,
-                    bordersize = Size.border.button,
-                    radius = Size.radius.button,
-                    padding_v = Size.padding.default,
-                    text_font_size = 18,
-                    show_parent = self,
-                    callback = function()
-                        self:showFeedDialog()
-                    end,
-                },
-                HorizontalSpan:new{ width = btn_gap },
-                Button:new{
-                    text = t(lang, "btn_clean"),
-                    width = half_btn_w,
-                    bordersize = Size.border.button,
-                    radius = Size.radius.button,
-                    padding_v = Size.padding.default,
-                    text_font_size = 18,
-                    show_parent = self,
-                    callback = function()
-                        self:handleClean()
-                    end,
-                },
-            },
-            VerticalSpan:new{ width = btn_gap },
-            HorizontalGroup:new{
-                align = "center",
-                Button:new{
-                    text = t(lang, "btn_pet"),
-                    width = half_btn_w,
-                    bordersize = Size.border.button,
-                    radius = Size.radius.button,
-                    padding_v = Size.padding.default,
-                    text_font_size = 18,
-                    show_parent = self,
-                    callback = function()
-                        self:handlePet()
-                    end,
-                },
-                HorizontalSpan:new{ width = btn_gap },
-                Button:new{
-                    text = t(lang, "btn_play"),
-                    width = half_btn_w,
-                    bordersize = Size.border.button,
-                    radius = Size.radius.button,
-                    padding_v = Size.padding.default,
-                    text_font_size = 18,
-                    show_parent = self,
-                    callback = function()
-                        self:openMinigame()
-                    end,
-                },
-            },
-        }
     end
 
     -- Compute flexible vertical gaps so the layout fills the full screen height cleanly
     local top_pad = Size.padding.large
     local bottom_pad = Size.padding.large
+    local action_h = action_group and action_group:getSize().h or 0
     local fixed_h = top_pad
         + header_row:getSize().h
         + Size.padding.small
@@ -812,12 +823,19 @@ function PetScreen:buildLayout()
         + reading_card:getSize().h
         + stage_frame:getSize().h
         + stats_group:getSize().h
-        + action_group:getSize().h
+        + action_h
         + bottom_pad
     local remaining_h = math.max(Size.padding.default * 3, sh - fixed_h)
-    local gap1 = math.floor(remaining_h * 0.25)
-    local gap2 = math.floor(remaining_h * 0.35)
-    local gap3 = math.max(Size.padding.default, remaining_h - gap1 - gap2)
+    local gap1, gap2, gap3
+    if action_group then
+        gap1 = math.floor(remaining_h * 0.25)
+        gap2 = math.floor(remaining_h * 0.35)
+        gap3 = math.max(Size.padding.default, remaining_h - gap1 - gap2)
+    else
+        gap1 = math.floor(remaining_h * 0.32)
+        gap2 = math.floor(remaining_h * 0.36)
+        gap3 = math.max(Size.padding.default, remaining_h - gap1 - gap2)
+    end
 
     local main_column = VerticalGroup:new{
         align = "center",
@@ -832,9 +850,11 @@ function PetScreen:buildLayout()
         VerticalSpan:new{ width = gap2 },
         stats_group,
         VerticalSpan:new{ width = gap3 },
-        action_group,
-        VerticalSpan:new{ width = bottom_pad },
     }
+    if action_group then
+        table.insert(main_column, action_group)
+    end
+    table.insert(main_column, VerticalSpan:new{ width = bottom_pad })
 
     self[1] = FrameContainer:new{
         width = sw,
@@ -882,71 +902,32 @@ function PetScreen:showFeedDialog()
     local lang = self:getLang()
     local t = I18n.t
     local total = Engine.getTotalFoodCount(self.state)
+    local hint_text = nil
     if total <= 0 then
         local today_min = math.floor(self.today_seconds / 60)
         local goal_min = self.state.settings.daily_goal_minutes or 30
-        local msg
-        if today_min >= goal_min then
-            local rem = goal_min - (today_min % goal_min)
-            msg = t(lang, "feed_empty_done", rem)
-        else
-            local rem = math.max(1, goal_min - today_min)
-            msg = t(lang, "feed_empty", rem, goal_min)
-        end
-        UIManager:show(InfoMessage:new{
-            text = msg,
-            dismiss_callback = function()
-                self:resumeAnimation()
-            end,
-        })
-        return
+        local rem = (today_min >= goal_min)
+            and (goal_min - (today_min % goal_min))
+            or math.max(1, goal_min - today_min)
+        hint_text = t(lang, "feed_empty_short", rem)
     end
 
-    local buttons = {}
-    local dlg
-    for _, fid in ipairs(Engine.FOOD_ORDER) do
-        local qty = self.state.inventory[fid] or 0
-        if qty > 0 then
-            local food = Engine.FOODS[fid]
-            local food_name = t(lang, food.name_key)
-            local label
-            if food.hygiene and food.hygiene > 0 then
-                label = t(lang, "feed_item_label_hyg", food_name, qty, food.hunger, food.happiness, food.hygiene)
-            else
-                label = t(lang, "feed_item_label", food_name, qty, food.hunger, food.happiness)
-            end
-            table.insert(buttons, {
-                {
-                    text = label,
-                    callback = function()
-                        UIManager:close(dlg)
-                        self:mutateAndRefresh(function(state, now)
-                            local res = Engine.feed(state, fid, now)
-                            if res.ok then
-                                local fname = I18n.t(lang, res.food.name_key)
-                                return I18n.t(lang, "msg_fed", state.pet.name, fname, res.food.hunger, res.food.happiness), "eat", "eat"
-                            end
-                            return nil, nil, nil
-                        end)
-                    end,
-                },
-            })
-        end
-    end
-    table.insert(buttons, {
-        {
-            text = t(lang, "btn_cancel"),
-            callback = function()
-                UIManager:close(dlg)
-                self:resumeAnimation()
-            end,
-        },
-    })
-
-    dlg = ButtonDialog:new{
-        title = t(lang, "feed_title"),
-        buttons = buttons,
-        tap_close_callback = function()
+    local dlg = FeedDialog:new{
+        plugin_dir = self.plugin_dir,
+        state = self.state,
+        lang = lang,
+        hint_text = hint_text,
+        on_select = function(fid)
+            self:mutateAndRefresh(function(state, now)
+                local res = Engine.feed(state, fid, now)
+                if res.ok then
+                    local fname = I18n.t(lang, res.food.name_key)
+                    return I18n.t(lang, "msg_fed", state.pet.name, fname, res.food.hunger, res.food.happiness), "eat", "eat"
+                end
+                return nil, nil, nil
+            end)
+        end,
+        on_cancel = function()
             self:resumeAnimation()
         end,
     }
@@ -1168,6 +1149,24 @@ function PetScreen:showSettingsDialog()
 
     table.insert(settings_buttons, {
         {
+            text = t(lang, "setting_instructions"),
+            callback = function()
+                UIManager:close(dlg)
+                self:showInstructionsDialog()
+            end,
+        },
+    })
+    table.insert(settings_buttons, {
+        {
+            text = t(lang, "setting_test_popup"),
+            callback = function()
+                UIManager:close(dlg)
+                self:previewGoalPopup()
+            end,
+        },
+    })
+    table.insert(settings_buttons, {
+        {
             text = t(lang, "setting_source", source_label),
             callback = function()
                 UIManager:close(dlg)
@@ -1212,6 +1211,55 @@ function PetScreen:showSettingsDialog()
         buttons = settings_buttons,
     }
     UIManager:show(dlg)
+end
+
+function PetScreen:previewGoalPopup()
+    self:pauseAnimation()
+    local lang = self:getLang()
+    local sample_foods = I18n.t(lang, "food_apple") .. " x1, " .. I18n.t(lang, "food_onigiri") .. " x1"
+    local streak = (self.state and self.state.reading and self.state.reading.streak) or 0
+    local streak_days = streak > 0 and streak or 3
+    local streak_text = I18n.t(lang, "goal_popup_streak", streak_days, I18n.t(lang, "food_cake"))
+    pcall(function()
+        local popup = GoalPopup:new{
+            plugin_dir = self.plugin_dir,
+            pet = self.state.pet,
+            title = I18n.t(lang, "goal_popup_title"),
+            subtitle = I18n.t(lang, "goal_popup_foods", sample_foods),
+            streak_text = streak_text,
+            timeout = 5,
+        }
+        UIManager:show(popup)
+    end)
+    self:resumeAnimation()
+end
+
+function PetScreen:showInstructionsDialog()
+    self:pauseAnimation()
+    local lang = self:getLang()
+    local t = I18n.t
+    local title_str = t(lang, "instructions_title")
+    local body_str = t(lang, "instructions_body")
+    local ok = pcall(function()
+        local viewer = TextViewer:new{
+            title = title_str,
+            text = body_str,
+            show_menu = false,
+            justified = false,
+            close_callback = function()
+                self:resumeAnimation()
+            end,
+        }
+        UIManager:show(viewer)
+    end)
+    if not ok then
+        UIManager:show(InfoMessage:new{
+            text = title_str .. "\n\n" .. body_str,
+            dismiss_callback = function()
+                self:resumeAnimation()
+            end,
+        })
+    end
 end
 
 function PetScreen:showGoalSpinDialog()
@@ -1294,12 +1342,23 @@ function PetScreen:showMemorialDialog()
 end
 
 function PetScreen:onSuspend()
-    self:pauseAnimation()
+    -- Close cleanly before sleeping so home-screen plugins (Bookshelf, etc.)
+    -- find the window stack exactly as they left it on wake.
+    -- Do NOT return true: the Suspend event must keep propagating.
+    if self.is_open then
+        self.is_open = false
+        self:stopAnimation()
+        UIManager:close(self)
+    end
 end
+PetScreen.onEnterStandby = PetScreen.onSuspend
 
 function PetScreen:onResume()
-    self:resumeAnimation()
+    if self.is_open then
+        self:resumeAnimation()
+    end
 end
+PetScreen.onLeaveStandby = PetScreen.onResume
 
 function PetScreen:onClose()
     self:closeScreen()
@@ -1310,7 +1369,6 @@ function PetScreen:closeScreen()
     self.is_open = false
     self:stopAnimation()
     UIManager:close(self)
-    UIManager:setDirty(nil, "ui")
 end
 
 function PetScreen:onCloseWidget()

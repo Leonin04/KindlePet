@@ -23,6 +23,7 @@ local Engine = require("kindlepet/engine")
 local I18n = require("kindlepet/i18n")
 
 local MinigameDialog = InputContainer:extend{
+    name = "kindlepet_minigame",
     lang = "es",
     pet_name = "Mochi",
     sprite_dir = "",
@@ -431,6 +432,16 @@ function MinigameDialog:onClose()
     self:closeDialog()
     return true
 end
+
+function MinigameDialog:onSuspend()
+    -- Close silently before sleep (no on_close_callback); keep propagating.
+    if self.is_open then
+        self.is_open = false
+        self:stopTimer()
+        UIManager:close(self)
+    end
+end
+MinigameDialog.onEnterStandby = MinigameDialog.onSuspend
 
 function MinigameDialog:onCloseWidget()
     self.is_open = false

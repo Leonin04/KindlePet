@@ -5,6 +5,7 @@ local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local logger = require("logger")
 
 local Engine = require("kindlepet/engine")
+local GoalPopup = require("kindlepet/goal_popup")
 local I18n = require("kindlepet/i18n")
 local PetScreen = require("kindlepet/pet_screen")
 local ReadingTracker = require("kindlepet/reading_tracker")
@@ -22,6 +23,7 @@ function KindlePet:init()
     self.last_reward_check_ts = 0
     self.doc_active = false
     self._bookshelf_refresh = nil
+    self._reading_poll_task = nil
 
     self.ui.menu:registerToMainMenu(self)
     self:onDispatcherRegisterActions()
@@ -79,6 +81,47 @@ function KindlePet:showReadingToast(message)
     end
 end
 
+function KindlePet:showGoalPopup(state, lang, reward_info)
+    local food_str = self:formatFoodList(lang, reward_info.foods_granted)
+    local streak_text = nil
+    if reward_info.streak_bonus_food and Engine.FOODS[reward_info.streak_bonus_food] then
+        streak_text = I18n.t(
+            lang,
+            "goal_popup_streak",
+            reward_info.streak_days,
+            I18n.t(lang, Engine.FOODS[reward_info.streak_bonus_food].name_key)
+        )
+    end
+
+    local show_fn = function()
+        local ok = pcall(function()
+            local popup = GoalPopup:new{
+                plugin_dir = PLUGIN_DIR,
+                pet = state.pet,
+                title = I18n.t(lang, "goal_popup_title"),
+                subtitle = I18n.t(lang, "goal_popup_foods", food_str),
+                streak_text = streak_text,
+                timeout = 5,
+            }
+            UIManager:show(popup)
+        end)
+
+        if not ok then
+            local msg = I18n.t(lang, "reading_toast_goal", food_str)
+            if streak_text then
+                msg = msg .. " (" .. streak_text .. ")"
+            end
+            self:showReadingToast(msg)
+        end
+    end
+
+    if UIManager and type(UIManager.nextTick) == "function" then
+        UIManager:nextTick(show_fn)
+    else
+        show_fn()
+    end
+end
+
 function KindlePet:formatFoodList(lang, food_ids)
     local names = {}
     for _, fid in ipairs(food_ids) do
@@ -116,17 +159,7 @@ function KindlePet:syncReadingState(delta_seconds, show_toast)
     if show_toast then
         local lang = I18n.resolveLanguage(state.settings.language)
         if reward_info.goal_just_completed then
-            local food_str = self:formatFoodList(lang, reward_info.foods_granted)
-            local msg = I18n.t(lang, "reading_toast_goal", food_str)
-            if reward_info.streak_bonus_food then
-                msg = msg .. I18n.t(
-                    lang,
-                    "reading_streak_bonus",
-                    reward_info.streak_days,
-                    I18n.t(lang, Engine.FOODS[reward_info.streak_bonus_food].name_key)
-                )
-            end
-            self:showReadingToast(msg)
+            self:showGoalPopup(state, lang, reward_info)
         elseif #reward_info.extra_foods > 0 then
             local extra_str = self:formatFoodList(lang, reward_info.extra_foods)
             self:showReadingToast(I18n.t(lang, "reading_toast_extra", extra_str))
@@ -136,9 +169,43 @@ function KindlePet:syncReadingState(delta_seconds, show_toast)
     return state, today_secs, source, reward_info, tick_events
 end
 
+function KindlePet:stopReadingPoll()
+    if self._reading_poll_task then
+        UIManager:unschedule(self._reading_poll_task)
+        self._reading_poll_task = nil
+    end
+end
+
+function KindlePet:scheduleReadingPoll()
+    self:stopReadingPoll()
+    if not self.doc_active then
+        return
+    end
+    self._reading_poll_task = function()
+        self._reading_poll_task = nil
+        if not self.doc_active then
+            return
+        end
+        local now = os.time()
+        local delta = self.tracker:onActivity(now)
+        if (now - self.last_reward_check_ts) >= 55 then
+            self.last_reward_check_ts = now
+            self:syncReadingState(delta, true)
+        elseif delta > 0 then
+            local state = Storage.load(now)
+            if ReadingTracker.addFallbackSeconds(state, delta, now) then
+                Storage.save(state)
+            end
+        end
+        self:scheduleReadingPoll()
+    end
+    UIManager:scheduleIn(60, self._reading_poll_task)
+end
+
 function KindlePet:onReaderReady()
     self.doc_active = true
     self.tracker:onSessionStart(os.time())
+    self:scheduleReadingPoll()
 end
 
 function KindlePet:onPageUpdate()
@@ -156,24 +223,33 @@ function KindlePet:onPageUpdate()
 end
 
 function KindlePet:onSuspend()
+    self:stopReadingPoll()
     if self.doc_active then
         local delta = self.tracker:onSessionPause(os.time())
         self:syncReadingState(delta, false)
     end
 end
+KindlePet.onEnterStandby = KindlePet.onSuspend
 
 function KindlePet:onResume()
     if self.doc_active then
         self.tracker:onSessionStart(os.time())
+        self:scheduleReadingPoll()
     end
 end
+KindlePet.onLeaveStandby = KindlePet.onResume
 
 function KindlePet:onCloseDocument()
+    self:stopReadingPoll()
     if self.doc_active then
         self.doc_active = false
         local delta = self.tracker:onSessionPause(os.time())
         self:syncReadingState(delta, false)
     end
+end
+
+function KindlePet:onExit()
+    self:stopReadingPoll()
 end
 
 function KindlePet:onOpenKindlePet()

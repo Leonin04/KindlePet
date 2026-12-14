@@ -2,6 +2,7 @@
 """Deterministic black-and-white Tamagotchi cute animal pixel-art & animation sprite generator."""
 
 import argparse
+import math
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -613,6 +614,122 @@ ANIMAL_SPECS: Dict[str, Dict[str, Dict[str, List[str]]]] = {
             },
         ),
     },
+    "squirrel": {
+        "baby": make_variants(
+            # Tiny chibi squirrel: perky pointed ears, chubby cheeks, gray tummy, big curled fluffy tail on right
+            [
+                "........................",
+                "........................",
+                "....##......##..........",
+                "...#..#....#..#.........",
+                "...#...####...#.........",
+                "..#............#........",
+                "..#............#..####..",
+                "..#............#.#gggg#.",
+                "..#............##gggg.#.",
+                "..#............#ggg..#..",
+                "...#..........#..##..#..",
+                "...#..........#.#..#.#..",
+                "....##########..#..#.#..",
+                "...#..........#.#.g.#...",
+                "...#...gggg...#.#.g.#...",
+                "...#..gggggg..##.g..#...",
+                "...#..gggggg..#..g.#....",
+                "...#..........#...#.....",
+                "....###.##.###...#......",
+                "....###.##.#######......",
+                "....gggggggggggg........",
+                "........................",
+                "........................",
+                "........................",
+            ],
+            {
+                "happy": [(8, 5, "##"), (8, 11, "##"), (9, 5, "##"), (9, 11, "##"), (10, 8, "##"), (11, 7, "#..#")],
+                "happy_blink": [(9, 5, "##"), (9, 11, "##"), (10, 8, "##"), (11, 7, "#..#")],
+                "happy_talk": [(8, 5, "##"), (8, 11, "##"), (9, 5, "##"), (9, 11, "##"), (10, 8, "##"), (11, 8, "##")],
+                "eat": [(8, 5, "##"), (8, 11, "##"), (9, 5, "##"), (9, 11, "##"), (10, 8, "##"), (11, 7, "####"), (13, 1, "##"), (14, 1, "##")],
+                "eat2": [(9, 5, "##"), (9, 11, "##"), (10, 8, "##"), (11, 7, "####")],
+                "sad": [(9, 5, "##"), (9, 11, "##"), (10, 5, "g"), (10, 12, "g"), (10, 8, "##"), (11, 7, "#..#")],
+                "sad_blink": [(9, 4, "###"), (9, 11, "###"), (10, 8, "##"), (11, 7, "#..#")],
+            },
+        ),
+        "young": make_variants(
+            # Playful young squirrel with ear tufts, puffy cheeks, and tall curled tail
+            [
+                "........................",
+                "....#........#..........",
+                "...#.#......#.#.........",
+                "...#..#....#..#.........",
+                "..#....####....#...###..",
+                "..#............#..#ggg#.",
+                "..#............#.#ggg..#",
+                "..#............##gg...#.",
+                "..#............#gg....#.",
+                "...#..........#.#g...#..",
+                "...#..........#.#..#.#..",
+                "....##########..#..#.#..",
+                "...#..........#.#.g..#..",
+                "...#...gggg...#.#.g.#...",
+                "..#...gggggg...#.g..#...",
+                "..#...gggggg...##..#....",
+                "...#..........#...#.....",
+                "...#..........#..#......",
+                "....###.##.###..#.......",
+                "...###..##..#####.......",
+                "...ggggggggggggg........",
+                "........................",
+                "........................",
+                "........................",
+            ],
+            {
+                "happy": [(7, 5, "##"), (7, 11, "##"), (8, 5, "##"), (8, 11, "##"), (9, 8, "##"), (10, 7, "#..#")],
+                "happy_blink": [(8, 5, "##"), (8, 11, "##"), (9, 8, "##"), (10, 7, "#..#")],
+                "happy_talk": [(7, 5, "##"), (7, 11, "##"), (8, 5, "##"), (8, 11, "##"), (9, 8, "##"), (10, 8, "##")],
+                "eat": [(7, 5, "##"), (7, 11, "##"), (8, 5, "##"), (8, 11, "##"), (9, 8, "##"), (10, 7, "####"), (12, 0, "##"), (13, 0, "##")],
+                "eat2": [(8, 5, "##"), (8, 11, "##"), (9, 8, "##"), (10, 7, "####")],
+                "sad": [(8, 5, "##"), (8, 11, "##"), (9, 5, "g"), (9, 12, "g"), (9, 8, "##"), (10, 7, "#..#")],
+                "sad_blink": [(8, 4, "###"), (8, 11, "###"), (9, 8, "##"), (10, 7, "#..#")],
+            },
+        ),
+        "adult": make_variants(
+            # Full cute adult squirrel: fluffy ear tufts, chubby cheeks, striped tummy & big sweeping tail
+            [
+                "....#........#..........",
+                "...###......###.........",
+                "...#..#....#..#....###..",
+                "..#....####....#..#ggg#.",
+                "..#............#.#gggg.#",
+                "..#............##gggg..#",
+                "..#............#ggg...#.",
+                "..#............#gg....#.",
+                "...#..........#.#g...#..",
+                "...#..........#.#g.#.#..",
+                "....##########..#..#.#..",
+                "...#..........#.#.gg.#..",
+                "..#....gggg....##.gg.#..",
+                "..#...gggggg...#..g.#...",
+                "..#...gggggg...#..g.#...",
+                "..#...gggggg...#...#....",
+                "...#..........#...#.....",
+                "...#..........#..#......",
+                "....###.##.###..#.......",
+                "...####.##.######.......",
+                "...ggggggggggggg........",
+                "........................",
+                "........................",
+                "........................",
+            ],
+            {
+                "happy": [(6, 5, "##"), (6, 11, "##"), (7, 5, "##"), (7, 11, "##"), (8, 8, "##"), (9, 7, "#..#")],
+                "happy_blink": [(7, 5, "##"), (7, 11, "##"), (8, 8, "##"), (9, 7, "#..#")],
+                "happy_talk": [(6, 5, "##"), (6, 11, "##"), (7, 5, "##"), (7, 11, "##"), (8, 8, "##"), (9, 8, "##")],
+                "eat": [(6, 5, "##"), (6, 11, "##"), (7, 5, "##"), (7, 11, "##"), (8, 8, "##"), (9, 7, "####"), (11, 0, "##"), (12, 0, "##")],
+                "eat2": [(7, 5, "##"), (7, 11, "##"), (8, 8, "##"), (9, 7, "####")],
+                "sad": [(7, 5, "##"), (7, 11, "##"), (8, 5, "g"), (8, 12, "g"), (8, 8, "##"), (9, 7, "#..#")],
+                "sad_blink": [(7, 4, "###"), (7, 11, "###"), (8, 8, "##"), (9, 7, "#..#")],
+            },
+        ),
+    },
 }
 
 UNIVERSAL_PET_SPRITES: Dict[str, List[str]] = {
@@ -863,97 +980,212 @@ ICON_SPRITES: Dict[str, List[str]] = {
         "................",
         "................",
     ],
-    "food_apple": [
-        ".......##.......",
-        "........###.....",
-        ".......#........",
-        "...####.####....",
-        "..#.........#...",
-        ".#..gg.......#..",
-        ".#..g........#..",
-        ".#...........#..",
-        ".#...........#..",
-        ".#...........#..",
-        "..#.........#...",
-        "..#.........#...",
-        "...#...#...#....",
-        "....###.###.....",
-        "................",
-        "................",
-    ],
-    "food_onigiri": [
-        "................",
-        ".......##.......",
-        "......#..#......",
-        ".....#....#.....",
-        "....#......#....",
-        "...#........#...",
-        "..#..........#..",
-        ".#....####....#.",
-        ".#...######...#.",
-        "#....######....#",
-        "#....######....#",
-        "#....######....#",
-        ".##############.",
-        "................",
-        "................",
-        "................",
-    ],
-    "food_ramen": [
-        "....#....#......",
-        ".....#....#.....",
-        "....#....#......",
-        "................",
-        "...##########...",
-        "..#..........#..",
-        ".##############.",
-        ".#..gggggggg..#.",
-        ".#............#.",
-        "..#..######..#..",
-        "...#........#...",
-        "....########....",
-        ".....#....#.....",
-        "....########....",
-        "................",
-        "................",
-    ],
-    "food_cake": [
-        ".......##.......",
-        "......####......",
-        ".......##.......",
-        "....########....",
-        "...#........#...",
-        "..#..######..#..",
-        "..############..",
-        "..#..........#..",
-        "..#..gggggg..#..",
-        "..#..........#..",
-        "..############..",
-        ".##############.",
-        "................",
-        "................",
-        "................",
-        "................",
-    ],
-    "food_tea": [
-        "....#....#......",
-        ".....#....#.....",
-        "....#....#......",
-        "................",
-        "..##########....",
-        "..#........###..",
-        "..#..gggg..#..#.",
-        "..#........#..#.",
-        "..#........###..",
-        "..#........#....",
-        "...#......#.....",
-        "....######......",
-        "..##########....",
-        "................",
-        "................",
-        "................",
-    ],
 }
+
+FOOD_IDS: Tuple[str, ...] = (
+    "apple",
+    "onigiri",
+    "burger",
+    "ramen",
+    "icecream",
+    "cake",
+    "tea",
+)
+
+
+def render_food_png(kind: str, size: int = 128, dimmed: bool = False) -> Image.Image:
+    """Render a crisp monochrome transparent RGBA illustration for a food item."""
+    ss = 4
+    S = size * ss
+    c = size / 128.0 * ss
+
+    def pt(x: float, y: float) -> Tuple[float, float]:
+        return (x * c, y * c)
+
+    def box(x0: float, y0: float, x1: float, y1: float) -> List[float]:
+        return [x0 * c, y0 * c, x1 * c, y1 * c]
+
+    def pts(coords: List[Tuple[float, float]]) -> List[Tuple[float, float]]:
+        return [pt(x, y) for x, y in coords]
+
+    w_thick = max(2, round(5.5 * c))
+    w_med = max(2, round(4.0 * c))
+    w_thin = max(1, round(2.8 * c))
+
+    if dimmed:
+        ink = (122, 122, 122, 255)
+        fill = (232, 232, 232, 255)
+        shade = (206, 206, 206, 255)
+        mid = (164, 164, 164, 255)
+        dark_fill = (148, 148, 148, 255)
+    else:
+        ink = (0, 0, 0, 255)
+        fill = (255, 255, 255, 255)
+        shade = (218, 218, 218, 255)
+        mid = (156, 156, 156, 255)
+        dark_fill = (32, 32, 32, 255)
+
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    if kind == "apple":
+        import math
+        d.line(pts([(64, 36), (64, 21), (72, 12)]), fill=ink, width=w_thick, joint="curve")
+        leaf = pts([(67, 23), (78, 12), (96, 15), (90, 27), (76, 30)])
+        d.polygon(leaf, fill=shade)
+        d.line(leaf + [leaf[0]], fill=ink, width=w_med, joint="curve")
+        d.line(pts([(69, 24), (89, 18)]), fill=ink, width=w_thin)
+
+        # Smooth rounded-lobed apple contour sampled parametrically
+        apple_pts = []
+        steps = 64
+        for i in range(steps + 1):
+            t = 2.0 * math.pi * i / steps
+            # Cardioid-inspired smooth plump apple curve
+            px = 64.0 + 44.0 * math.sin(t)
+            top_dip = 10.0 * math.exp(-((t if t <= math.pi else 2 * math.pi - t) ** 2) / 0.16)
+            bot_dip = 5.5 * math.exp(-(((t - math.pi) ** 2)) / 0.18)
+            py = 69.0 - 39.0 * math.cos(t) + top_dip - bot_dip
+            apple_pts.append((px, py))
+        d.polygon(pts(apple_pts), fill=fill)
+        d.arc(box(64, 42, 99, 100), start=-30, end=65, fill=shade, width=max(4, round(8 * c)))
+        d.line(pts(apple_pts), fill=ink, width=w_thick, joint="curve")
+        d.arc(box(31, 46, 54, 82), start=150, end=235, fill=ink, width=w_thin)
+        d.ellipse(box(31, 84, 37, 90), fill=ink)
+
+    elif kind == "onigiri":
+        poly = pts([
+            (56, 20), (64, 16), (72, 20),
+            (110, 82), (114, 94), (106, 104), (92, 108),
+            (36, 108), (22, 104), (14, 94), (18, 82),
+            (56, 20),
+        ])
+        d.polygon(poly, fill=fill)
+        d.chord(box(16, 86, 112, 109), start=0, end=180, fill=shade)
+        d.line(poly, fill=ink, width=w_thick, joint="curve")
+
+        nori = box(40, 68, 88, 108)
+        d.rounded_rectangle(nori, radius=round(6 * c), fill=dark_fill, outline=ink, width=w_med)
+        d.line(pts([(49, 76), (49, 100)]), fill=mid, width=w_thin)
+        d.line(pts([(79, 76), (79, 100)]), fill=mid, width=w_thin)
+        for gx, gy in [(54, 44), (71, 48), (62, 56), (45, 58), (82, 62), (34, 82), (94, 84)]:
+            d.ellipse(box(gx - 2, gy - 1.5, gx + 2, gy + 1.5), fill=mid)
+
+    elif kind == "burger":
+        d.rounded_rectangle(box(20, 86, 108, 108), radius=round(11 * c), fill=shade, outline=ink, width=w_thick)
+        d.rectangle(box(22, 86, 106, 95), fill=fill)
+        d.rounded_rectangle(box(20, 86, 108, 108), radius=round(11 * c), outline=ink, width=w_thick)
+
+        d.rounded_rectangle(box(15, 67, 113, 88), radius=round(10 * c), fill=dark_fill, outline=ink, width=w_thick)
+        for px in (34, 56, 78, 96):
+            d.ellipse(box(px - 2.5, 76, px + 2.5, 81), fill=mid)
+
+        cheese = pts([(26, 65), (102, 65), (84, 84), (62, 68), (44, 79)])
+        d.polygon(cheese, fill=fill)
+        d.line(pts([(26, 67), (44, 79), (62, 68), (84, 84), (102, 67)]), fill=ink, width=w_med, joint="curve")
+
+        lettuce = pts([
+            (16, 62), (26, 56), (38, 64), (52, 56), (64, 65),
+            (78, 56), (92, 64), (104, 56), (112, 62),
+            (108, 69), (20, 69),
+        ])
+        d.polygon(lettuce, fill=shade)
+        d.line(pts(lettuce[:9]), fill=ink, width=w_med, joint="curve")
+        d.line(pts([(16, 62), (112, 62)]), fill=ink, width=w_thin)
+
+        d.chord(box(19, 20, 109, 98), start=180, end=360, fill=fill, outline=ink, width=w_thick)
+        d.line(pts([(19, 58), (109, 58)]), fill=ink, width=w_thick)
+        for sx, sy in [(42, 40), (62, 32), (83, 40), (52, 47), (74, 47)]:
+            d.ellipse(box(sx - 3.5, sy - 2, sx + 3.5, sy + 2), fill=ink)
+
+    elif kind == "ramen":
+        for sx in (36, 54, 72):
+            d.arc(box(sx - 6, 10, sx + 6, 26), start=110, end=270, fill=ink, width=w_thin)
+            d.arc(box(sx - 4, 22, sx + 8, 36), start=-70, end=90, fill=ink, width=w_thin)
+
+        d.line(pts([(66, 44), (116, 22)]), fill=ink, width=w_med)
+        d.line(pts([(74, 52), (118, 34)]), fill=ink, width=w_med)
+
+        d.chord(box(22, 40, 106, 78), start=180, end=360, fill=fill, outline=ink, width=w_med)
+        d.ellipse(box(30, 42, 54, 64), fill=fill, outline=ink, width=w_med)
+        d.ellipse(box(38, 49, 49, 60), fill=mid, outline=ink, width=w_thin)
+        d.ellipse(box(64, 44, 84, 62), fill=fill, outline=ink, width=w_thin)
+        d.arc(box(68, 48, 80, 58), start=0, end=270, fill=ink, width=w_thin)
+        d.arc(box(48, 48, 66, 62), start=180, end=360, fill=ink, width=w_thin)
+
+        d.rounded_rectangle(box(42, 100, 86, 113), radius=round(4 * c), fill=shade, outline=ink, width=w_thick)
+        d.chord(box(17, 14, 111, 105), start=0, end=180, fill=fill, outline=ink, width=w_thick)
+        d.rectangle(box(14, 56, 114, 66), fill=shade, outline=ink, width=w_thick)
+        d.line(pts([(29, 76), (99, 76)]), fill=ink, width=w_thin)
+        for bx in range(34, 92, 14):
+            d.arc(box(bx, 79, bx + 12, 91), start=0, end=180, fill=ink, width=w_thin)
+
+    elif kind == "icecream":
+        cone = pts([(34, 62), (94, 62), (64, 116)])
+        d.polygon(cone, fill=shade)
+        for t in (0.28, 0.54, 0.78):
+            lx = 34 + (64 - 34) * t
+            rx = 94 + (64 - 94) * t
+            yy = 62 + (116 - 62) * t
+            d.line(pts([(lx + 2, yy), (rx - 2, yy)]), fill=mid, width=w_thin)
+        d.line(pts([(48, 63), (58, 103)]), fill=mid, width=w_thin)
+        d.line(pts([(80, 63), (70, 103)]), fill=mid, width=w_thin)
+        d.line(cone + [cone[0]], fill=ink, width=w_thick, joint="curve")
+
+        d.arc(box(64, 8, 84, 26), start=180, end=320, fill=ink, width=w_thin)
+        d.ellipse(box(55, 14, 73, 32), fill=dark_fill, outline=ink, width=w_med)
+
+        d.ellipse(box(31, 24, 97, 74), fill=fill, outline=ink, width=w_thick)
+        for sx in (32, 48, 64, 80):
+            d.ellipse(box(sx - 2, 52, sx + 18, 70), fill=fill, outline=ink, width=w_med)
+        d.arc(box(39, 31, 63, 55), start=165, end=250, fill=ink, width=w_thin)
+        for dx, dy in [(60, 42), (76, 38), (72, 50), (50, 50)]:
+            d.ellipse(box(dx - 2.5, dy - 2.5, dx + 2.5, dy + 2.5), fill=ink)
+
+    elif kind == "cake":
+        d.ellipse(box(58, 10, 70, 26), fill=fill, outline=ink, width=w_med)
+        d.rectangle(box(59, 26, 69, 44), fill=shade, outline=ink, width=w_med)
+
+        d.rounded_rectangle(box(12, 101, 116, 112), radius=round(5 * c), fill=shade, outline=ink, width=w_thick)
+
+        d.rounded_rectangle(box(22, 44, 106, 102), radius=round(10 * c), fill=fill, outline=ink, width=w_thick)
+        d.rectangle(box(24, 74, 104, 84), fill=mid, outline=ink, width=w_thin)
+
+        frost = pts([
+            (22, 56), (22, 46), (106, 46), (106, 56),
+            (96, 64), (84, 56), (72, 66), (60, 56), (48, 66), (34, 56),
+        ])
+        d.polygon(frost, fill=shade)
+        d.line(pts([(22, 56), (34, 56), (48, 66), (60, 56), (72, 66), (84, 56), (96, 64), (106, 56)]), fill=ink, width=w_med, joint="curve")
+        d.rounded_rectangle(box(22, 44, 106, 102), radius=round(10 * c), outline=ink, width=w_thick)
+
+        d.ellipse(box(33, 35, 47, 48), fill=dark_fill, outline=ink, width=w_thin)
+        d.ellipse(box(81, 35, 95, 48), fill=dark_fill, outline=ink, width=w_thin)
+
+    elif kind == "tea":
+        for sx in (42, 60, 78):
+            d.arc(box(sx - 5, 12, sx + 5, 27), start=100, end=270, fill=ink, width=w_thin)
+            d.arc(box(sx - 3, 24, sx + 7, 38), start=-80, end=90, fill=ink, width=w_thin)
+
+        d.rounded_rectangle(box(14, 98, 102, 110), radius=round(6 * c), fill=shade, outline=ink, width=w_thick)
+
+        d.arc(box(76, 52, 114, 86), start=-75, end=75, fill=ink, width=max(4, round(8 * c)))
+        d.arc(box(80, 56, 109, 82), start=-72, end=72, fill=fill, width=w_thin)
+
+        d.chord(box(22, 4, 94, 102), start=0, end=180, fill=fill, outline=ink, width=w_thick)
+        d.rectangle(box(22, 46, 94, 62), fill=fill)
+        d.line(pts([(22, 46), (22, 64)]), fill=ink, width=w_thick)
+        d.line(pts([(94, 46), (94, 64)]), fill=ink, width=w_thick)
+
+        d.ellipse(box(22, 38, 94, 56), fill=fill, outline=ink, width=w_thick)
+        d.ellipse(box(29, 42, 87, 53), fill=dark_fill, outline=ink, width=w_thin)
+
+        leaf = pts([(48, 72), (51, 66), (58, 63), (65, 66), (68, 72), (65, 78), (58, 82), (51, 78)])
+        d.polygon(leaf, fill=shade)
+        d.line(leaf + [leaf[0]], fill=ink, width=w_thin, joint="curve")
+        d.line(pts([(58, 65), (58, 84)]), fill=ink, width=w_thin)
+
+    return img.resize((size, size), Image.LANCZOS)
 
 # 32x36 classic B/W Tamagotchi handheld shell with transparent exterior (" ")
 # Exact LCD interior coordinates: x = 7..24 (18px), y = 9..26 (18px)
@@ -997,6 +1229,157 @@ TAMAGOTCHI_SHELL_GRID: List[str] = [
 ]
 
 
+def _make_stat_circle_template(inner_rows: List[str]) -> List[str]:
+    """Overlay a uniform 30px-diameter outer circle ring onto a 32x32 inner icon grid."""
+    rows = [list(r) for r in inner_rows]
+    cx, cy = 15.5, 15.5
+    for y in range(32):
+        for x in range(32):
+            dist = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if 13.7 <= dist <= 15.0:
+                rows[y][x] = "#"
+            elif dist > 15.0:
+                rows[y][x] = "."
+    return ["".join(r) for r in rows]
+
+
+STAT_CIRCLE_TEMPLATES: Dict[str, List[str]] = {
+    "hunger": _make_stat_circle_template([
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        ".......#..#..#.....####.........",
+        ".......#..#..#....#oooo#........",
+        ".......#..#..#....#ooooo#.......",
+        ".......#..#..#....#ooooo#.......",
+        ".......#..#..#....#ooooo#.......",
+        ".......#..#..#....#ooooo#.......",
+        ".......#######....#ooooo#.......",
+        ".......#ooooo#....#ooooo#.......",
+        ".......#ooooo#....#ooooo#.......",
+        ".......#ooooo#....#ooooo#.......",
+        "........#ooo#.....#ooooo#.......",
+        "........#ooo#.....#######.......",
+        "........#ooo#......#ooo#........",
+        "........#ooo#......#ooo#........",
+        "........#ooo#......#ooo#........",
+        "........#ooo#......#ooo#........",
+        "........#ooo#......#ooo#........",
+        "........#ooo#......#ooo#........",
+        "........#ooo#......#ooo#........",
+        "........#ooo#......#ooo#........",
+        "........#ooo#......#ooo#........",
+        "........#####......#####........",
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+    ]),
+    "hygiene": _make_stat_circle_template([
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        ".................#####..........",
+        "................#ooooo#.........",
+        "................#ooooo#.........",
+        ".................#####..........",
+        "............####................",
+        "...........#oooo#...............",
+        "............####................",
+        "................................",
+        "........################........",
+        ".......#oooooooooooooooo#.......",
+        "......#oooooooooooooooooo#......",
+        "......#oodddddooooooooooo#......",
+        "......#odoooooooooooooooo#......",
+        "......#odoooooooooooooooo#......",
+        "......#oooooooooooooooooo#......",
+        "......#oooooooooooooooooo#......",
+        "......#oooooooooooooooooo#......",
+        "......#oooooooooooooooooo#......",
+        ".......#oooooooooooooooo#.......",
+        "........################........",
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+    ]),
+    "happiness": _make_stat_circle_template([
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        "...........##########...........",
+        ".........##oooooooooo##.........",
+        "........#oooooooooooooo#........",
+        ".......#oooooooooooooooo#.......",
+        "......#oooooooooooooooooo#......",
+        "......#oooooooooooooooooo#......",
+        ".....#oooodddoooooodddoooo#.....",
+        ".....#oooodddoooooodddoooo#.....",
+        ".....#oooodddoooooodddoooo#.....",
+        ".....#oooooooooooooooooooo#.....",
+        ".....#oooooooooooooooooooo#.....",
+        ".....#oooooooooooooooooooo#.....",
+        ".....#oooodoooooooooodoooo#.....",
+        ".....#oooooddoooooooddoooo#.....",
+        "......#ooooddddddddddoooo#......",
+        "......#ooooooddddddoooooo#......",
+        ".......#oooooooooooooooo#.......",
+        "........#oooooooooooooo#........",
+        ".........##oooooooooo##.........",
+        "...........##########...........",
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+        "................................",
+    ]),
+}
+
+
+def render_stat_circle(grid: List[str], level: int, target_size: int = 128) -> Image.Image:
+    h = len(grid)
+    w = len(grid[0])
+    fill_ys = [y for y, row in enumerate(grid) for ch in row if ch in ("o", "d")]
+    min_y = min(fill_ys)
+    max_y = max(fill_ys)
+    if level <= 0:
+        fill_top_y = max_y + 1
+    elif level >= 10:
+        fill_top_y = min_y
+    else:
+        fill_top_y = max_y - round((max_y - min_y) * level / 10)
+
+    img = Image.new("RGB", (w, h), (255, 255, 255))
+    pixels = img.load()
+    for y, row in enumerate(grid):
+        if len(row) != w:
+            raise ValueError(f"Row {y} has length {len(row)}, expected {w}")
+        is_filled_row = y >= fill_top_y
+        for x, ch in enumerate(row):
+            if ch == "#":
+                pixels[x, y] = (0, 0, 0)
+            elif ch == "o":
+                pixels[x, y] = (0, 0, 0) if is_filled_row else (255, 255, 255)
+            elif ch == "d":
+                pixels[x, y] = (255, 255, 255) if is_filled_row else (0, 0, 0)
+            else:
+                pixels[x, y] = (255, 255, 255)
+    return img.resize((target_size, target_size), Image.NEAREST)
+
+
 def render_grid(grid: List[str], target_size: int) -> Image.Image:
     h = len(grid)
     w = len(grid[0])
@@ -1021,6 +1404,62 @@ def render_grid_rgba(grid: List[str], scale: int) -> Image.Image:
         for x, ch in enumerate(row):
             pixels[x, y] = PALETTE_RGBA[ch]
     return img.resize((w * scale, h * scale), Image.NEAREST)
+
+
+def render_header_icon(kind: str, size: int = 96) -> Image.Image:
+    """Render crisp pure B/W 96x96 header UI icon with transparent-free white background."""
+    img = Image.new("L", (size, size), 255)
+    draw = ImageDraw.Draw(img)
+
+    if kind == "close":
+        p1, p2 = (22, 22), (74, 74)
+        p3, p4 = (74, 22), (22, 74)
+        draw.line([p1, p2], fill=0, width=10)
+        draw.line([p3, p4], fill=0, width=10)
+        for px, py in (p1, p2, p3, p4):
+            draw.ellipse([px - 5, py - 5, px + 5, py + 5], fill=0)
+
+    elif kind == "settings":
+        # 8-tooth gear centered at (48, 48)
+        cx, cy = 48.0, 48.0
+        for i in range(8):
+            ang = i * (2 * math.pi / 8.0)
+            tx = cx + 32.0 * math.cos(ang)
+            ty = cy + 32.0 * math.sin(ang)
+            ux, uy = -math.sin(ang), math.cos(ang)
+            vx, vy = math.cos(ang), math.sin(ang)
+            hw, hl = 7.0, 9.0
+            poly = [
+                (tx - ux * hw - vx * 6, ty - uy * hw - vy * 6),
+                (tx + ux * hw - vx * 6, ty + uy * hw - vy * 6),
+                (tx + ux * (hw - 1.5) + vx * hl, ty + uy * (hw - 1.5) + vy * hl),
+                (tx - ux * (hw - 1.5) + vx * hl, ty - uy * (hw - 1.5) + vy * hl),
+            ]
+            draw.polygon(poly, fill=0)
+        draw.ellipse([cx - 29, cy - 29, cx + 29, cy + 29], fill=0)
+        draw.ellipse([cx - 13, cy - 13, cx + 13, cy + 13], fill=255)
+
+    elif kind == "history":
+        # Counter-clockwise circular arrow around clock hands
+        cx, cy = 51, 48
+        r_out, r_in = 34, 25
+        draw.ellipse([cx - r_out, cy - r_out, cx + r_out, cy + r_out], fill=0)
+        draw.ellipse([cx - r_in, cy - r_in, cx + r_in, cy + r_in], fill=255)
+        # Cut open the top-left quadrant arc (130..210 deg in screen coords) to place arrow
+        draw.pieslice([cx - r_out - 3, cy - r_out - 3, cx + r_out + 3, cy + r_out + 3], start=145, end=222, fill=255)
+        # Arrowhead pointing down-left along counter-clockwise tangent at top-left
+        draw.polygon([(20, 42), (37, 25), (37, 45)], fill=0)
+        # Clock hands
+        draw.line([(cx, cy), (cx, cy - 17)], fill=0, width=7)
+        draw.line([(cx, cy), (cx + 13, cy + 9)], fill=0, width=7)
+        draw.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=0)
+
+    else:
+        raise ValueError(f"Unknown header icon kind: {kind}")
+
+    # Threshold to pure 0 / 255 RGB for razor-sharp e-ink rendering
+    bw = img.point(lambda v: 0 if v < 128 else 255).convert("RGB")
+    return bw
 
 
 def build_contact_sheet(images: List[Tuple[str, Image.Image]], cols: int, out_path: Path) -> None:
@@ -1098,11 +1537,35 @@ def main() -> None:
         img.save(out_dir / f"{name}.png", format="PNG", optimize=True)
         extras_rendered.append((name, img))
 
+    dim_food_count = 0
+    for kind in FOOD_IDS:
+        active_img = render_food_png(kind, 128, dimmed=False)
+        active_img.save(out_dir / f"food_{kind}.png", format="PNG", optimize=True)
+        dim_img = render_food_png(kind, 128, dimmed=True)
+        dim_img.save(out_dir / f"food_{kind}_dim.png", format="PNG", optimize=True)
+        food_preview = Image.new("RGB", active_img.size, (255, 255, 255))
+        food_preview.paste(active_img, (0, 0), active_img)
+        extras_rendered.append((f"food_{kind}", food_preview))
+        dim_food_count += 1
+
     shell_img = render_grid_rgba(TAMAGOTCHI_SHELL_GRID, 10)
     shell_img.save(out_dir / "tamagotchi_shell.png", format="PNG", optimize=True)
     shell_preview = Image.new("RGB", shell_img.size, (240, 240, 240))
     shell_preview.paste(shell_img, (0, 0), shell_img)
     extras_rendered.append(("tamagotchi_shell", shell_preview))
+
+    stat_count = 0
+    for kind, grid in STAT_CIRCLE_TEMPLATES.items():
+        for level in range(11):
+            img = render_stat_circle(grid, level, 192)
+            img.save(out_dir / f"stat_{kind}_{level}.png", format="PNG", optimize=True)
+            stat_count += 1
+
+    header_icons = ("history", "settings", "close")
+    for kind in header_icons:
+        himg = render_header_icon(kind, 96)
+        himg.save(out_dir / f"icon_{kind}.png", format="PNG", optimize=True)
+        extras_rendered.append((f"icon_{kind}", himg))
 
     if args.main_preview:
         build_contact_sheet(animal_rendered, 7, Path(args.main_preview))
@@ -1111,7 +1574,7 @@ def main() -> None:
     if args.subset_preview:
         build_contact_sheet(subset_rendered, 7, Path(args.subset_preview))
 
-    print(f"Generated {len(animal_rendered) + len(extras_rendered)} sprites in {out_dir}")
+    print(f"Generated {len(animal_rendered) + len(extras_rendered) + stat_count + dim_food_count} sprites in {out_dir}")
 
 
 if __name__ == "__main__":

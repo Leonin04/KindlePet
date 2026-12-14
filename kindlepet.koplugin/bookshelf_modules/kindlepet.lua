@@ -191,7 +191,7 @@ local function showSettings(ctx)
     local _, _, lang = readSnapshot(os.time())
     local t = I18n.t
     local style = ctx.config:get("style", "tamagotchi")
-    local show_name = ctx.config:get("show_name", true) ~= false
+    local show_name = ctx.config:get("show_name", false) == true
 
     local style_label = (style == "pet")
         and t(lang, "bookshelf_style_pet")
@@ -255,7 +255,7 @@ return {
     cache_key = function(entry)
         local _, _, _, _, _, _, sig = readSnapshot(os.time())
         local style = (entry and entry.style) or "tamagotchi"
-        local show_name = (not entry) or (entry.show_name ~= false)
+        local show_name = (entry and entry.show_name == true) or false
         return sig .. "|" .. tostring(style) .. "|" .. tostring(show_name)
     end,
 
@@ -271,7 +271,7 @@ return {
         last_rendered_sig = sig
 
         local style = (ctx and ctx.config and ctx.config:get("style", "tamagotchi")) or "tamagotchi"
-        local show_name = (not ctx or not ctx.config) or (ctx.config:get("show_name", true) ~= false)
+        local show_name = (ctx and ctx.config and ctx.config:get("show_name", false) == true) or false
 
         local mw = math.max(48, math.floor((ctx and ctx.width) or 120))
         local mh

@@ -16,14 +16,16 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SPRITES_DIR = REPO_ROOT / "kindlepet.koplugin" / "assets" / "sprites"
 SIM_SAVE_PATH = Path("/tmp/kindlepet_sim_state.json")
 
-SPECIES_ORDER = ["dog", "cat", "chicken", "frog", "axolotl"]
+SPECIES_ORDER = ["dog", "cat", "chicken", "frog", "axolotl", "squirrel"]
 STAGE_ORDER = ["egg", "baby", "young", "adult"]
-FOOD_ORDER = ["apple", "onigiri", "ramen", "cake", "tea"]
+FOOD_ORDER = ["apple", "onigiri", "burger", "ramen", "icecream", "cake", "tea"]
 
 FOODS: Dict[str, Dict[str, Any]] = {
     "apple": {"id": "apple", "es": "Manzana", "en": "Apple", "hunger": 22, "happiness": 5, "hygiene": 0, "weight": 35},
     "onigiri": {"id": "onigiri", "es": "Onigiri", "en": "Onigiri", "hunger": 30, "happiness": 5, "hygiene": 0, "weight": 30},
+    "burger": {"id": "burger", "es": "Hamburguesa", "en": "Burger", "hunger": 40, "happiness": 15, "hygiene": 0, "weight": 18},
     "ramen": {"id": "ramen", "es": "Ramen", "en": "Ramen", "hunger": 45, "happiness": 12, "hygiene": 0, "weight": 20},
+    "icecream": {"id": "icecream", "es": "Helado", "en": "Ice Cream", "hunger": 18, "happiness": 32, "hygiene": 0, "weight": 12},
     "cake": {"id": "cake", "es": "Pastel", "en": "Cake", "hunger": 25, "happiness": 30, "hygiene": 0, "weight": 10},
     "tea": {"id": "tea", "es": "Té verde", "en": "Green Tea", "hunger": 35, "happiness": 25, "hygiene": 10, "weight": 5},
 }
@@ -34,6 +36,7 @@ SPECIES_LABELS = {
     "chicken": {"es": "Gallina", "en": "Chicken"},
     "frog": {"es": "Rana", "en": "Frog"},
     "axolotl": {"es": "Ajolote", "en": "Axolotl"},
+    "squirrel": {"es": "Ardilla", "en": "Squirrel"},
 }
 
 STAGE_LABELS = {
@@ -90,7 +93,7 @@ def new_default_state(now: Optional[float] = None) -> Dict[str, Any]:
             "games_rewarded_today": 0,
             "reading_minutes_with_pet": 0,
         },
-        "inventory": {"apple": 2, "onigiri": 1, "ramen": 0, "cake": 0, "tea": 0},
+        "inventory": {"apple": 2, "onigiri": 1, "burger": 0, "ramen": 0, "icecream": 0, "cake": 0, "tea": 0},
         "reading": {
             "today_seconds": 0,
             "today_date": dt.date.today().isoformat(),
@@ -305,17 +308,21 @@ def run_self_test() -> None:
         "egg.png", "egg_wiggle.png", "dead.png", "poop.png",
         "badge_heart.png", "badge_sick.png", "badge_hungry.png", "badge_sparkle.png",
         "arrow_left.png", "arrow_right.png",
-        "food_apple.png", "food_onigiri.png", "food_ramen.png", "food_cake.png", "food_tea.png",
+        "food_apple.png", "food_onigiri.png", "food_burger.png", "food_ramen.png", "food_icecream.png", "food_cake.png", "food_tea.png",
+        "food_apple_dim.png", "food_onigiri_dim.png", "food_burger_dim.png", "food_ramen_dim.png", "food_icecream_dim.png", "food_cake_dim.png", "food_tea_dim.png",
     }
     for sp in SPECIES_ORDER:
         for st in ("baby", "young", "adult"):
             for fr in ("happy", "happy_blink", "happy_talk", "eat", "eat2", "sad", "sad_blink"):
                 expected.add(f"{sp}_{st}_{fr}.png")
+    for kind in ("hunger", "hygiene", "happiness"):
+        for level in range(11):
+            expected.add(f"stat_{kind}_{level}.png")
     for fname in sorted(expected):
         p = SPRITES_DIR / fname
         assert p.exists(), f"Missing sprite {p}"
         with Image.open(p) as im:
-            assert im.size[0] in (64, 240)
+            assert im.size[0] in (64, 128, 192, 240)
 
     # 2. Smoke test game engine lifecycle
     st_obj = new_default_state(now)
@@ -323,8 +330,11 @@ def run_self_test() -> None:
     assert sp in SPECIES_ORDER
     assert get_sprite_filename(st_obj["pet"]) == f"{sp}_baby_happy.png"
 
+    today_iso = dt.date.today().isoformat()
+    yday_iso = (dt.date.today() - dt.timedelta(days=1)).isoformat()
+    st_obj["reading"]["today_date"] = today_iso
     st_obj["reading"]["today_seconds"] = 30 * 60
-    r_info = sync_reading(st_obj, "2026-12-13", "2026-12-12")
+    r_info = sync_reading(st_obj, today_iso, yday_iso)
     assert 1 <= len(r_info["foods_granted"]) <= 3
 
     tick_state(st_obj, now + 54 * 3600)
@@ -433,20 +443,16 @@ def launch_gui() -> None:
             self.lbl_caption = tk.Label(stage_box, text="", font=("DejaVu Sans", 10), bg="#FFFFFF", fg="#000000", wraplength=380, justify="center")
             self.lbl_caption.pack(pady=(4, 2))
 
-            # Stat bars
+            # Stat circles (centered under pet)
             stats_box = tk.Frame(self.device_frame, bg="#FFFFFF")
-            stats_box.pack(fill="x", pady=(0, 10))
-            self.stat_widgets: Dict[str, Tuple[tk.Label, tk.Canvas, tk.Label]] = {}
+            stats_box.pack(fill="x", pady=(4, 12))
+            stats_inner = tk.Frame(stats_box, bg="#FFFFFF")
+            stats_inner.pack(anchor="center")
+            self.stat_icon_labels: Dict[str, tk.Label] = {}
             for key in ("hunger", "hygiene", "happiness"):
-                row = tk.Frame(stats_box, bg="#FFFFFF")
-                row.pack(fill="x", pady=3)
-                lbl = tk.Label(row, text=key, width=9, anchor="w", font=("DejaVu Sans", 10, "bold"), bg="#FFFFFF", fg="#000000")
-                lbl.pack(side="left")
-                cvs = tk.Canvas(row, width=250, height=14, bg="#FFFFFF", highlightthickness=1, highlightbackground="#000000")
-                cvs.pack(side="left", padx=8)
-                pct = tk.Label(row, text="100%", width=5, anchor="e", font=("DejaVu Sans", 10), bg="#FFFFFF", fg="#000000")
-                pct.pack(side="right")
-                self.stat_widgets[key] = (lbl, cvs, pct)
+                lbl_icon = tk.Label(stats_inner, bg="#FFFFFF")
+                lbl_icon.pack(side="left", padx=16)
+                self.stat_icon_labels[key] = lbl_icon
 
             # Action buttons
             self.actions_frame = tk.Frame(self.device_frame, bg="#FFFFFF")
@@ -545,16 +551,10 @@ def launch_gui() -> None:
 
             self.lbl_caption.configure(text=self.caption_override or self.default_caption())
 
-            stat_names = {
-                "hunger": "Hambre" if lg == "es" else "Hunger",
-                "hygiene": "Higiene" if lg == "es" else "Hygiene",
-                "happiness": "Ánimo" if lg == "es" else "Mood",
-            }
-            for k, (lbl, cvs, pct_lbl) in self.stat_widgets.items():
-                val = int(round(pet[k]))
-                lbl.configure(text=stat_names[k])
-                self.draw_bar(cvs, val / 100.0)
-                pct_lbl.configure(text=f"{val}%")
+            for k, lbl_icon in self.stat_icon_labels.items():
+                clamped = max(0.0, min(100.0, float(pet[k])))
+                level = 0 if clamped <= 0 else max(1, min(10, int((clamped + 5) // 10)))
+                lbl_icon.configure(image=self.get_tk_image(f"stat_{k}_{level}.png", 76))
 
             for child in self.actions_frame.winfo_children():
                 child.destroy()
