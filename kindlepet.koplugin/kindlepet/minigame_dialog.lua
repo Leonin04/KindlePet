@@ -41,6 +41,9 @@ function MinigameDialog:init()
     self.is_open = true
     self.covers_fullscreen = false
     self.step_task = nil
+    if not self.sprite_dir or self.sprite_dir == "" then
+        self.sprite_dir = Engine.getSpriteDir("", nil)
+    end
 
     if Device:hasKeys() then
         self.key_events.Close = { { Device.input.group.Back } }
@@ -340,38 +343,17 @@ function MinigameDialog:buildLayout()
             },
         }
     elseif self.phase == "reveal" then
-        local half_w = math.floor((inner_width - slot_gap) / 2)
-        bottom_area = HorizontalGroup:new{
-            align = "center",
-            Button:new{
-                text = t(self.lang, "btn_play_again"),
-                width = half_w,
-                bordersize = Size.border.button,
-                radius = Size.radius.button,
-                padding_v = Size.padding.default,
-                text_font_size = 17,
-                show_parent = self,
-                callback = function()
-                    UIManager:nextTick(function()
-                        if self.is_open then
-                            self:startNewRound(true)
-                        end
-                    end)
-                end,
-            },
-            HorizontalSpan:new{ width = slot_gap },
-            Button:new{
-                text = t(self.lang, "btn_back"),
-                width = half_w,
-                bordersize = Size.border.button,
-                radius = Size.radius.button,
-                padding_v = Size.padding.default,
-                text_font_size = 17,
-                show_parent = self,
-                callback = function()
-                    self:closeDialog()
-                end,
-            },
+        bottom_area = Button:new{
+            text = t(self.lang, "btn_back"),
+            width = math.floor(inner_width * 0.55),
+            bordersize = Size.border.button,
+            radius = Size.radius.button,
+            padding_v = Size.padding.default,
+            text_font_size = 17,
+            show_parent = self,
+            callback = function()
+                self:closeDialog()
+            end,
         }
     else
         bottom_area = Button:new{

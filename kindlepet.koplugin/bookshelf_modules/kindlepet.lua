@@ -5,7 +5,6 @@ if type(MODULE_DIR) ~= "string" or MODULE_DIR == "" then
 end
 
 local PLUGIN_DIR = MODULE_DIR:gsub("/bookshelf_modules/?$", "") .. "/"
-local SPRITE_DIR = PLUGIN_DIR .. "assets/sprites/"
 
 local Blitbuffer = require("ffi/blitbuffer")
 local BottomContainer = require("ui/widget/container/bottomcontainer")
@@ -17,6 +16,7 @@ local FrameContainer = require("ui/widget/container/framecontainer")
 local Geom = require("ui/geometry")
 local ImageWidget = require("ui/widget/imagewidget")
 local OverlapGroup = require("ui/widget/overlapgroup")
+local Size = require("ui/size")
 local TextWidget = require("ui/widget/textwidget")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
@@ -65,6 +65,7 @@ local function readSnapshot(now)
         tostring(display_name),
         tostring(indicator_file or ""),
         tostring(lang),
+        tostring(Engine.isColorMode(state)),
     }, "|")
     return state, pet, lang, display_name, sprite_name, indicator_file, sig
 end
@@ -88,29 +89,33 @@ local function openKindlePet()
     UIManager:broadcastEvent(Event:new("OpenKindlePet"))
 end
 
-local function buildTamagotchiWidget(avail_w, icon_max_h, sprite_name, indicator_file)
+local function buildTamagotchiWidget(sprite_dir, avail_w, icon_max_h, sprite_name, indicator_file)
     local scale_unit = math.min(avail_w / 32, icon_max_h / 36)
     local shell_w = math.max(32, math.floor(32 * scale_unit))
     local shell_h = math.max(36, math.floor(36 * scale_unit))
 
     local shell_img = ImageWidget:new{
-        file = SPRITE_DIR .. "tamagotchi_shell.png",
+        file = sprite_dir .. "tamagotchi_shell.png",
         width = shell_w,
         height = shell_h,
         alpha = true,
     }
 
-    local lcd_x = math.floor(shell_w * 7 / 32)
-    local lcd_y = math.floor(shell_h * 9 / 36)
-    local lcd_w = math.floor(shell_w * 18 / 32)
-    local lcd_h = math.floor(shell_h * 18 / 36)
+    local lcd_x = math.floor(shell_w * 7 / 32 + 0.5)
+    local lcd_y = math.floor(shell_h * 9 / 36 + 0.5)
+    local lcd_r = math.floor(shell_w * 25 / 32 + 0.5)
+    local lcd_b = math.floor(shell_h * 27 / 36 + 0.5)
+    local lcd_w = math.max(12, lcd_r - lcd_x)
+    local lcd_h = math.max(12, lcd_b - lcd_y)
     local pet_pad = math.max(2, math.floor(math.min(lcd_w, lcd_h) * 0.08))
     local pet_size = math.max(14, math.min(lcd_w, lcd_h) - 2 * pet_pad)
     local pet_ox = lcd_x + math.floor((lcd_w - pet_size) / 2)
-    local pet_oy = lcd_y + math.floor((lcd_h - pet_size) / 2)
+    local is_centered_sprite = (sprite_name == "egg.png" or sprite_name == "egg_wiggle.png" or sprite_name == "dead.png")
+    local y_nudge = is_centered_sprite and 0 or math.floor(pet_size * 0.08)
+    local pet_oy = math.min(lcd_b - pet_size - 1, lcd_y + math.floor((lcd_h - pet_size) / 2) + y_nudge)
 
     local pet_img = ImageWidget:new{
-        file = SPRITE_DIR .. sprite_name,
+        file = sprite_dir .. sprite_name,
         width = pet_size,
         height = pet_size,
         overlap_offset = { pet_ox, pet_oy },
@@ -125,10 +130,11 @@ local function buildTamagotchiWidget(avail_w, icon_max_h, sprite_name, indicator
 
     if indicator_file and pet_size >= 24 then
         local ind_size = math.max(10, math.floor(math.min(lcd_w, lcd_h) * 0.28))
-        local ind_ox = lcd_x + lcd_w - ind_size - 1
-        local ind_oy = lcd_y + 1
+        local ind_margin = math.max(1, math.floor(lcd_w * 0.04))
+        local ind_ox = lcd_r - ind_size - ind_margin
+        local ind_oy = lcd_y + ind_margin
         table.insert(group, ImageWidget:new{
-            file = SPRITE_DIR .. indicator_file,
+            file = sprite_dir .. indicator_file,
             width = ind_size,
             height = ind_size,
             overlap_offset = { ind_ox, ind_oy },
@@ -138,13 +144,14 @@ local function buildTamagotchiWidget(avail_w, icon_max_h, sprite_name, indicator
     return group
 end
 
-local function buildPetOnlyWidget(avail_w, icon_max_h, sprite_name, indicator_file)
+local function buildPetOnlyWidget(sprite_dir, avail_w, icon_max_h, sprite_name, indicator_file)
     local box_size = math.max(32, math.min(avail_w, icon_max_h))
+    local border_w = (Size and Size.border and Size.border.thin) or 1
     local inner_pad = math.max(3, math.floor(box_size * 0.08))
-    local inner_size = math.max(16, box_size - 2 * inner_pad - 2)
+    local inner_size = math.max(16, box_size - 2 * inner_pad - 2 * border_w)
 
     local pet_img = ImageWidget:new{
-        file = SPRITE_DIR .. sprite_name,
+        file = sprite_dir .. sprite_name,
         width = inner_size,
         height = inner_size,
     }
@@ -157,7 +164,7 @@ local function buildPetOnlyWidget(avail_w, icon_max_h, sprite_name, indicator_fi
             dimen = Geom:new{ w = inner_size, h = inner_size },
             pet_img,
             ImageWidget:new{
-                file = SPRITE_DIR .. indicator_file,
+                file = sprite_dir .. indicator_file,
                 width = ind_size,
                 height = ind_size,
                 overlap_offset = { inner_size - ind_size, 0 },
@@ -170,7 +177,7 @@ local function buildPetOnlyWidget(avail_w, icon_max_h, sprite_name, indicator_fi
     return FrameContainer:new{
         width = box_size,
         height = box_size,
-        bordersize = 1,
+        bordersize = border_w,
         color = Blitbuffer.COLOR_BLACK,
         background = Blitbuffer.COLOR_WHITE,
         radius = math.max(4, math.floor(box_size * 0.1)),
@@ -267,8 +274,9 @@ return {
             end
         end
 
-        local _, _, _, display_name, sprite_name, indicator_file, sig = readSnapshot(os.time())
+        local state, _, _, display_name, sprite_name, indicator_file, sig = readSnapshot(os.time())
         last_rendered_sig = sig
+        local sprite_dir = Engine.getSpriteDir(PLUGIN_DIR, state)
 
         local style = (ctx and ctx.config and ctx.config:get("style", "tamagotchi")) or "tamagotchi"
         local show_name = (ctx and ctx.config and ctx.config:get("show_name", false) == true) or false
@@ -306,9 +314,9 @@ return {
 
         local icon_widget
         if style == "pet" then
-            icon_widget = buildPetOnlyWidget(avail_w, icon_max_h, sprite_name, indicator_file)
+            icon_widget = buildPetOnlyWidget(sprite_dir, avail_w, icon_max_h, sprite_name, indicator_file)
         else
-            icon_widget = buildTamagotchiWidget(avail_w, icon_max_h, sprite_name, indicator_file)
+            icon_widget = buildTamagotchiWidget(sprite_dir, avail_w, icon_max_h, sprite_name, indicator_file)
         end
 
         local content

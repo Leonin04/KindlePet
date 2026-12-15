@@ -3,6 +3,7 @@ local Engine = {}
 Engine.STATE_VERSION = 1
 
 Engine.PET_COOLDOWN_SECONDS = 1800 -- 30 minutes
+Engine.GAME_COOLDOWN_SECONDS = 3600 -- 1 hour
 Engine.MAX_POOPS = 4
 Engine.POOP_INTERVAL_HOURS = 11
 Engine.SICK_NEGLECT_HOURS = 15     -- ~2.25 days from full stats
@@ -22,7 +23,7 @@ local VALID_SPECIES = {
     squirrel = true,
 }
 
-Engine.FOOD_ORDER = { "apple", "onigiri", "burger", "ramen", "icecream", "cake", "tea" }
+Engine.FOOD_ORDER = { "apple", "onigiri", "burger", "ramen", "icecream", "cake", "tea", "golden_candy" }
 
 Engine.FOODS = {
     apple = {
@@ -88,6 +89,16 @@ Engine.FOODS = {
         hygiene = 10,
         weight = 5,
     },
+    golden_candy = {
+        id = "golden_candy",
+        name_key = "food_golden_candy",
+        sprite = "food_golden_candy.png",
+        hunger = 0,
+        happiness = 0,
+        hygiene = 0,
+        weight = 4,
+        restores_streak = true,
+    },
 }
 
 local function clamp(val, min_val, max_val)
@@ -133,6 +144,8 @@ local function createFreshPet(now)
         is_sick = false,
         ever_sick = false,
         last_pet_at = 0,
+        last_cups_at = 0,
+        last_rps_at = 0,
         games_played_date = "",
         games_rewarded_today = 0,
         reading_minutes_with_pet = 0,
@@ -149,6 +162,7 @@ function Engine.newDefaultState(now)
             daily_goal_minutes = 30,
             language = "es",
             animations_enabled = true,
+            color_mode = "auto",
         },
         pet = createFreshPet(now),
         inventory = {
@@ -159,11 +173,13 @@ function Engine.newDefaultState(now)
             icecream = 0,
             cake = 0,
             tea = 0,
+            golden_candy = 0,
         },
         reading = {
             goal_claimed_date = "",
             last_goal_date = "",
             streak_days = 0,
+            lost_streak_days = 0,
             extra_claimed_date = "",
             extra_milestones_claimed = 0,
             last_credited_date = "",
@@ -178,7 +194,44 @@ end
 function Engine.normalizeState(raw, now)
     now = now or os.time()
     if type(raw) ~= "table" then
-        return Engine.newDefaultState(now)
+        function Engine.isDeviceColorSupported()
+    local ok_dev, dev = pcall(require, "device")
+    if ok_dev and dev and dev.screen then
+        if type(dev.screen.isColorEnabled) == "function" then
+            local ok_en, val = pcall(dev.screen.isColorEnabled)
+            if ok_en and val ~= nil then
+                return val == true
+            end
+        end
+        if type(dev.screen.isColorScreen) == "function" then
+            local ok_cs, val = pcall(dev.screen.isColorScreen)
+            if ok_cs and val ~= nil then
+                return val == true
+            end
+        end
+    end
+    return false
+end
+
+function Engine.isColorMode(state)
+    local mode = state and state.settings and state.settings.color_mode or "auto"
+    if mode == "color" then
+        return true
+    elseif mode == "bw" then
+        return false
+    end
+    return Engine.isDeviceColorSupported()
+end
+
+function Engine.getSpriteDir(plugin_dir, state)
+    local base = plugin_dir or ""
+    if Engine.isColorMode(state) then
+        return base .. "assets/sprites_color/"
+    end
+    return base .. "assets/sprites/"
+end
+
+return Engine.newDefaultState(now)
     end
     local defaults = Engine.newDefaultState(now)
 
@@ -190,8 +243,12 @@ function Engine.normalizeState(raw, now)
         local goal = tonumber(raw.settings.daily_goal_minutes) or 30
         raw.settings.daily_goal_minutes = clamp(math.floor(goal), 5, 240)
         local lang = raw.settings.language
-        if lang ~= "es" and lang ~= "en" and lang ~= "auto" then
+        if lang ~= "es" and lang ~= "en" and lang ~= "fr" and lang ~= "auto" then
             raw.settings.language = "es"
+        end
+        local cmode = raw.settings.color_mode
+        if cmode ~= "auto" and cmode ~= "color" and cmode ~= "bw" then
+            raw.settings.color_mode = "auto"
         end
         if raw.settings.animations_enabled == nil then
             raw.settings.animations_enabled = true
@@ -231,6 +288,8 @@ function Engine.normalizeState(raw, now)
         p.is_sick = p.is_sick == true
         p.ever_sick = p.ever_sick == true
         p.last_pet_at = tonumber(p.last_pet_at) or 0
+        p.last_cups_at = tonumber(p.last_cups_at) or 0
+        p.last_rps_at = tonumber(p.last_rps_at) or 0
         p.games_played_date = type(p.games_played_date) == "string" and p.games_played_date or ""
         p.games_rewarded_today = math.max(0, math.floor(tonumber(p.games_rewarded_today) or 0))
         p.reading_minutes_with_pet = math.max(0, math.floor(tonumber(p.reading_minutes_with_pet) or 0))
@@ -253,6 +312,7 @@ function Engine.normalizeState(raw, now)
         r.goal_claimed_date = type(r.goal_claimed_date) == "string" and r.goal_claimed_date or ""
         r.last_goal_date = type(r.last_goal_date) == "string" and r.last_goal_date or ""
         r.streak_days = math.max(0, math.floor(tonumber(r.streak_days) or 0))
+        r.lost_streak_days = math.max(0, math.floor(tonumber(r.lost_streak_days) or 0))
         r.extra_claimed_date = type(r.extra_claimed_date) == "string" and r.extra_claimed_date or ""
         r.extra_milestones_claimed = math.max(0, math.floor(tonumber(r.extra_milestones_claimed) or 0))
         r.last_credited_date = type(r.last_credited_date) == "string" and r.last_credited_date or ""
@@ -339,7 +399,44 @@ end
 
 function Engine.rollRandomSpecies()
     Engine.ensureRngSeeded()
-    return Engine.SPECIES_ORDER[math.random(1, #Engine.SPECIES_ORDER)]
+    function Engine.isDeviceColorSupported()
+    local ok_dev, dev = pcall(require, "device")
+    if ok_dev and dev and dev.screen then
+        if type(dev.screen.isColorEnabled) == "function" then
+            local ok_en, val = pcall(dev.screen.isColorEnabled)
+            if ok_en and val ~= nil then
+                return val == true
+            end
+        end
+        if type(dev.screen.isColorScreen) == "function" then
+            local ok_cs, val = pcall(dev.screen.isColorScreen)
+            if ok_cs and val ~= nil then
+                return val == true
+            end
+        end
+    end
+    return false
+end
+
+function Engine.isColorMode(state)
+    local mode = state and state.settings and state.settings.color_mode or "auto"
+    if mode == "color" then
+        return true
+    elseif mode == "bw" then
+        return false
+    end
+    return Engine.isDeviceColorSupported()
+end
+
+function Engine.getSpriteDir(plugin_dir, state)
+    local base = plugin_dir or ""
+    if Engine.isColorMode(state) then
+        return base .. "assets/sprites_color/"
+    end
+    return base .. "assets/sprites/"
+end
+
+return Engine.SPECIES_ORDER[math.random(1, #Engine.SPECIES_ORDER)]
 end
 
 function Engine.tick(state, now)
@@ -478,7 +575,7 @@ function Engine.renamePet(state, name)
     return state.pet.name
 end
 
-function Engine.feed(state, food_id, now)
+function Engine.feed(state, food_id, now, today_date, yesterday_date)
     now = now or os.time()
     local events = Engine.tick(state, now)
     local pet = state.pet
@@ -492,6 +589,37 @@ function Engine.feed(state, food_id, now)
     local qty = state.inventory[food_id] or 0
     if qty <= 0 then
         return { ok = false, reason = "empty", events = events }
+    end
+
+    if food.restores_streak then
+        local r = state.reading or {}
+        state.reading = r
+        today_date = today_date or os.date("%Y-%m-%d", now)
+        yesterday_date = yesterday_date or os.date("%Y-%m-%d", now - 86400)
+
+        local restored = false
+        if (r.lost_streak_days or 0) > 0 then
+            local claimed_today = (r.goal_claimed_date == today_date)
+            r.streak_days = r.lost_streak_days + (claimed_today and 1 or 0)
+            r.lost_streak_days = 0
+            r.last_goal_date = claimed_today and today_date or yesterday_date
+            restored = true
+        elseif r.last_goal_date ~= "" and r.last_goal_date ~= today_date and r.last_goal_date ~= yesterday_date and (r.streak_days or 0) > 0 then
+            r.last_goal_date = yesterday_date
+            restored = true
+        end
+
+        if not restored then
+            return { ok = false, reason = "no_lost_streak", events = events }
+        end
+
+        state.inventory[food_id] = qty - 1
+        return {
+            ok = true,
+            food = food,
+            streak_restored = r.streak_days,
+            events = events,
+        }
     end
 
     state.inventory[food_id] = qty - 1
@@ -569,12 +697,48 @@ function Engine.pet(state, now)
     }
 end
 
-function Engine.applyMinigameResult(state, won, today_date, now)
+local function calcCooldownMinutes(last_ts, cooldown_seconds, now)
+    now = now or os.time()
+    last_ts = tonumber(last_ts) or 0
+    if last_ts <= 0 then
+        return 0
+    end
+    local elapsed = now - last_ts
+    if elapsed < 0 or elapsed >= cooldown_seconds then
+        return 0
+    end
+    return math.max(1, math.ceil((cooldown_seconds - elapsed) / 60))
+end
+
+function Engine.getPetCooldownMinutes(state, now)
+    local pet = state and state.pet
+    if not pet or not pet.alive or pet.stage == "egg" then
+        return 0
+    end
+    return calcCooldownMinutes(pet.last_pet_at, Engine.PET_COOLDOWN_SECONDS, now)
+end
+
+function Engine.getGameCooldownMinutes(state, game_id, now)
+    local pet = state and state.pet
+    if not pet or not pet.alive or pet.stage == "egg" then
+        return 0
+    end
+    local last_ts = (game_id == "rps") and pet.last_rps_at or pet.last_cups_at
+    return calcCooldownMinutes(last_ts, Engine.GAME_COOLDOWN_SECONDS, now)
+end
+
+function Engine.applyMinigameResult(state, won, today_date, now, game_id)
     now = now or os.time()
     local events = Engine.tick(state, now)
     local pet = state.pet
     if not pet.alive or pet.stage == "egg" then
         return { ok = false, reason = "unavailable", events = events }
+    end
+
+    if game_id == "cups" then
+        pet.last_cups_at = now
+    elseif game_id == "rps" then
+        pet.last_rps_at = now
     end
 
     if pet.games_played_date ~= today_date then
@@ -677,7 +841,11 @@ function Engine.syncReadingAndGrantRewards(state, today_seconds, today_date, yes
     if today_minutes >= goal and reading.goal_claimed_date ~= today_date then
         if reading.last_goal_date == yesterday_date then
             reading.streak_days = (reading.streak_days or 0) + 1
+            reading.lost_streak_days = 0
         else
+            if (reading.streak_days or 0) > 0 and reading.last_goal_date ~= "" and reading.last_goal_date ~= today_date then
+                reading.lost_streak_days = reading.streak_days
+            end
             reading.streak_days = 1
         end
         reading.goal_claimed_date = today_date
@@ -691,7 +859,7 @@ function Engine.syncReadingAndGrantRewards(state, today_seconds, today_date, yes
         end
 
         if reading.streak_days % 3 == 0 then
-            local streak_pool = { "tea", "cake", "icecream" }
+            local streak_pool = { "tea", "cake", "icecream", "golden_candy" }
             local bonus_id = streak_pool[math.random(1, #streak_pool)]
             state.inventory[bonus_id] = (state.inventory[bonus_id] or 0) + 1
             result.streak_bonus_food = bonus_id
@@ -793,6 +961,43 @@ function Engine.getStatusBadge(pet)
         return "badge_sparkle.png"
     end
     return nil
+end
+
+function Engine.isDeviceColorSupported()
+    local ok_dev, dev = pcall(require, "device")
+    if ok_dev and dev and dev.screen then
+        if type(dev.screen.isColorEnabled) == "function" then
+            local ok_en, val = pcall(dev.screen.isColorEnabled)
+            if ok_en and val ~= nil then
+                return val == true
+            end
+        end
+        if type(dev.screen.isColorScreen) == "function" then
+            local ok_cs, val = pcall(dev.screen.isColorScreen)
+            if ok_cs and val ~= nil then
+                return val == true
+            end
+        end
+    end
+    return false
+end
+
+function Engine.isColorMode(state)
+    local mode = state and state.settings and state.settings.color_mode or "auto"
+    if mode == "color" then
+        return true
+    elseif mode == "bw" then
+        return false
+    end
+    return Engine.isDeviceColorSupported()
+end
+
+function Engine.getSpriteDir(plugin_dir, state)
+    local base = plugin_dir or ""
+    if Engine.isColorMode(state) then
+        return base .. "assets/sprites_color/"
+    end
+    return base .. "assets/sprites/"
 end
 
 return Engine

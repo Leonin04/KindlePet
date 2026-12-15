@@ -20,6 +20,8 @@ local Engine = require("kindlepet/engine")
 local GoalPopup = InputContainer:extend{
     name = "kindlepet_goal_popup",
     plugin_dir = "",
+    sprite_dir = "",
+    state = nil,
     pet = nil,
     title = "",
     subtitle = "",
@@ -49,8 +51,12 @@ function GoalPopup:init()
         end
     end
 
+    local sprite_dir = (self.sprite_dir and self.sprite_dir ~= "")
+        and self.sprite_dir
+        or Engine.getSpriteDir(self.plugin_dir, self.state)
+
     local pet_img = ImageWidget:new{
-        file = (self.plugin_dir or "") .. "assets/sprites/" .. sprite_file,
+        file = sprite_dir .. sprite_file,
         width = icon_size,
         height = icon_size,
     }

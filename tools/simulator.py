@@ -308,8 +308,9 @@ def run_self_test() -> None:
         "egg.png", "egg_wiggle.png", "dead.png", "poop.png",
         "badge_heart.png", "badge_sick.png", "badge_hungry.png", "badge_sparkle.png",
         "arrow_left.png", "arrow_right.png",
-        "food_apple.png", "food_onigiri.png", "food_burger.png", "food_ramen.png", "food_icecream.png", "food_cake.png", "food_tea.png",
-        "food_apple_dim.png", "food_onigiri_dim.png", "food_burger_dim.png", "food_ramen_dim.png", "food_icecream_dim.png", "food_cake_dim.png", "food_tea_dim.png",
+        "food_apple.png", "food_onigiri.png", "food_burger.png", "food_ramen.png", "food_icecream.png", "food_cake.png", "food_tea.png", "food_golden_candy.png",
+        "food_apple_dim.png", "food_onigiri_dim.png", "food_burger_dim.png", "food_ramen_dim.png", "food_icecream_dim.png", "food_cake_dim.png", "food_tea_dim.png", "food_golden_candy_dim.png",
+        "rps_rock.png", "rps_paper.png", "rps_scissors.png", "rps_unknown.png",
     }
     for sp in SPECIES_ORDER:
         for st in ("baby", "young", "adult"):

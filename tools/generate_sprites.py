@@ -3,8 +3,9 @@
 
 import argparse
 import math
+from collections import deque
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -990,11 +991,48 @@ FOOD_IDS: Tuple[str, ...] = (
     "icecream",
     "cake",
     "tea",
+    "golden_candy",
 )
 
+RPS_IDS: Tuple[str, ...] = (
+    "rock",
+    "paper",
+    "scissors",
+    "unknown",
+)
 
-def render_food_png(kind: str, size: int = 128, dimmed: bool = False) -> Image.Image:
-    """Render a crisp monochrome transparent RGBA illustration for a food item."""
+SPECIES_COLOR_PALETTES: Dict[str, Tuple[Tuple[int, int, int], Tuple[int, int, int]]] = {
+    "dog": ((244, 206, 146), (184, 118, 62)),
+    "cat": ((248, 212, 162), (222, 140, 78)),
+    "chicken": ((252, 228, 128), (234, 116, 66)),
+    "frog": ((154, 222, 158), (94, 174, 106)),
+    "axolotl": ((249, 198, 214), (228, 116, 150)),
+    "squirrel": ((222, 152, 98), (250, 232, 202)),
+}
+
+UNIVERSAL_COLOR_PALETTES: Dict[str, Tuple[Tuple[int, int, int], Tuple[int, int, int]]] = {
+    "egg": ((255, 245, 220), (146, 208, 158)),
+    "egg_wiggle": ((255, 245, 220), (146, 208, 158)),
+    "dead": ((228, 232, 238), (160, 168, 178)),
+    "cup": ((224, 92, 86), (184, 58, 54)),
+    "cup_empty": ((224, 92, 86), (184, 58, 54)),
+    "poop": ((158, 108, 72), (118, 76, 46)),
+    "badge_heart": ((224, 62, 82), (224, 62, 82)),
+    "badge_sick": ((142, 108, 196), (142, 108, 196)),
+    "badge_hungry": ((234, 134, 48), (234, 134, 48)),
+    "badge_sparkle": ((238, 186, 44), (238, 186, 44)),
+    "arrow_left": ((54, 102, 168), (54, 102, 168)),
+    "arrow_right": ((54, 102, 168), (54, 102, 168)),
+}
+
+
+def render_food_png(
+    kind: str,
+    size: int = 128,
+    dimmed: bool = False,
+    color: bool = False,
+) -> Image.Image:
+    """Render a crisp monochrome or pastel-color transparent RGBA food illustration."""
     ss = 4
     S = size * ss
     c = size / 128.0 * ss
@@ -1012,46 +1050,85 @@ def render_food_png(kind: str, size: int = 128, dimmed: bool = False) -> Image.I
     w_med = max(2, round(4.0 * c))
     w_thin = max(1, round(2.8 * c))
 
-    if dimmed:
-        ink = (122, 122, 122, 255)
-        fill = (232, 232, 232, 255)
-        shade = (206, 206, 206, 255)
-        mid = (164, 164, 164, 255)
-        dark_fill = (148, 148, 148, 255)
+    if color:
+        def tone(rgb: Tuple[int, int, int]) -> Tuple[int, int, int, int]:
+            if not dimmed:
+                return (rgb[0], rgb[1], rgb[2], 255)
+            # Mix toward soft light gray for unavailable x0 cards
+            return (
+                int(rgb[0] * 0.45 + 225 * 0.55),
+                int(rgb[1] * 0.45 + 225 * 0.55),
+                int(rgb[2] * 0.45 + 225 * 0.55),
+                255,
+            )
+
+        ink = (110, 110, 110, 255) if dimmed else (24, 24, 24, 255)
+        fill = tone((255, 255, 255))
+        shade = tone((224, 224, 224))
+        mid = tone((170, 170, 170))
+        dark_fill = tone((48, 48, 48))
+        red = tone((222, 68, 70))
+        red_dark = tone((176, 42, 46))
+        green = tone((96, 176, 86))
+        gold = tone((245, 197, 66))
+        gold_hi = tone((255, 240, 166))
+        gold_dark = tone((208, 142, 24))
+        bun = tone((234, 176, 98))
+        bun_shade = tone((208, 146, 68))
+        patty = tone((130, 74, 44))
+        pink = tone((244, 146, 174))
+        cream = tone((252, 232, 186))
+        tea_green = tone((106, 166, 82))
+        ceramic = tone((116, 178, 174))
+        nori = tone((36, 64, 52))
+        wood = tone((156, 102, 54))
     else:
-        ink = (0, 0, 0, 255)
-        fill = (255, 255, 255, 255)
-        shade = (218, 218, 218, 255)
-        mid = (156, 156, 156, 255)
-        dark_fill = (32, 32, 32, 255)
+        ink = (122, 122, 122, 255) if dimmed else (0, 0, 0, 255)
+        fill = (232, 232, 232, 255) if dimmed else (255, 255, 255, 255)
+        shade = (206, 206, 206, 255) if dimmed else (218, 218, 218, 255)
+        mid = (164, 164, 164, 255) if dimmed else (156, 156, 156, 255)
+        dark_fill = (148, 148, 148, 255) if dimmed else (32, 32, 32, 255)
+        red = fill
+        red_dark = shade
+        green = shade
+        gold = shade if not dimmed else fill
+        gold_hi = fill
+        gold_dark = mid
+        bun = fill
+        bun_shade = shade
+        patty = dark_fill
+        pink = fill
+        cream = fill
+        tea_green = dark_fill
+        ceramic = shade
+        nori = dark_fill
+        wood = ink
 
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
     if kind == "apple":
-        import math
-        d.line(pts([(64, 36), (64, 21), (72, 12)]), fill=ink, width=w_thick, joint="curve")
+        d.line(pts([(64, 36), (64, 21), (72, 12)]), fill=wood, width=w_thick, joint="curve")
         leaf = pts([(67, 23), (78, 12), (96, 15), (90, 27), (76, 30)])
-        d.polygon(leaf, fill=shade)
+        d.polygon(leaf, fill=green)
         d.line(leaf + [leaf[0]], fill=ink, width=w_med, joint="curve")
         d.line(pts([(69, 24), (89, 18)]), fill=ink, width=w_thin)
 
-        # Smooth rounded-lobed apple contour sampled parametrically
         apple_pts = []
         steps = 64
         for i in range(steps + 1):
             t = 2.0 * math.pi * i / steps
-            # Cardioid-inspired smooth plump apple curve
             px = 64.0 + 44.0 * math.sin(t)
             top_dip = 10.0 * math.exp(-((t if t <= math.pi else 2 * math.pi - t) ** 2) / 0.16)
             bot_dip = 5.5 * math.exp(-(((t - math.pi) ** 2)) / 0.18)
             py = 69.0 - 39.0 * math.cos(t) + top_dip - bot_dip
             apple_pts.append((px, py))
-        d.polygon(pts(apple_pts), fill=fill)
-        d.arc(box(64, 42, 99, 100), start=-30, end=65, fill=shade, width=max(4, round(8 * c)))
+        d.polygon(pts(apple_pts), fill=red)
+        d.arc(box(64, 42, 99, 100), start=-30, end=65, fill=red_dark, width=max(4, round(8 * c)))
         d.line(pts(apple_pts), fill=ink, width=w_thick, joint="curve")
-        d.arc(box(31, 46, 54, 82), start=150, end=235, fill=ink, width=w_thin)
-        d.ellipse(box(31, 84, 37, 90), fill=ink)
+        shine_col = fill if color else ink
+        d.arc(box(31, 46, 54, 82), start=150, end=235, fill=shine_col, width=w_thin)
+        d.ellipse(box(31, 84, 37, 90), fill=shine_col)
 
     elif kind == "onigiri":
         poly = pts([
@@ -1064,24 +1141,24 @@ def render_food_png(kind: str, size: int = 128, dimmed: bool = False) -> Image.I
         d.chord(box(16, 86, 112, 109), start=0, end=180, fill=shade)
         d.line(poly, fill=ink, width=w_thick, joint="curve")
 
-        nori = box(40, 68, 88, 108)
-        d.rounded_rectangle(nori, radius=round(6 * c), fill=dark_fill, outline=ink, width=w_med)
+        nori_box = box(40, 68, 88, 108)
+        d.rounded_rectangle(nori_box, radius=round(6 * c), fill=nori, outline=ink, width=w_med)
         d.line(pts([(49, 76), (49, 100)]), fill=mid, width=w_thin)
         d.line(pts([(79, 76), (79, 100)]), fill=mid, width=w_thin)
         for gx, gy in [(54, 44), (71, 48), (62, 56), (45, 58), (82, 62), (34, 82), (94, 84)]:
             d.ellipse(box(gx - 2, gy - 1.5, gx + 2, gy + 1.5), fill=mid)
 
     elif kind == "burger":
-        d.rounded_rectangle(box(20, 86, 108, 108), radius=round(11 * c), fill=shade, outline=ink, width=w_thick)
-        d.rectangle(box(22, 86, 106, 95), fill=fill)
+        d.rounded_rectangle(box(20, 86, 108, 108), radius=round(11 * c), fill=bun_shade, outline=ink, width=w_thick)
+        d.rectangle(box(22, 86, 106, 95), fill=bun)
         d.rounded_rectangle(box(20, 86, 108, 108), radius=round(11 * c), outline=ink, width=w_thick)
 
-        d.rounded_rectangle(box(15, 67, 113, 88), radius=round(10 * c), fill=dark_fill, outline=ink, width=w_thick)
+        d.rounded_rectangle(box(15, 67, 113, 88), radius=round(10 * c), fill=patty, outline=ink, width=w_thick)
         for px in (34, 56, 78, 96):
             d.ellipse(box(px - 2.5, 76, px + 2.5, 81), fill=mid)
 
         cheese = pts([(26, 65), (102, 65), (84, 84), (62, 68), (44, 79)])
-        d.polygon(cheese, fill=fill)
+        d.polygon(cheese, fill=gold if color else fill)
         d.line(pts([(26, 67), (44, 79), (62, 68), (84, 84), (102, 67)]), fill=ink, width=w_med, joint="curve")
 
         lettuce = pts([
@@ -1089,101 +1166,383 @@ def render_food_png(kind: str, size: int = 128, dimmed: bool = False) -> Image.I
             (78, 56), (92, 64), (104, 56), (112, 62),
             (108, 69), (20, 69),
         ])
-        d.polygon(lettuce, fill=shade)
+        d.polygon(lettuce, fill=green)
         d.line(pts(lettuce[:9]), fill=ink, width=w_med, joint="curve")
         d.line(pts([(16, 62), (112, 62)]), fill=ink, width=w_thin)
 
-        d.chord(box(19, 20, 109, 98), start=180, end=360, fill=fill, outline=ink, width=w_thick)
+        d.chord(box(19, 20, 109, 98), start=180, end=360, fill=bun, outline=ink, width=w_thick)
         d.line(pts([(19, 58), (109, 58)]), fill=ink, width=w_thick)
+        seed_col = cream if color else ink
         for sx, sy in [(42, 40), (62, 32), (83, 40), (52, 47), (74, 47)]:
-            d.ellipse(box(sx - 3.5, sy - 2, sx + 3.5, sy + 2), fill=ink)
+            d.ellipse(box(sx - 3.5, sy - 2, sx + 3.5, sy + 2), fill=seed_col)
 
     elif kind == "ramen":
         for sx in (36, 54, 72):
             d.arc(box(sx - 6, 10, sx + 6, 26), start=110, end=270, fill=ink, width=w_thin)
             d.arc(box(sx - 4, 22, sx + 8, 36), start=-70, end=90, fill=ink, width=w_thin)
 
-        d.line(pts([(66, 44), (116, 22)]), fill=ink, width=w_med)
-        d.line(pts([(74, 52), (118, 34)]), fill=ink, width=w_med)
+        d.line(pts([(66, 44), (116, 22)]), fill=wood, width=w_med)
+        d.line(pts([(74, 52), (118, 34)]), fill=wood, width=w_med)
 
-        d.chord(box(22, 40, 106, 78), start=180, end=360, fill=fill, outline=ink, width=w_med)
+        d.chord(box(22, 40, 106, 78), start=180, end=360, fill=gold if color else fill, outline=ink, width=w_med)
         d.ellipse(box(30, 42, 54, 64), fill=fill, outline=ink, width=w_med)
-        d.ellipse(box(38, 49, 49, 60), fill=mid, outline=ink, width=w_thin)
-        d.ellipse(box(64, 44, 84, 62), fill=fill, outline=ink, width=w_thin)
+        d.ellipse(box(38, 49, 49, 60), fill=gold_dark if color else mid, outline=ink, width=w_thin)
+        d.ellipse(box(64, 44, 84, 62), fill=pink if color else fill, outline=ink, width=w_thin)
         d.arc(box(68, 48, 80, 58), start=0, end=270, fill=ink, width=w_thin)
         d.arc(box(48, 48, 66, 62), start=180, end=360, fill=ink, width=w_thin)
 
-        d.rounded_rectangle(box(42, 100, 86, 113), radius=round(4 * c), fill=shade, outline=ink, width=w_thick)
-        d.chord(box(17, 14, 111, 105), start=0, end=180, fill=fill, outline=ink, width=w_thick)
-        d.rectangle(box(14, 56, 114, 66), fill=shade, outline=ink, width=w_thick)
-        d.line(pts([(29, 76), (99, 76)]), fill=ink, width=w_thin)
+        d.rounded_rectangle(box(42, 100, 86, 113), radius=round(4 * c), fill=red_dark, outline=ink, width=w_thick)
+        d.chord(box(17, 14, 111, 105), start=0, end=180, fill=red, outline=ink, width=w_thick)
+        d.rectangle(box(14, 56, 114, 66), fill=red_dark, outline=ink, width=w_thick)
+        d.line(pts([(29, 76), (99, 76)]), fill=gold if color else ink, width=w_thin)
         for bx in range(34, 92, 14):
             d.arc(box(bx, 79, bx + 12, 91), start=0, end=180, fill=ink, width=w_thin)
 
     elif kind == "icecream":
         cone = pts([(34, 62), (94, 62), (64, 116)])
-        d.polygon(cone, fill=shade)
+        d.polygon(cone, fill=bun)
         for t in (0.28, 0.54, 0.78):
             lx = 34 + (64 - 34) * t
             rx = 94 + (64 - 94) * t
             yy = 62 + (116 - 62) * t
-            d.line(pts([(lx + 2, yy), (rx - 2, yy)]), fill=mid, width=w_thin)
-        d.line(pts([(48, 63), (58, 103)]), fill=mid, width=w_thin)
-        d.line(pts([(80, 63), (70, 103)]), fill=mid, width=w_thin)
+            d.line(pts([(lx + 2, yy), (rx - 2, yy)]), fill=bun_shade if color else mid, width=w_thin)
+        d.line(pts([(48, 63), (58, 103)]), fill=bun_shade if color else mid, width=w_thin)
+        d.line(pts([(80, 63), (70, 103)]), fill=bun_shade if color else mid, width=w_thin)
         d.line(cone + [cone[0]], fill=ink, width=w_thick, joint="curve")
 
-        d.arc(box(64, 8, 84, 26), start=180, end=320, fill=ink, width=w_thin)
-        d.ellipse(box(55, 14, 73, 32), fill=dark_fill, outline=ink, width=w_med)
+        d.arc(box(64, 8, 84, 26), start=180, end=320, fill=green if color else ink, width=w_thin)
+        d.ellipse(box(55, 14, 73, 32), fill=red_dark if color else dark_fill, outline=ink, width=w_med)
 
-        d.ellipse(box(31, 24, 97, 74), fill=fill, outline=ink, width=w_thick)
+        d.ellipse(box(31, 24, 97, 74), fill=pink, outline=ink, width=w_thick)
         for sx in (32, 48, 64, 80):
-            d.ellipse(box(sx - 2, 52, sx + 18, 70), fill=fill, outline=ink, width=w_med)
-        d.arc(box(39, 31, 63, 55), start=165, end=250, fill=ink, width=w_thin)
+            d.ellipse(box(sx - 2, 52, sx + 18, 70), fill=pink, outline=ink, width=w_med)
+        d.arc(box(39, 31, 63, 55), start=165, end=250, fill=fill if color else ink, width=w_thin)
         for dx, dy in [(60, 42), (76, 38), (72, 50), (50, 50)]:
-            d.ellipse(box(dx - 2.5, dy - 2.5, dx + 2.5, dy + 2.5), fill=ink)
+            d.ellipse(box(dx - 2.5, dy - 2.5, dx + 2.5, dy + 2.5), fill=gold if color else ink)
 
     elif kind == "cake":
-        d.ellipse(box(58, 10, 70, 26), fill=fill, outline=ink, width=w_med)
-        d.rectangle(box(59, 26, 69, 44), fill=shade, outline=ink, width=w_med)
+        d.ellipse(box(58, 10, 70, 26), fill=gold if color else fill, outline=ink, width=w_med)
+        d.rectangle(box(59, 26, 69, 44), fill=ceramic if color else shade, outline=ink, width=w_med)
 
         d.rounded_rectangle(box(12, 101, 116, 112), radius=round(5 * c), fill=shade, outline=ink, width=w_thick)
 
-        d.rounded_rectangle(box(22, 44, 106, 102), radius=round(10 * c), fill=fill, outline=ink, width=w_thick)
-        d.rectangle(box(24, 74, 104, 84), fill=mid, outline=ink, width=w_thin)
+        d.rounded_rectangle(box(22, 44, 106, 102), radius=round(10 * c), fill=cream, outline=ink, width=w_thick)
+        d.rectangle(box(24, 74, 104, 84), fill=red if color else mid, outline=ink, width=w_thin)
 
         frost = pts([
             (22, 56), (22, 46), (106, 46), (106, 56),
             (96, 64), (84, 56), (72, 66), (60, 56), (48, 66), (34, 56),
         ])
-        d.polygon(frost, fill=shade)
+        d.polygon(frost, fill=pink if color else shade)
         d.line(pts([(22, 56), (34, 56), (48, 66), (60, 56), (72, 66), (84, 56), (96, 64), (106, 56)]), fill=ink, width=w_med, joint="curve")
         d.rounded_rectangle(box(22, 44, 106, 102), radius=round(10 * c), outline=ink, width=w_thick)
 
-        d.ellipse(box(33, 35, 47, 48), fill=dark_fill, outline=ink, width=w_thin)
-        d.ellipse(box(81, 35, 95, 48), fill=dark_fill, outline=ink, width=w_thin)
+        d.ellipse(box(33, 35, 47, 48), fill=red_dark if color else dark_fill, outline=ink, width=w_thin)
+        d.ellipse(box(81, 35, 95, 48), fill=red_dark if color else dark_fill, outline=ink, width=w_thin)
 
     elif kind == "tea":
         for sx in (42, 60, 78):
             d.arc(box(sx - 5, 12, sx + 5, 27), start=100, end=270, fill=ink, width=w_thin)
             d.arc(box(sx - 3, 24, sx + 7, 38), start=-80, end=90, fill=ink, width=w_thin)
 
-        d.rounded_rectangle(box(14, 98, 102, 110), radius=round(6 * c), fill=shade, outline=ink, width=w_thick)
+        d.rounded_rectangle(box(14, 98, 102, 110), radius=round(6 * c), fill=ceramic if color else shade, outline=ink, width=w_thick)
 
         d.arc(box(76, 52, 114, 86), start=-75, end=75, fill=ink, width=max(4, round(8 * c)))
-        d.arc(box(80, 56, 109, 82), start=-72, end=72, fill=fill, width=w_thin)
+        d.arc(box(80, 56, 109, 82), start=-72, end=72, fill=ceramic if color else fill, width=w_thin)
 
-        d.chord(box(22, 4, 94, 102), start=0, end=180, fill=fill, outline=ink, width=w_thick)
-        d.rectangle(box(22, 46, 94, 62), fill=fill)
+        d.chord(box(22, 4, 94, 102), start=0, end=180, fill=ceramic if color else fill, outline=ink, width=w_thick)
+        d.rectangle(box(22, 46, 94, 62), fill=ceramic if color else fill)
         d.line(pts([(22, 46), (22, 64)]), fill=ink, width=w_thick)
         d.line(pts([(94, 46), (94, 64)]), fill=ink, width=w_thick)
 
         d.ellipse(box(22, 38, 94, 56), fill=fill, outline=ink, width=w_thick)
-        d.ellipse(box(29, 42, 87, 53), fill=dark_fill, outline=ink, width=w_thin)
+        d.ellipse(box(29, 42, 87, 53), fill=tea_green, outline=ink, width=w_thin)
 
         leaf = pts([(48, 72), (51, 66), (58, 63), (65, 66), (68, 72), (65, 78), (58, 82), (51, 78)])
-        d.polygon(leaf, fill=shade)
+        d.polygon(leaf, fill=tea_green if color else shade)
         d.line(leaf + [leaf[0]], fill=ink, width=w_thin, joint="curve")
         d.line(pts([(58, 65), (58, 84)]), fill=ink, width=w_thin)
+
+    elif kind == "golden_candy":
+        # Left twisted wrapper wing (fanning diagonally up-left to bottom-left)
+        left_wing = pts([(38, 74), (14, 70), (20, 84), (14, 98), (32, 104), (48, 88)])
+        right_wing = pts([(76, 38), (94, 22), (108, 28), (102, 42), (114, 54), (88, 56)])
+        d.polygon(left_wing, fill=gold_dark)
+        d.line(left_wing + [left_wing[0]], fill=ink, width=w_thick, joint="curve")
+        d.line(pts([(22, 84), (40, 81)]), fill=ink, width=w_thin)
+        d.polygon(right_wing, fill=gold_dark)
+        d.line(right_wing + [right_wing[0]], fill=ink, width=w_thick, joint="curve")
+        d.line(pts([(86, 46), (105, 42)]), fill=ink, width=w_thin)
+
+        # Round golden candy center
+        d.ellipse(box(32, 32, 96, 96), fill=gold, outline=ink, width=w_thick)
+        # Diagonal wrapper stripe across the candy center
+        d.chord(box(34, 34, 94, 94), start=-15, end=105, fill=gold_dark)
+        d.ellipse(box(32, 32, 96, 96), outline=ink, width=w_thick)
+        # Gloss highlight arc
+        d.arc(box(41, 41, 79, 79), start=190, end=275, fill=gold_hi, width=w_med)
+
+        # Wrapper twist knots
+        d.ellipse(box(32, 74, 46, 88), fill=gold_hi, outline=ink, width=w_med)
+        d.ellipse(box(76, 32, 90, 46), fill=gold_hi, outline=ink, width=w_med)
+
+        # Four-point golden sparkle stars in top-left & bottom-right corners
+        for sx, sy, sr in [(26, 28, 9), (98, 94, 8)]:
+            star = pts([
+                (sx, sy - sr),
+                (sx + sr * 0.3, sy - sr * 0.3),
+                (sx + sr, sy),
+                (sx + sr * 0.3, sy + sr * 0.3),
+                (sx, sy + sr),
+                (sx - sr * 0.3, sy + sr * 0.3),
+                (sx - sr, sy),
+                (sx - sr * 0.3, sy - sr * 0.3),
+            ])
+            d.polygon(star, fill=gold_hi, outline=ink)
+
+    return img.resize((size, size), Image.LANCZOS)
+
+
+def render_rps_png(kind: str, size: int = 128, color: bool = False) -> Image.Image:
+    """Render clean transparent RGBA Rock-Paper-Scissors choice icon."""
+    ss = 4
+    S = size * ss
+    c = size / 128.0 * ss
+
+    def pt(x: float, y: float) -> Tuple[float, float]:
+        return (x * c, y * c)
+
+    def box(x0: float, y0: float, x1: float, y1: float) -> List[float]:
+        return [x0 * c, y0 * c, x1 * c, y1 * c]
+
+    def pts(coords: List[Tuple[float, float]]) -> List[Tuple[float, float]]:
+        return [pt(x, y) for x, y in coords]
+
+    w_thick = max(2, round(5.5 * c))
+    w_med = max(2, round(4.0 * c))
+    w_thin = max(1, round(3.0 * c))
+
+    ink = (24, 24, 24, 255) if color else (0, 0, 0, 255)
+    fill = (255, 255, 255, 255)
+    shade = (218, 218, 218, 255)
+    stone = (196, 202, 212, 255) if color else shade
+    paper_fill = (255, 250, 236, 255) if color else fill
+    steel = (198, 214, 228, 255) if color else shade
+    handle = (218, 86, 86, 255) if color else (96, 96, 96, 255)
+    badge = (245, 197, 66, 255) if color else shade
+
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    if kind == "rock":
+        # Stylized faceted stone / clenched fist silhouette
+        poly = pts([
+            (22, 74), (20, 50), (34, 30), (62, 22), (94, 30),
+            (108, 52), (106, 82), (88, 102), (42, 104), (24, 92),
+        ])
+        d.polygon(poly, fill=stone)
+        # Highlight facet + crack detail
+        facet = pts([(26, 52), (38, 34), (62, 28), (74, 46), (48, 62)])
+        d.polygon(facet, fill=fill)
+        d.line(poly + [poly[0]], fill=ink, width=w_thick, joint="curve")
+        d.line(pts([(74, 46), (92, 34)]), fill=ink, width=w_thin)
+        d.line(pts([(48, 62), (74, 46), (86, 74), (62, 98)]), fill=ink, width=w_thin)
+        d.line(pts([(30, 68), (48, 62)]), fill=ink, width=w_thin)
+
+    elif kind == "paper":
+        # Crisp parchment sheet with folded top-right corner and ruled lines
+        sheet = pts([(28, 16), (82, 16), (102, 36), (102, 110), (28, 110)])
+        d.polygon(sheet, fill=paper_fill)
+        d.line(sheet + [sheet[0]], fill=ink, width=w_thick, joint="curve")
+        fold = pts([(82, 16), (82, 36), (102, 36)])
+        d.polygon(fold, fill=shade)
+        d.line(fold + [fold[0]], fill=ink, width=w_med, joint="curve")
+        for ly in (48, 66, 84):
+            d.line(pts([(42, ly), (88, ly)]), fill=ink, width=w_med)
+
+    elif kind == "scissors":
+        # Crossed scissor blades + colored finger handles
+        d.line(pts([(26, 20), (84, 88)]), fill=ink, width=max(5, round(10 * c)))
+        d.line(pts([(26, 20), (84, 88)]), fill=steel, width=max(3, round(5 * c)))
+        d.line(pts([(102, 20), (44, 88)]), fill=ink, width=max(5, round(10 * c)))
+        d.line(pts([(102, 20), (44, 88)]), fill=steel, width=max(3, round(5 * c)))
+        # Pivot screw
+        d.ellipse(box(58, 52, 70, 64), fill=ink)
+        # Finger loops at bottom with punched transparent holes
+        d.ellipse(box(20, 82, 52, 114), fill=handle, outline=ink, width=w_thick)
+        d.ellipse(box(76, 82, 108, 114), fill=handle, outline=ink, width=w_thick)
+        px = img.load()
+        for cx_h, cy_h, r_h in ((36 * c, 98 * c, 6.5 * c), (92 * c, 98 * c, 6.5 * c)):
+            x0_h, x1_h = max(0, int(cx_h - r_h - 1)), min(S, int(cx_h + r_h + 2))
+            y0_h, y1_h = max(0, int(cy_h - r_h - 1)), min(S, int(cy_h + r_h + 2))
+            for yy in range(y0_h, y1_h):
+                for xx in range(x0_h, x1_h):
+                    if (xx - cx_h) ** 2 + (yy - cy_h) ** 2 <= r_h ** 2:
+                        px[xx, yy] = (0, 0, 0, 0)
+        d.ellipse(box(29, 91, 43, 105), outline=ink, width=w_thin)
+        d.ellipse(box(85, 91, 99, 105), outline=ink, width=w_thin)
+
+    elif kind == "unknown":
+        d.ellipse(box(20, 20, 108, 108), fill=badge, outline=ink, width=w_thick)
+        d.arc(box(44, 34, 84, 70), start=180, end=45, fill=ink, width=w_thick)
+        d.line(pts([(77, 63), (64, 71), (64, 79)]), fill=ink, width=w_thick, joint="curve")
+        d.ellipse(box(58, 86, 70, 97), fill=ink)
+
+    return img.resize((size, size), Image.LANCZOS)
+
+
+MENU_IDS: Tuple[str, ...] = ("cups", "rps", "pet")
+
+
+def render_menu_png(
+    kind: str,
+    size: int = 128,
+    color: bool = False,
+    dimmed: bool = False,
+) -> Image.Image:
+    """Render clean transparent RGBA menu icons for MoodMenuDialog."""
+    ss = 4
+    S = size * ss
+    c = size / 128.0 * ss
+
+    def pt(x: float, y: float) -> Tuple[float, float]:
+        return (x * c, y * c)
+
+    def box(x0: float, y0: float, x1: float, y1: float) -> List[float]:
+        return [x0 * c, y0 * c, x1 * c, y1 * c]
+
+    def pts(coords: List[Tuple[float, float]]) -> List[Tuple[float, float]]:
+        return [pt(x, y) for x, y in coords]
+
+    w_thick = max(2, round(5.5 * c))
+    w_med = max(2, round(4.0 * c))
+    w_thin = max(1, round(2.8 * c))
+
+    if color:
+        def tone(rgb: Tuple[int, int, int]) -> Tuple[int, int, int, int]:
+            if not dimmed:
+                return (rgb[0], rgb[1], rgb[2], 255)
+            return (
+                int(rgb[0] * 0.45 + 225 * 0.55),
+                int(rgb[1] * 0.45 + 225 * 0.55),
+                int(rgb[2] * 0.45 + 225 * 0.55),
+                255,
+            )
+
+        ink = (110, 110, 110, 255) if dimmed else (24, 24, 24, 255)
+        fill = tone((255, 255, 255))
+        shade = tone((212, 212, 212))
+        cup_col = tone((224, 92, 86))
+        cup_rim = tone((182, 56, 52))
+        gold = tone((245, 197, 66))
+        heart_col = tone((226, 76, 108))
+        hand_col = tone((252, 224, 196))
+        stone_col = tone((192, 200, 210))
+        paper_col = tone((255, 250, 234))
+        steel_col = tone((196, 214, 230))
+        handle_col = tone((222, 84, 84))
+    else:
+        ink = (122, 122, 122, 255) if dimmed else (0, 0, 0, 255)
+        fill = (232, 232, 232, 255) if dimmed else (255, 255, 255, 255)
+        shade = (204, 204, 204, 255) if dimmed else (212, 212, 212, 255)
+        cup_col = shade
+        cup_rim = (176, 176, 176, 255) if dimmed else (150, 150, 150, 255)
+        gold = fill
+        heart_col = (158, 158, 158, 255) if dimmed else (80, 80, 80, 255)
+        hand_col = fill
+        stone_col = shade
+        paper_col = fill
+        steel_col = shade
+        handle_col = (164, 164, 164, 255) if dimmed else (96, 96, 96, 255)
+
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    if kind == "cups":
+        # Inverted game cup slightly tilted/centered left + bright 4-pt star peeking right
+        cup_body = pts([(30, 32), (82, 32), (96, 92), (16, 92)])
+        d.polygon(cup_body, fill=cup_col)
+        d.line(pts([(40, 44), (30, 80)]), fill=fill, width=w_med)
+        d.line(cup_body + [cup_body[0]], fill=ink, width=w_thick, joint="curve")
+        d.rounded_rectangle(box(12, 88, 100, 104), radius=round(6 * c), fill=cup_rim, outline=ink, width=w_thick)
+        d.rounded_rectangle(box(24, 22, 88, 34), radius=round(5 * c), fill=cup_rim, outline=ink, width=w_thick)
+
+        # Peeking sparkle star at bottom-right
+        sx, sy, sr = 98, 72, 18
+        star = pts([
+            (sx, sy - sr),
+            (sx + sr * 0.32, sy - sr * 0.32),
+            (sx + sr, sy),
+            (sx + sr * 0.32, sy + sr * 0.32),
+            (sx, sy + sr),
+            (sx - sr * 0.32, sy + sr * 0.32),
+            (sx - sr, sy),
+            (sx - sr * 0.32, sy - sr * 0.32),
+        ])
+        d.polygon(star, fill=gold)
+        d.line(star + [star[0]], fill=ink, width=w_med, joint="curve")
+
+    elif kind == "rps":
+        # Trio emblem: parchment paper (top-left), faceted stone (bottom-left), scissors (right)
+        sheet = pts([(14, 16), (54, 16), (66, 28), (66, 72), (14, 72)])
+        d.polygon(sheet, fill=paper_col)
+        d.line(sheet + [sheet[0]], fill=ink, width=w_med, joint="curve")
+        fold = pts([(54, 16), (54, 28), (66, 28)])
+        d.polygon(fold, fill=shade)
+        d.line(fold + [fold[0]], fill=ink, width=w_thin, joint="curve")
+        d.line(pts([(24, 38), (54, 38)]), fill=ink, width=w_thin)
+        d.line(pts([(24, 52), (54, 52)]), fill=ink, width=w_thin)
+
+        rock = pts([(18, 86), (26, 68), (48, 66), (64, 78), (62, 102), (42, 112), (20, 104)])
+        d.polygon(rock, fill=stone_col)
+        d.line(rock + [rock[0]], fill=ink, width=w_med, joint="curve")
+        d.line(pts([(30, 76), (48, 86), (42, 108)]), fill=ink, width=w_thin)
+
+        # Mini crossed scissors on right side
+        d.line(pts([(68, 22), (106, 82)]), fill=ink, width=max(5, round(9 * c)))
+        d.line(pts([(68, 22), (106, 82)]), fill=steel_col, width=max(3, round(4.5 * c)))
+        d.line(pts([(112, 22), (74, 82)]), fill=ink, width=max(5, round(9 * c)))
+        d.line(pts([(112, 22), (74, 82)]), fill=steel_col, width=max(3, round(4.5 * c)))
+        d.ellipse(box(85, 47, 95, 57), fill=ink)
+        d.ellipse(box(62, 80, 86, 104), fill=handle_col, outline=ink, width=w_med)
+        d.ellipse(box(94, 80, 118, 104), fill=handle_col, outline=ink, width=w_med)
+
+    elif kind == "pet":
+        # Big warm heart below + gentle rounded petting hand curving from top-right
+        heart = []
+        steps = 60
+        for i in range(steps + 1):
+            t = 2.0 * math.pi * i / steps
+            hx = 56.0 + 36.0 * (math.sin(t) ** 3)
+            hy = 76.0 - (26.0 * math.cos(t) - 10.0 * math.cos(2 * t) - 4.0 * math.cos(3 * t) - 2.0 * math.cos(4 * t)) * 1.05
+            heart.append((hx, hy))
+        d.polygon(pts(heart), fill=heart_col)
+        d.line(pts(heart), fill=ink, width=w_thick, joint="curve")
+        d.arc(box(30, 56, 52, 78), start=175, end=255, fill=fill, width=w_thin)
+
+        # Gentle hand/palm petting downward from top-right
+        hand = pts([
+            (114, 24), (96, 16), (72, 20), (50, 34), (42, 42),
+            (46, 50), (62, 46), (52, 54), (58, 60), (76, 50),
+            (72, 58), (80, 62), (98, 46), (114, 42),
+        ])
+        d.polygon(hand, fill=hand_col)
+        d.line(hand + [hand[0]], fill=ink, width=w_med, joint="curve")
+
+        # Small joy sparkle top-left
+        sx, sy, sr = 24, 30, 10
+        star = pts([
+            (sx, sy - sr),
+            (sx + sr * 0.3, sy - sr * 0.3),
+            (sx + sr, sy),
+            (sx + sr * 0.3, sy + sr * 0.3),
+            (sx, sy + sr),
+            (sx - sr * 0.3, sy + sr * 0.3),
+            (sx - sr, sy),
+            (sx - sr * 0.3, sy - sr * 0.3),
+        ])
+        d.polygon(star, fill=gold)
+        d.line(star + [star[0]], fill=ink, width=w_thin, joint="curve")
 
     return img.resize((size, size), Image.LANCZOS)
 
@@ -1349,7 +1708,13 @@ STAT_CIRCLE_TEMPLATES: Dict[str, List[str]] = {
 }
 
 
-def render_stat_circle(grid: List[str], level: int, target_size: int = 128) -> Image.Image:
+def render_stat_circle(
+    grid: List[str],
+    level: int,
+    target_size: int = 128,
+    fill_rgb: Tuple[int, int, int] = (0, 0, 0),
+    outline_rgb: Tuple[int, int, int] = (0, 0, 0),
+) -> Image.Image:
     h = len(grid)
     w = len(grid[0])
     fill_ys = [y for y, row in enumerate(grid) for ch in row if ch in ("o", "d")]
@@ -1370,14 +1735,40 @@ def render_stat_circle(grid: List[str], level: int, target_size: int = 128) -> I
         is_filled_row = y >= fill_top_y
         for x, ch in enumerate(row):
             if ch == "#":
-                pixels[x, y] = (0, 0, 0)
+                pixels[x, y] = outline_rgb
             elif ch == "o":
-                pixels[x, y] = (0, 0, 0) if is_filled_row else (255, 255, 255)
+                pixels[x, y] = fill_rgb if is_filled_row else (255, 255, 255)
             elif ch == "d":
-                pixels[x, y] = (255, 255, 255) if is_filled_row else (0, 0, 0)
+                pixels[x, y] = (255, 255, 255) if is_filled_row else outline_rgb
             else:
                 pixels[x, y] = (255, 255, 255)
     return img.resize((target_size, target_size), Image.NEAREST)
+
+
+def _exterior_dot_mask(grid: List[str]) -> List[List[bool]]:
+    """BFS flood-fill from border '.' cells to distinguish exterior background from enclosed pet body."""
+    h = len(grid)
+    w = len(grid[0])
+    ext = [[False] * w for _ in range(h)]
+    q: deque = deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            if grid[y][x] == "." and not ext[y][x]:
+                ext[y][x] = True
+                q.append((x, y))
+    for y in range(h):
+        for x in (0, w - 1):
+            if grid[y][x] == "." and not ext[y][x]:
+                ext[y][x] = True
+                q.append((x, y))
+    while q:
+        cx, cy = q.popleft()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = cx + dx, cy + dy
+            if 0 <= nx < w and 0 <= ny < h and not ext[ny][nx] and grid[ny][nx] == ".":
+                ext[ny][nx] = True
+                q.append((nx, ny))
+    return ext
 
 
 def render_grid(grid: List[str], target_size: int) -> Image.Image:
@@ -1393,21 +1784,70 @@ def render_grid(grid: List[str], target_size: int) -> Image.Image:
     return img.resize((target_size, target_size), Image.NEAREST)
 
 
-def render_grid_rgba(grid: List[str], scale: int) -> Image.Image:
+def render_grid_color(
+    grid: List[str],
+    target_size: int,
+    body_rgb: Tuple[int, int, int],
+    accent_rgb: Tuple[int, int, int],
+    outline_rgb: Tuple[int, int, int] = (20, 20, 20),
+    fill_interior_dots: bool = True,
+) -> Image.Image:
     h = len(grid)
     w = len(grid[0])
+    ext = _exterior_dot_mask(grid) if fill_interior_dots else [[True] * w for _ in range(h)]
+    img = Image.new("RGB", (w, h), (255, 255, 255))
+    pixels = img.load()
+    for y, row in enumerate(grid):
+        for x, ch in enumerate(row):
+            if ch == "#":
+                pixels[x, y] = outline_rgb
+            elif ch == "g":
+                pixels[x, y] = accent_rgb
+            elif ch == ".":
+                pixels[x, y] = (255, 255, 255) if ext[y][x] else body_rgb
+    return img.resize((target_size, target_size), Image.NEAREST)
+
+
+def render_grid_rgba(
+    grid: List[str],
+    scale: int,
+    palette_override: Optional[Dict[str, Tuple[int, int, int, int]]] = None,
+) -> Image.Image:
+    h = len(grid)
+    w = len(grid[0])
+    pal = palette_override or PALETTE_RGBA
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     pixels = img.load()
     for y, row in enumerate(grid):
         if len(row) != w:
             raise ValueError(f"Row {y} has length {len(row)}, expected {w}")
         for x, ch in enumerate(row):
-            pixels[x, y] = PALETTE_RGBA[ch]
+            pixels[x, y] = pal[ch]
     return img.resize((w * scale, h * scale), Image.NEAREST)
 
 
-def render_header_icon(kind: str, size: int = 96) -> Image.Image:
-    """Render crisp pure B/W 96x96 header UI icon with transparent-free white background."""
+def render_tamagotchi_shell_color(scale: int) -> Image.Image:
+    """Color Tamagotchi handheld shell: mint/teal casing, crisp white LCD inside."""
+    h = len(TAMAGOTCHI_SHELL_GRID)
+    w = len(TAMAGOTCHI_SHELL_GRID[0])
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    pixels = img.load()
+    for y, row in enumerate(TAMAGOTCHI_SHELL_GRID):
+        for x, ch in enumerate(row):
+            if ch == " ":
+                pixels[x, y] = (0, 0, 0, 0)
+            elif ch == "#":
+                pixels[x, y] = (22, 28, 34, 255)
+            elif ch == "g":
+                pixels[x, y] = (86, 166, 164, 255)
+            elif ch == ".":
+                in_lcd = (7 <= x <= 24) and (9 <= y <= 26)
+                pixels[x, y] = (255, 255, 255, 255) if in_lcd else (136, 208, 206, 255)
+    return img.resize((w * scale, h * scale), Image.NEAREST)
+
+
+def render_header_icon(kind: str, size: int = 96, ink_rgb: Tuple[int, int, int] = (0, 0, 0)) -> Image.Image:
+    """Render crisp 96x96 header UI icon on pure white background."""
     img = Image.new("L", (size, size), 255)
     draw = ImageDraw.Draw(img)
 
@@ -1420,7 +1860,6 @@ def render_header_icon(kind: str, size: int = 96) -> Image.Image:
             draw.ellipse([px - 5, py - 5, px + 5, py + 5], fill=0)
 
     elif kind == "settings":
-        # 8-tooth gear centered at (48, 48)
         cx, cy = 48.0, 48.0
         for i in range(8):
             ang = i * (2 * math.pi / 8.0)
@@ -1440,16 +1879,12 @@ def render_header_icon(kind: str, size: int = 96) -> Image.Image:
         draw.ellipse([cx - 13, cy - 13, cx + 13, cy + 13], fill=255)
 
     elif kind == "history":
-        # Counter-clockwise circular arrow around clock hands
         cx, cy = 51, 48
         r_out, r_in = 34, 25
         draw.ellipse([cx - r_out, cy - r_out, cx + r_out, cy + r_out], fill=0)
         draw.ellipse([cx - r_in, cy - r_in, cx + r_in, cy + r_in], fill=255)
-        # Cut open the top-left quadrant arc (130..210 deg in screen coords) to place arrow
         draw.pieslice([cx - r_out - 3, cy - r_out - 3, cx + r_out + 3, cy + r_out + 3], start=145, end=222, fill=255)
-        # Arrowhead pointing down-left along counter-clockwise tangent at top-left
         draw.polygon([(20, 42), (37, 25), (37, 45)], fill=0)
-        # Clock hands
         draw.line([(cx, cy), (cx, cy - 17)], fill=0, width=7)
         draw.line([(cx, cy), (cx + 13, cy + 9)], fill=0, width=7)
         draw.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=0)
@@ -1457,9 +1892,13 @@ def render_header_icon(kind: str, size: int = 96) -> Image.Image:
     else:
         raise ValueError(f"Unknown header icon kind: {kind}")
 
-    # Threshold to pure 0 / 255 RGB for razor-sharp e-ink rendering
-    bw = img.point(lambda v: 0 if v < 128 else 255).convert("RGB")
-    return bw
+    rgb = Image.new("RGB", (size, size), (255, 255, 255))
+    px_src = img.load()
+    px_dst = rgb.load()
+    for y in range(size):
+        for x in range(size):
+            px_dst[x, y] = ink_rgb if px_src[x, y] < 128 else (255, 255, 255)
+    return rgb
 
 
 def build_contact_sheet(images: List[Tuple[str, Image.Image]], cols: int, out_path: Path) -> None:
@@ -1487,7 +1926,12 @@ def main() -> None:
     parser.add_argument(
         "--out-dir",
         default=str(Path(__file__).resolve().parent.parent / "kindlepet.koplugin" / "assets" / "sprites"),
-        help="Destination directory for generated PNG sprites.",
+        help="Destination directory for generated B/W PNG sprites.",
+    )
+    parser.add_argument(
+        "--color-out-dir",
+        default=str(Path(__file__).resolve().parent.parent / "kindlepet.koplugin" / "assets" / "sprites_color"),
+        help="Destination directory for generated Color PNG sprites.",
     )
     parser.add_argument(
         "--main-preview",
@@ -1508,21 +1952,32 @@ def main() -> None:
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    color_dir = Path(args.color_out_dir)
+    color_dir.mkdir(parents=True, exist_ok=True)
 
-    for old_png in out_dir.glob("*.png"):
-        old_png.unlink()
+    for d_path in (out_dir, color_dir):
+        for old_png in d_path.glob("*.png"):
+            old_png.unlink()
 
     animal_rendered: List[Tuple[str, Image.Image]] = []
     subset_rendered: List[Tuple[str, Image.Image]] = []
     extras_rendered: List[Tuple[str, Image.Image]] = []
 
+    bw_count = 0
+    color_count = 0
+
     for species, stages in ANIMAL_SPECS.items():
+        body_rgb, accent_rgb = SPECIES_COLOR_PALETTES[species]
         for stage in ("baby", "young", "adult"):
             moods = stages[stage]
             for frame in FRAME_ORDER:
                 name = f"{species}_{stage}_{frame}"
                 img = render_grid(moods[frame], 240)
                 img.save(out_dir / f"{name}.png", format="PNG", optimize=True)
+                bw_count += 1
+                cimg = render_grid_color(moods[frame], 240, body_rgb, accent_rgb)
+                cimg.save(color_dir / f"{name}.png", format="PNG", optimize=True)
+                color_count += 1
                 animal_rendered.append((name, img))
                 if species in ("cat", "axolotl"):
                     subset_rendered.append((name, img))
@@ -1530,41 +1985,102 @@ def main() -> None:
     for name, grid in UNIVERSAL_PET_SPRITES.items():
         img = render_grid(grid, 240)
         img.save(out_dir / f"{name}.png", format="PNG", optimize=True)
+        bw_count += 1
+        body_rgb, accent_rgb = UNIVERSAL_COLOR_PALETTES[name]
+        cimg = render_grid_color(grid, 240, body_rgb, accent_rgb)
+        cimg.save(color_dir / f"{name}.png", format="PNG", optimize=True)
+        color_count += 1
         extras_rendered.append((name, img))
 
     for name, grid in ICON_SPRITES.items():
         img = render_grid(grid, 64)
         img.save(out_dir / f"{name}.png", format="PNG", optimize=True)
+        bw_count += 1
+        if name.startswith("badge_") or name.startswith("arrow_"):
+            ink_col = UNIVERSAL_COLOR_PALETTES[name][0]
+            cimg = render_grid_color(grid, 64, (255, 255, 255), ink_col, outline_rgb=ink_col, fill_interior_dots=False)
+        else:
+            body_rgb, accent_rgb = UNIVERSAL_COLOR_PALETTES[name]
+            cimg = render_grid_color(grid, 64, body_rgb, accent_rgb)
+        cimg.save(color_dir / f"{name}.png", format="PNG", optimize=True)
+        color_count += 1
         extras_rendered.append((name, img))
 
-    dim_food_count = 0
     for kind in FOOD_IDS:
-        active_img = render_food_png(kind, 128, dimmed=False)
+        active_img = render_food_png(kind, 128, dimmed=False, color=False)
         active_img.save(out_dir / f"food_{kind}.png", format="PNG", optimize=True)
-        dim_img = render_food_png(kind, 128, dimmed=True)
+        dim_img = render_food_png(kind, 128, dimmed=True, color=False)
         dim_img.save(out_dir / f"food_{kind}_dim.png", format="PNG", optimize=True)
+        bw_count += 2
+
+        c_active = render_food_png(kind, 128, dimmed=False, color=True)
+        c_active.save(color_dir / f"food_{kind}.png", format="PNG", optimize=True)
+        c_dim = render_food_png(kind, 128, dimmed=True, color=True)
+        c_dim.save(color_dir / f"food_{kind}_dim.png", format="PNG", optimize=True)
+        color_count += 2
+
         food_preview = Image.new("RGB", active_img.size, (255, 255, 255))
         food_preview.paste(active_img, (0, 0), active_img)
         extras_rendered.append((f"food_{kind}", food_preview))
-        dim_food_count += 1
+
+    for kind in RPS_IDS:
+        rps_bw = render_rps_png(kind, 128, color=False)
+        rps_bw.save(out_dir / f"rps_{kind}.png", format="PNG", optimize=True)
+        rps_col = render_rps_png(kind, 128, color=True)
+        rps_col.save(color_dir / f"rps_{kind}.png", format="PNG", optimize=True)
+        bw_count += 1
+        color_count += 1
+
+    for kind in MENU_IDS:
+        m_bw = render_menu_png(kind, 128, color=False, dimmed=False)
+        m_bw.save(out_dir / f"menu_{kind}.png", format="PNG", optimize=True)
+        m_bw_dim = render_menu_png(kind, 128, color=False, dimmed=True)
+        m_bw_dim.save(out_dir / f"menu_{kind}_dim.png", format="PNG", optimize=True)
+        bw_count += 2
+
+        m_col = render_menu_png(kind, 128, color=True, dimmed=False)
+        m_col.save(color_dir / f"menu_{kind}.png", format="PNG", optimize=True)
+        m_col_dim = render_menu_png(kind, 128, color=True, dimmed=True)
+        m_col_dim.save(color_dir / f"menu_{kind}_dim.png", format="PNG", optimize=True)
+        color_count += 2
 
     shell_img = render_grid_rgba(TAMAGOTCHI_SHELL_GRID, 10)
     shell_img.save(out_dir / "tamagotchi_shell.png", format="PNG", optimize=True)
+    bw_count += 1
+    shell_col = render_tamagotchi_shell_color(10)
+    shell_col.save(color_dir / "tamagotchi_shell.png", format="PNG", optimize=True)
+    color_count += 1
     shell_preview = Image.new("RGB", shell_img.size, (240, 240, 240))
     shell_preview.paste(shell_img, (0, 0), shell_img)
     extras_rendered.append(("tamagotchi_shell", shell_preview))
 
-    stat_count = 0
+    stat_color_fills = {
+        "hunger": (224, 109, 59),
+        "hygiene": (74, 159, 216),
+        "happiness": (232, 179, 57),
+    }
     for kind, grid in STAT_CIRCLE_TEMPLATES.items():
         for level in range(11):
             img = render_stat_circle(grid, level, 192)
             img.save(out_dir / f"stat_{kind}_{level}.png", format="PNG", optimize=True)
-            stat_count += 1
+            bw_count += 1
+            cimg = render_stat_circle(grid, level, 192, fill_rgb=stat_color_fills[kind], outline_rgb=(28, 34, 42))
+            cimg.save(color_dir / f"stat_{kind}_{level}.png", format="PNG", optimize=True)
+            color_count += 1
 
     header_icons = ("history", "settings", "close")
+    header_color_inks = {
+        "history": (44, 62, 80),
+        "settings": (44, 62, 80),
+        "close": (176, 54, 54),
+    }
     for kind in header_icons:
         himg = render_header_icon(kind, 96)
         himg.save(out_dir / f"icon_{kind}.png", format="PNG", optimize=True)
+        bw_count += 1
+        hcimg = render_header_icon(kind, 96, ink_rgb=header_color_inks[kind])
+        hcimg.save(color_dir / f"icon_{kind}.png", format="PNG", optimize=True)
+        color_count += 1
         extras_rendered.append((f"icon_{kind}", himg))
 
     if args.main_preview:
@@ -1574,7 +2090,7 @@ def main() -> None:
     if args.subset_preview:
         build_contact_sheet(subset_rendered, 7, Path(args.subset_preview))
 
-    print(f"Generated {len(animal_rendered) + len(extras_rendered) + stat_count + dim_food_count} sprites in {out_dir}")
+    print(f"Generated {bw_count} B/W sprites in {out_dir} and {color_count} Color sprites in {color_dir}")
 
 
 if __name__ == "__main__":

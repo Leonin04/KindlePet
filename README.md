@@ -2,7 +2,7 @@
 
 # KindlePet
 
-**A classic black-and-white Tamagotchi virtual pet for KOReader — powered by your daily reading.**
+**A classic e-ink Tamagotchi virtual pet for KOReader (B/W & auto Color) — powered by your daily reading.**
 
 [Español](README.es.md) • **English**
 
@@ -20,9 +20,11 @@
 
 - **Reading rewards food automatically:** Set a daily reading goal (default: **30 min/day**). When you reach it while reading, a small smiling pet popup appears gently at the bottom-left and grants **1–3 random foods** (plus bonus treats on **3-day streaks** and extra reading sessions).
 - **6 random adoptable animals:** Hatch an egg to discover a **Dog, Cat, Chicken, Frog, Axolotl, or Squirrel** — each with 3 growth stages (**Baby → Young → Adult**) and gentle e-ink animations.
-- **Clean, touch-first e-ink interface:** Big pixel-art circular meters below your pet double as quick actions — tap the **pet** to pet them, **fork & knife** to open your food pantry, **soap** to clean up, and **smiley face** to play.
-- **Visual Food Pantry:** 7 pixel-art snacks (**Apple, Onigiri, Burger, Ramen, Ice Cream, Cake, Green Tea**) showing hunger & mood boosts cleanly, with out-of-stock foods dimmed.
-- **Find Your Pet minigame:** Follow your companion across 3 shuffling cups to boost their mood.
+- **Automatic Color & B/W modes:** Looks razor-sharp on monochrome e-ink displays and automatically switches to soft pastel color sprites on color e-readers (Kobo Clara Colour, Kindle Colorsoft, etc.), with manual override in **General settings**.
+- **Clean, touch-first e-ink interface:** Big circular meters with **exact percentages** sit below your hatched pet and double as quick actions — tap the **pet** to pet them, **fork & knife** to open your food pantry, **soap** to clean up, and **smiley face** for the visual play menu.
+- **Visual Food Pantry (8 items):** Monochrome or color PNG icons for **Apple, Onigiri, Burger, Ramen, Ice Cream, Cake, Green Tea**, and the rare **Golden Candy** (restores a lost reading streak without altering stats), with out-of-stock foods dimmed.
+- **2 Minigames + Cooldowns:** Tap the **Smiley** circle for a sprite-based menu with **Find Your Pet** (3 cups, 1h cooldown), **Rock, Paper, Scissors** (icon buttons, 1h cooldown), and **Pet** (30-min cooldown). Actions on cooldown turn gray with remaining minutes shown.
+- **3 Languages:** Full **English, Spanish, and French** localization (auto-detected from KOReader or selectable in General settings).
 - **Bookshelf integration:** Works natively with [`AndyHazz/bookshelf.koplugin`](https://github.com/AndyHazz/bookshelf.koplugin) so your live Tamagotchi sits right on your bookshelf and opens on tap.
 - **Safe updates:** Your pet, inventory, streak, and history live in KOReader's `settings/` folder, completely safe when updating to newer versions.
 
@@ -88,7 +90,7 @@ Future updates will show up right inside **App Store → Updates** without losin
 | **Pet** | Tap your pet directly | Boosts mood (30-min cooldown) |
 | **Feed** | Tap the **Fork & Knife** circle | Opens the pantry; feeds your pet snacks earned by reading |
 | **Clean** | Tap the **Soap** circle | Cleans floor messes and restores hygiene |
-| **Play** | Tap the **Smiley** circle | Launches *Find Your Pet* 3-cup shell game (up to 5 rewarded plays/day) |
+| **Play & Care** | Tap the **Smiley** circle | Opens sprite menu for *Shell Game* (1h), *Rock, Paper, Scissors* (1h), and *Pet* (30 min) |
 
 - **Daily reader pace:** 1–2 quick check-ins a day keep your companion happy and growing. Neglecting them for **~2–3 days** makes them sick/sad; after **~5–6 days** with zero care, they pass on and are remembered in **History** (top-right clock icon), keeping your pantry for a fresh egg.
 

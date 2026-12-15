@@ -23,6 +23,7 @@ local I18n = require("kindlepet/i18n")
 local FeedDialog = InputContainer:extend{
     name = "kindlepet_feed_dialog",
     plugin_dir = "",
+    sprite_dir = "",
     state = nil,
     lang = "es",
     hint_text = nil,
@@ -40,7 +41,9 @@ local function pointInDimen(d, pos)
 end
 
 function FeedDialog:init()
-    self.sprite_dir = (self.plugin_dir or "") .. "assets/sprites/"
+    if not self.sprite_dir or self.sprite_dir == "" then
+        self.sprite_dir = Engine.getSpriteDir(self.plugin_dir, self.state)
+    end
     self.is_open = true
     self.card_targets = {}
 
@@ -100,9 +103,14 @@ function FeedDialog:buildCardContent(food, qty, card_inner_w)
         max_width = card_inner_w,
     }
 
-    local stats_str = t(lang, "feed_card_hunger", food.hunger) .. " • " .. t(lang, "feed_card_mood", food.happiness)
-    if food.hygiene and food.hygiene > 0 then
-        stats_str = stats_str .. " • " .. t(lang, "feed_card_hygiene", food.hygiene)
+    local stats_str
+    if food.restores_streak then
+        stats_str = t(lang, "feed_card_streak_restore")
+    else
+        stats_str = t(lang, "feed_card_hunger", food.hunger) .. " • " .. t(lang, "feed_card_mood", food.happiness)
+        if food.hygiene and food.hygiene > 0 then
+            stats_str = stats_str .. " • " .. t(lang, "feed_card_hygiene", food.hygiene)
+        end
     end
     local stats_tw = TextWidget:new{
         text = stats_str,

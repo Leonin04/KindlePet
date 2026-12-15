@@ -97,6 +97,8 @@ function KindlePet:showGoalPopup(state, lang, reward_info)
         local ok = pcall(function()
             local popup = GoalPopup:new{
                 plugin_dir = PLUGIN_DIR,
+                sprite_dir = Engine.getSpriteDir(PLUGIN_DIR, state),
+                state = state,
                 pet = state.pet,
                 title = I18n.t(lang, "goal_popup_title"),
                 subtitle = I18n.t(lang, "goal_popup_foods", food_str),

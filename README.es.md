@@ -2,7 +2,7 @@
 
 # KindlePet
 
-**Tu mascota virtual estilo Tamagotchi en blanco y negro para KOReader, conectada con tu lectura diaria.**
+**Tu mascota virtual estilo Tamagotchi para KOReader (Blanco y Negro + Color automático), conectada con tu lectura diaria.**
 
 **Español** • [English](README.md)
 
@@ -20,9 +20,11 @@
 
 - **Leer te da comida automáticamente:** Configura tu objetivo diario (por defecto **30 min/día**). Al cumplirlo mientras lees, aparece un aviso discreto abajo a la izquierda con **tu mascota sonriendo** y te regala **entre 1 y 3 comidas al azar** (más premio especial cada **3 días de racha** y bonus por bloques extra).
 - **6 animales adorables al azar:** Al incubar nace un **Perro, Gato, Gallina, Rana, Ajolote o Ardilla**, con 3 etapas (**Bebé → Joven → Adulto**) y animaciones suaves pensadas para tinta electrónica.
-- **Interfaz táctil y limpia:** Los 3 circulitos centrados debajo de tu mascota sirven también como controles directos: toca la **mascota** para acariciarla, **tenedor y cuchillo** para darle de comer, **jabón** para limpiar y **carita feliz** para jugar.
-- **Despensa visual con tarjetas:** 7 comidas pixel-art (**Manzana, Onigiri, Hamburguesa, Ramen, Helado, Pastel y Té verde**) con lo que suma cada una de Hambre y Ánimo; las que estén a `x0` salen claramente atenuadas en gris.
-- **Minijuego de los vasitos:** Sigue a tu mascota bajo 3 vasos mientras se mezclan para subir su ánimo.
+- **Modo Color automático + Blanco y Negro:** En pantallas monocromo se ve en B/N de alto contraste y en lectores a color (Kobo Clara Colour, Kindle Colorsoft, etc.) activa automáticamente una paleta pastel e-ink, configurable también en **Ajustes generales**.
+- **Interfaz táctil y porcentajes exactos:** Debajo de tu mascota (cuando ya ha nacido) salen 3 circulitos grandes con su **porcentaje exacto** que sirven de accesos directos: toca la **mascota** para acariciarla, **tenedor y cuchillo** para comer, **jabón** para limpiar y **carita feliz** para jugar.
+- **Despensa visual (8 ítems):** Ilustraciones PNG para **Manzana, Onigiri, Hamburguesa, Ramen, Helado, Pastel, Té verde** y el especial **Caramelo dorado** (recupera una racha de lectura perdida sin tocar hambre ni ánimo); los agotados a `x0` salen grises.
+- **2 Minijuegos + Cooldowns:** Al tocar la **Carita feliz** se abre un menú visual con **Vasitos** (1 h de espera), **Piedra, Papel, Tijera** solo con iconos (1 h de espera) y **Acariciar** (30 min); las opciones en espera aparecen en gris con los minutos restantes.
+- **3 Idiomas:** Disponible por completo en **Español, English y Français** (detección automática o manual en Ajustes generales).
 - **Integración con Bookshelf:** Compatible con [`AndyHazz/bookshelf.koplugin`](https://github.com/AndyHazz/bookshelf.koplugin) para tener tu Tamagotchi vivo directamente en tu repisa y abrirlo al tocarlo.
 - **Actualizaciones seguras:** Tu partida, mascota, racha e historial se guardan en la carpeta `settings/` de KOReader, así que nunca los pierdes al actualizar.
 
@@ -88,7 +90,7 @@ Las futuras actualizaciones aparecerán directamente en **App Store → Actualiz
 | **Acariciar** | Toca directamente a tu mascota | Sube el ánimo (espera de 30 min) |
 | **Comer** | Toca el círculo de **Tenedor y cuchillo** | Abre la despensa con tarjetas para darle comida ganada leyendo |
 | **Limpiar** | Toca el círculo de la **Pastilla de jabón** | Recoge suciedades y restaura la higiene |
-| **Jugar** | Toca el círculo de la **Carita feliz** | Abre el minijuego de *los vasitos* (hasta 5 premios al día) |
+| **Jugar y cariño** | Toca el círculo de la **Carita feliz** | Abre menú con *Vasitos* (1 h), *Piedra, Papel, Tijera* (1 h) y *Acariciar* (30 min) |
 
 - **Ritmo lector diario:** Con **1 o 2 cuidados al día** tu compañero crece sano y contento. Si lo descuidas **~2–3 días** enferma; si pasa **~5–6 días** sin ningún cuidado, se despide y pasa al **Historial** (icono de reloj arriba a la derecha), conservando tu despensa para un huevo nuevo.
 
