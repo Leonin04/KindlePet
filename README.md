@@ -4,7 +4,7 @@
 
 **A classic e-ink Tamagotchi virtual pet for KOReader (B/W & auto Color) — powered by your daily reading.**
 
-[Español](README.es.md) • **English**
+[Español](README.es.md) • **English** • [Français](README.fr.md)
 
 <img src="docs/screenshots/pet_screen.png" alt="KindlePet main screen" width="320" />
 
@@ -41,6 +41,10 @@
 | Shell Minigame & Reading Goal Popup |
 | :---: |
 | <img src="docs/screenshots/minigame_and_popup.png" alt="Minigame and reading popup" width="580" /> |
+
+| Color Mode, Play Menu & Rock-Paper-Scissors |
+| :---: |
+| <img src="docs/screenshots/color_and_rps.png" alt="Color mode, mood menu and RPS minigame" width="580" /> |
 
 | 6 Cute Animals & Bookshelf Widget |
 | :---: |

@@ -4,7 +4,7 @@
 
 **Tu mascota virtual estilo Tamagotchi para KOReader (Blanco y Negro + Color automático), conectada con tu lectura diaria.**
 
-**Español** • [English](README.md)
+**Español** • [English](README.md) • [Français](README.fr.md)
 
 <img src="docs/screenshots/pet_screen.png" alt="Pantalla principal de KindlePet" width="320" />
 
@@ -41,6 +41,10 @@
 | Minijuego de los vasitos y pop-up al cumplir meta leyendo |
 | :---: |
 | <img src="docs/screenshots/minigame_and_popup.png" alt="Minijuego y popup de lectura" width="580" /> |
+
+| Modo Color, Menú de juegos y Piedra, Papel, Tijera |
+| :---: |
+| <img src="docs/screenshots/color_and_rps.png" alt="Modo color, menú de juegos y piedra papel tijera" width="580" /> |
 
 | 6 animales adoptables y widget en Bookshelf |
 | :---: |
