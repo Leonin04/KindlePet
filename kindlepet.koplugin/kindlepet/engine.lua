@@ -1,105 +1,38 @@
 local Engine = {}
 
-Engine.STATE_VERSION = 1
+local SCRIPT_DIR = (debug.getinfo(1, "S").source:match("^@(.*/)") or "")
+local function loadCatalog()
+    if package.loaded["kindlepet/catalog"] then
+        return package.loaded["kindlepet/catalog"]
+    end
+    local ok, mod = pcall(require, "kindlepet/catalog")
+    if ok and mod then
+        return mod
+    end
+    mod = assert(dofile(SCRIPT_DIR .. "catalog.lua"))
+    package.loaded["kindlepet/catalog"] = mod
+    return mod
+end
 
-Engine.PET_COOLDOWN_SECONDS = 1800 -- 30 minutes
-Engine.GAME_COOLDOWN_SECONDS = 3600 -- 1 hour
-Engine.MAX_POOPS = 4
-Engine.POOP_INTERVAL_HOURS = 11
-Engine.SICK_NEGLECT_HOURS = 15     -- ~2.25 days from full stats
-Engine.DEATH_NEGLECT_HOURS = 90    -- ~5.38 days from full stats
-Engine.MAX_REWARDED_GAMES_PER_DAY = 5
-Engine.MAX_EXTRA_MILESTONES_PER_DAY = 3
-Engine.MAX_MEMORIAL_ENTRIES = 30
+local Catalog = loadCatalog()
 
-Engine.SPECIES_ORDER = { "dog", "cat", "chicken", "frog", "axolotl", "squirrel" }
+Engine.STATE_VERSION = Catalog.STATE_VERSION
+Engine.PET_COOLDOWN_SECONDS = Catalog.PET_COOLDOWN_SECONDS
+Engine.GAME_COOLDOWN_SECONDS = Catalog.GAME_COOLDOWN_SECONDS
+Engine.RESET_COOLDOWN_SECONDS = Catalog.RESET_COOLDOWN_SECONDS
+Engine.MAX_POOPS = Catalog.MAX_POOPS
+Engine.POOP_INTERVAL_HOURS = Catalog.POOP_INTERVAL_HOURS
+Engine.SICK_NEGLECT_HOURS = Catalog.SICK_NEGLECT_HOURS
+Engine.DEATH_NEGLECT_HOURS = Catalog.DEATH_NEGLECT_HOURS
+Engine.MAX_REWARDED_GAMES_PER_DAY = Catalog.MAX_REWARDED_GAMES_PER_DAY
+Engine.MAX_EXTRA_MILESTONES_PER_DAY = Catalog.MAX_EXTRA_MILESTONES_PER_DAY
+Engine.MAX_MEMORIAL_ENTRIES = Catalog.MAX_MEMORIAL_ENTRIES
 
-local VALID_SPECIES = {
-    dog = true,
-    cat = true,
-    chicken = true,
-    frog = true,
-    axolotl = true,
-    squirrel = true,
-}
-
-Engine.FOOD_ORDER = { "apple", "onigiri", "burger", "ramen", "icecream", "cake", "tea", "golden_candy" }
-
-Engine.FOODS = {
-    apple = {
-        id = "apple",
-        name_key = "food_apple",
-        sprite = "food_apple.png",
-        hunger = 22,
-        happiness = 5,
-        hygiene = 0,
-        weight = 35,
-    },
-    onigiri = {
-        id = "onigiri",
-        name_key = "food_onigiri",
-        sprite = "food_onigiri.png",
-        hunger = 30,
-        happiness = 5,
-        hygiene = 0,
-        weight = 30,
-    },
-    burger = {
-        id = "burger",
-        name_key = "food_burger",
-        sprite = "food_burger.png",
-        hunger = 40,
-        happiness = 15,
-        hygiene = 0,
-        weight = 18,
-    },
-    ramen = {
-        id = "ramen",
-        name_key = "food_ramen",
-        sprite = "food_ramen.png",
-        hunger = 45,
-        happiness = 12,
-        hygiene = 0,
-        weight = 20,
-    },
-    icecream = {
-        id = "icecream",
-        name_key = "food_icecream",
-        sprite = "food_icecream.png",
-        hunger = 18,
-        happiness = 32,
-        hygiene = 0,
-        weight = 12,
-    },
-    cake = {
-        id = "cake",
-        name_key = "food_cake",
-        sprite = "food_cake.png",
-        hunger = 25,
-        happiness = 30,
-        hygiene = 0,
-        weight = 10,
-    },
-    tea = {
-        id = "tea",
-        name_key = "food_tea",
-        sprite = "food_tea.png",
-        hunger = 35,
-        happiness = 25,
-        hygiene = 10,
-        weight = 5,
-    },
-    golden_candy = {
-        id = "golden_candy",
-        name_key = "food_golden_candy",
-        sprite = "food_golden_candy.png",
-        hunger = 0,
-        happiness = 0,
-        hygiene = 0,
-        weight = 4,
-        restores_streak = true,
-    },
-}
+Engine.SPECIES_ORDER = Catalog.SPECIES_ORDER
+local VALID_SPECIES = Catalog.VALID_SPECIES
+Engine.FOOD_ORDER = Catalog.FOOD_ORDER
+Engine.FOODS = Catalog.FOODS
+Engine.EVOLUTION_RULES = Catalog.EVOLUTION_RULES
 
 local function clamp(val, min_val, max_val)
     if val < min_val then
@@ -182,11 +115,15 @@ function Engine.newDefaultState(now)
             lost_streak_days = 0,
             extra_claimed_date = "",
             extra_milestones_claimed = 0,
+            extra_goal_date = "",
+            extra_goal_minutes = 0,
+            extra_goal_claimed_date = "",
             last_credited_date = "",
             last_credited_minutes = 0,
             fallback_date = "",
             fallback_seconds = 0,
         },
+        last_reset_at = 0,
         memorial = {},
     }
 end
@@ -194,48 +131,12 @@ end
 function Engine.normalizeState(raw, now)
     now = now or os.time()
     if type(raw) ~= "table" then
-        function Engine.isDeviceColorSupported()
-    local ok_dev, dev = pcall(require, "device")
-    if ok_dev and dev and dev.screen then
-        if type(dev.screen.isColorEnabled) == "function" then
-            local ok_en, val = pcall(dev.screen.isColorEnabled)
-            if ok_en and val ~= nil then
-                return val == true
-            end
-        end
-        if type(dev.screen.isColorScreen) == "function" then
-            local ok_cs, val = pcall(dev.screen.isColorScreen)
-            if ok_cs and val ~= nil then
-                return val == true
-            end
-        end
-    end
-    return false
-end
-
-function Engine.isColorMode(state)
-    local mode = state and state.settings and state.settings.color_mode or "auto"
-    if mode == "color" then
-        return true
-    elseif mode == "bw" then
-        return false
-    end
-    return Engine.isDeviceColorSupported()
-end
-
-function Engine.getSpriteDir(plugin_dir, state)
-    local base = plugin_dir or ""
-    if Engine.isColorMode(state) then
-        return base .. "assets/sprites_color/"
-    end
-    return base .. "assets/sprites/"
-end
-
-return Engine.newDefaultState(now)
+        return Engine.newDefaultState(now)
     end
     local defaults = Engine.newDefaultState(now)
 
     raw.version = Engine.STATE_VERSION
+    raw.last_reset_at = math.max(0, tonumber(raw.last_reset_at) or 0)
 
     if type(raw.settings) ~= "table" then
         raw.settings = defaults.settings
@@ -243,7 +144,7 @@ return Engine.newDefaultState(now)
         local goal = tonumber(raw.settings.daily_goal_minutes) or 30
         raw.settings.daily_goal_minutes = clamp(math.floor(goal), 5, 240)
         local lang = raw.settings.language
-        if lang ~= "es" and lang ~= "en" and lang ~= "fr" and lang ~= "auto" then
+        if lang ~= "es" and lang ~= "en" and lang ~= "fr" and lang ~= "it" and lang ~= "pt" and lang ~= "auto" then
             raw.settings.language = "es"
         end
         local cmode = raw.settings.color_mode
@@ -315,6 +216,13 @@ return Engine.newDefaultState(now)
         r.lost_streak_days = math.max(0, math.floor(tonumber(r.lost_streak_days) or 0))
         r.extra_claimed_date = type(r.extra_claimed_date) == "string" and r.extra_claimed_date or ""
         r.extra_milestones_claimed = math.max(0, math.floor(tonumber(r.extra_milestones_claimed) or 0))
+        r.extra_goal_date = type(r.extra_goal_date) == "string" and r.extra_goal_date or ""
+        local eg_min = tonumber(r.extra_goal_minutes) or 0
+        if eg_min ~= 15 and eg_min ~= 20 and eg_min ~= 25 then
+            eg_min = 0
+        end
+        r.extra_goal_minutes = eg_min
+        r.extra_goal_claimed_date = type(r.extra_goal_claimed_date) == "string" and r.extra_goal_claimed_date or ""
         r.last_credited_date = type(r.last_credited_date) == "string" and r.last_credited_date or ""
         r.last_credited_minutes = math.max(0, math.floor(tonumber(r.last_credited_minutes) or 0))
         r.fallback_date = type(r.fallback_date) == "string" and r.fallback_date or ""
@@ -399,44 +307,7 @@ end
 
 function Engine.rollRandomSpecies()
     Engine.ensureRngSeeded()
-    function Engine.isDeviceColorSupported()
-    local ok_dev, dev = pcall(require, "device")
-    if ok_dev and dev and dev.screen then
-        if type(dev.screen.isColorEnabled) == "function" then
-            local ok_en, val = pcall(dev.screen.isColorEnabled)
-            if ok_en and val ~= nil then
-                return val == true
-            end
-        end
-        if type(dev.screen.isColorScreen) == "function" then
-            local ok_cs, val = pcall(dev.screen.isColorScreen)
-            if ok_cs and val ~= nil then
-                return val == true
-            end
-        end
-    end
-    return false
-end
-
-function Engine.isColorMode(state)
-    local mode = state and state.settings and state.settings.color_mode or "auto"
-    if mode == "color" then
-        return true
-    elseif mode == "bw" then
-        return false
-    end
-    return Engine.isDeviceColorSupported()
-end
-
-function Engine.getSpriteDir(plugin_dir, state)
-    local base = plugin_dir or ""
-    if Engine.isColorMode(state) then
-        return base .. "assets/sprites_color/"
-    end
-    return base .. "assets/sprites/"
-end
-
-return Engine.SPECIES_ORDER[math.random(1, #Engine.SPECIES_ORDER)]
+    return Engine.SPECIES_ORDER[math.random(1, #Engine.SPECIES_ORDER)]
 end
 
 function Engine.tick(state, now)
@@ -529,16 +400,14 @@ function Engine.tick(state, now)
 
     -- Evolution checks (only while healthy)
     if not pet.is_sick then
-        local age_days = (now - (pet.hatched_at or pet.born_at)) / 86400
-        if pet.stage == "baby" then
-            if (age_days >= 2 and pet.reading_minutes_with_pet >= 30) or age_days >= 4 then
-                pet.stage = "young"
-                events.evolved_to = "young"
-            end
-        elseif pet.stage == "young" then
-            if (age_days >= 7 and pet.reading_minutes_with_pet >= 180) or age_days >= 10 then
-                pet.stage = "adult"
-                events.evolved_to = "adult"
+        local rule = Catalog.EVOLUTION_RULES[pet.stage]
+        if rule then
+            local age_days = (now - (pet.hatched_at or pet.born_at)) / 86400
+            if (age_days >= rule.min_days and pet.reading_minutes_with_pet >= rule.min_minutes)
+                or age_days >= rule.fallback_days
+            then
+                pet.stage = rule.next_stage
+                events.evolved_to = rule.next_stage
             end
         end
     end
@@ -773,8 +642,64 @@ function Engine.applyMinigameResult(state, won, today_date, now, game_id)
     }
 end
 
-function Engine.startNewEgg(state, now, archive_current)
+function Engine.getResetCooldownSeconds(state, now)
     now = now or os.time()
+    if state and state.pet and not state.pet.alive then
+        return 0
+    end
+    local last_reset = state and tonumber(state.last_reset_at) or 0
+    if last_reset <= 0 then
+        return 0
+    end
+    local elapsed = now - last_reset
+    if elapsed < 0 or elapsed >= Engine.RESET_COOLDOWN_SECONDS then
+        return 0
+    end
+    return math.max(1, math.ceil(Engine.RESET_COOLDOWN_SECONDS - elapsed))
+end
+
+function Engine.getEvolutionProgress(pet, now)
+    now = now or os.time()
+    if not pet or not pet.alive or pet.stage == "egg" then
+        return nil
+    end
+    if pet.stage == "adult" then
+        return {
+            is_max = true,
+            current_stage = "adult",
+            age_days = Engine.getPetAgeDays(pet, now),
+            reading_minutes = pet.reading_minutes_with_pet or 0,
+        }
+    end
+    local rule = Catalog.EVOLUTION_RULES[pet.stage]
+    if not rule then
+        return nil
+    end
+    local ref = pet.hatched_at or pet.born_at or now
+    local exact_days = math.max(0, (now - ref) / 86400)
+    local read_min = pet.reading_minutes_with_pet or 0
+    return {
+        is_max = false,
+        current_stage = pet.stage,
+        next_stage = rule.next_stage,
+        age_days = math.floor(exact_days),
+        min_days = rule.min_days,
+        fallback_days = rule.fallback_days,
+        reading_minutes = read_min,
+        min_minutes = rule.min_minutes,
+        days_remaining = math.max(0, math.ceil(rule.min_days - exact_days)),
+        minutes_remaining = math.max(0, rule.min_minutes - read_min),
+        fallback_days_remaining = math.max(0, math.ceil(rule.fallback_days - exact_days)),
+        blocked_by_sickness = (pet.is_sick == true),
+    }
+end
+
+function Engine.startNewEgg(state, now, archive_current, is_manual_reset)
+    now = now or os.time()
+    local was_alive = state.pet and state.pet.alive
+    if is_manual_reset and was_alive then
+        state.last_reset_at = now
+    end
     if archive_current and state.pet and state.pet.alive and state.pet.stage ~= "egg" then
         state.pet.died_at = now
         Engine.archivePetToMemorial(state, now)
@@ -859,7 +784,7 @@ function Engine.syncReadingAndGrantRewards(state, today_seconds, today_date, yes
         end
 
         if reading.streak_days % 3 == 0 then
-            local streak_pool = { "tea", "cake", "icecream", "golden_candy" }
+            local streak_pool = Catalog.STREAK_BONUS_POOL
             local bonus_id = streak_pool[math.random(1, #streak_pool)]
             state.inventory[bonus_id] = (state.inventory[bonus_id] or 0) + 1
             result.streak_bonus_food = bonus_id
@@ -871,21 +796,30 @@ function Engine.syncReadingAndGrantRewards(state, today_seconds, today_date, yes
         result.changed = true
     end
 
-    -- Extra reading milestones beyond daily goal (up to 3/day)
-    if reading.extra_claimed_date ~= today_date then
-        reading.extra_claimed_date = today_date
-        reading.extra_milestones_claimed = 0
-    end
-    if reading.goal_claimed_date == today_date and goal > 0 then
-        local extra_earned = math.min(
-            Engine.MAX_EXTRA_MILESTONES_PER_DAY,
-            math.max(0, math.floor(today_minutes / goal) - 1)
-        )
-        while reading.extra_milestones_claimed < extra_earned do
-            reading.extra_milestones_claimed = reading.extra_milestones_claimed + 1
-            local fid = Engine.rollRandomFood()
-            state.inventory[fid] = (state.inventory[fid] or 0) + 1
-            table.insert(result.extra_foods, fid)
+    -- Extra daily reading challenge (random 15 / 20 / 25 min after primary goal is completed)
+    if reading.goal_claimed_date == today_date then
+        if reading.extra_goal_date ~= today_date or (reading.extra_goal_minutes ~= 15 and reading.extra_goal_minutes ~= 20 and reading.extra_goal_minutes ~= 25) then
+            local opts = Catalog.EXTRA_GOAL_OPTIONS
+            reading.extra_goal_minutes = opts[math.random(1, #opts)]
+            reading.extra_goal_date = today_date
+            result.changed = true
+        end
+        local extra_progress = math.max(0, today_minutes - goal)
+        result.extra_goal_minutes = reading.extra_goal_minutes
+        result.extra_progress_minutes = extra_progress
+        result.extra_goal_completed = (reading.extra_goal_claimed_date == today_date)
+        result.extra_goal_just_completed = false
+
+        if extra_progress >= reading.extra_goal_minutes and reading.extra_goal_claimed_date ~= today_date then
+            reading.extra_goal_claimed_date = today_date
+            local extra_count = math.random(1, 2)
+            for _ = 1, extra_count do
+                local fid = Engine.rollRandomFood()
+                state.inventory[fid] = (state.inventory[fid] or 0) + 1
+                table.insert(result.extra_foods, fid)
+            end
+            result.extra_goal_completed = true
+            result.extra_goal_just_completed = true
             result.changed = true
         end
     end

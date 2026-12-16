@@ -21,6 +21,7 @@ local Screen = Device.screen
 
 local Engine = require("kindlepet/engine")
 local I18n = require("kindlepet/i18n")
+local UIHelpers = require("kindlepet/ui_helpers")
 
 local RpsDialog = InputContainer:extend{
     name = "kindlepet_rps_dialog",
@@ -42,15 +43,6 @@ local BEATS = {
     paper = "rock",
     scissors = "paper",
 }
-
-local function pointInDimen(d, pos)
-    if not d or not pos then
-        return false
-    end
-    return d.x and d.y and d.w and d.h
-        and pos.x >= d.x and pos.x <= d.x + d.w
-        and pos.y >= d.y and pos.y <= d.y + d.h
-end
 
 function RpsDialog:init()
     Engine.ensureRngSeeded()
@@ -85,7 +77,7 @@ end
 function RpsDialog:onTap(_, ges)
     if self.phase == "pick" and ges and ges.pos and self.choice_targets then
         for _, target in ipairs(self.choice_targets) do
-            if pointInDimen(target.widget and target.widget.dimen, ges.pos) then
+            if UIHelpers.pointInDimen(target.widget and target.widget.dimen, ges.pos) then
                 self:playChoice(target.choice)
                 return true
             end

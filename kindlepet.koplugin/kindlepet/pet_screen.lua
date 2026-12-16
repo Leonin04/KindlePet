@@ -1,8 +1,6 @@
 local Blitbuffer = require("ffi/blitbuffer")
 local Button = require("ui/widget/button")
-local ButtonDialog = require("ui/widget/buttondialog")
 local CenterContainer = require("ui/widget/container/centercontainer")
-local ConfirmBox = require("ui/widget/confirmbox")
 local Device = require("device")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Font = require("ui/font")
@@ -13,15 +11,12 @@ local HorizontalSpan = require("ui/widget/horizontalspan")
 local ImageWidget = require("ui/widget/imagewidget")
 local InfoMessage = require("ui/widget/infomessage")
 local InputContainer = require("ui/widget/container/inputcontainer")
-local InputDialog = require("ui/widget/inputdialog")
 local LeftContainer = require("ui/widget/container/leftcontainer")
 local LineWidget = require("ui/widget/linewidget")
 local ProgressWidget = require("ui/widget/progresswidget")
 local RightContainer = require("ui/widget/container/rightcontainer")
 local Size = require("ui/size")
-local SpinWidget = require("ui/widget/spinwidget")
 local TextBoxWidget = require("ui/widget/textboxwidget")
-local TextViewer = require("ui/widget/textviewer")
 local TextWidget = require("ui/widget/textwidget")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
@@ -30,13 +25,14 @@ local Screen = Device.screen
 
 local Engine = require("kindlepet/engine")
 local FeedDialog = require("kindlepet/feed_dialog")
-local GoalPopup = require("kindlepet/goal_popup")
 local I18n = require("kindlepet/i18n")
 local MinigameDialog = require("kindlepet/minigame_dialog")
 local MoodMenuDialog = require("kindlepet/mood_menu_dialog")
 local ReadingTracker = require("kindlepet/reading_tracker")
 local RpsDialog = require("kindlepet/rps_dialog")
+local SettingsDialogs = require("kindlepet/settings_dialogs")
 local Storage = require("kindlepet/storage")
+local UIHelpers = require("kindlepet/ui_helpers")
 
 local PetScreen = InputContainer:extend{
     name = "kindlepet_screen",
@@ -111,19 +107,10 @@ function PetScreen:init()
     self:scheduleIdleAfterInitialPaint()
 end
 
-local function pointInDimen(d, pos)
-    if not d or not pos then
-        return false
-    end
-    return d.x and d.y and d.w and d.h
-        and pos.x >= d.x and pos.x <= d.x + d.w
-        and pos.y >= d.y and pos.y <= d.y + d.h
-end
-
 function PetScreen:onTap(_, ges)
     if ges and ges.pos and self.tap_targets then
         for _, target in ipairs(self.tap_targets) do
-            if pointInDimen(target.widget and target.widget.dimen, ges.pos) then
+            if UIHelpers.pointInDimen(target.widget and target.widget.dimen, ges.pos) then
                 if target.callback then
                     target.callback()
                 end
@@ -398,14 +385,6 @@ function PetScreen:getDefaultStatusCaption(lang)
     return t(lang, "status_happy", pet.name)
 end
 
-local function statToLevel(val)
-    local clamped = math.max(0, math.min(100, tonumber(val) or 0))
-    if clamped <= 0 then
-        return 0
-    end
-    return math.max(1, math.min(10, math.floor((clamped + 5) / 10)))
-end
-
 function PetScreen:buildIconTapTarget(sprite_file, icon_size, pad, callback)
     local holder = FrameContainer:new{
         bordersize = 0,
@@ -437,7 +416,7 @@ function PetScreen:buildStatIcon(kind, value, icon_size, callback)
         VerticalGroup:new{
             align = "center",
             ImageWidget:new{
-                file = string.format("%sstat_%s_%d.png", self.sprite_dir, kind, statToLevel(value)),
+                file = string.format("%sstat_%s_%d.png", self.sprite_dir, kind, UIHelpers.statToLevel(value)),
                 width = icon_size,
                 height = icon_size,
             },
@@ -610,7 +589,7 @@ function PetScreen:buildLayout()
         background = Blitbuffer.COLOR_BLACK,
     }
 
-    -- 2. Reading progress card
+    -- 2. Reading progress card (plus extra random challenge bar after completing primary goal)
     local today_min = math.floor(self.today_seconds / 60)
     local goal_min = self.state.settings.daily_goal_minutes or 30
     local streak = (self.state.reading and self.state.reading.streak_days) or 0
@@ -623,33 +602,70 @@ function PetScreen:buildLayout()
     end
 
     local card_inner_w = content_w - Size.padding.default * 2 - Size.border.thin * 2
+    local reading_col = VerticalGroup:new{
+        align = "left",
+        TextWidget:new{
+            text = reading_label_text,
+            face = Font:getFace("smallinfofont"),
+            bold = true,
+            max_width = card_inner_w,
+        },
+        VerticalSpan:new{ width = Size.padding.tiny },
+        ProgressWidget:new{
+            width = card_inner_w,
+            height = Screen:scaleBySize(10),
+            percentage = reading_pct,
+            margin_h = 0,
+            margin_v = 0,
+            bordersize = Size.border.thin,
+            bordercolor = Blitbuffer.COLOR_BLACK,
+            bgcolor = Blitbuffer.COLOR_WHITE,
+            fillcolor = Blitbuffer.COLOR_BLACK,
+        },
+    }
+
+    local today_key = ReadingTracker.getDateKeys(now)
+    local reading_state = self.state.reading or {}
+    local goal_done_today = (reading_state.goal_claimed_date == today_key) or (today_min >= goal_min)
+    if goal_done_today then
+        local extra_goal_min = tonumber(reading_state.extra_goal_minutes) or 0
+        if extra_goal_min <= 0 then
+            extra_goal_min = 20
+        end
+        local extra_min = math.max(0, today_min - goal_min)
+        local extra_done = (reading_state.extra_goal_claimed_date == today_key) or (extra_min >= extra_goal_min)
+        local extra_pct = math.max(0, math.min(1, extra_min / extra_goal_min))
+        local extra_label = extra_done
+            and t(lang, "reading_extra_done", extra_min, extra_goal_min)
+            or t(lang, "reading_extra_progress", extra_min, extra_goal_min)
+        table.insert(reading_col, VerticalSpan:new{ width = Size.padding.small })
+        table.insert(reading_col, TextWidget:new{
+            text = extra_label,
+            face = Font:getFace("smallinfofont"),
+            bold = true,
+            max_width = card_inner_w,
+        })
+        table.insert(reading_col, VerticalSpan:new{ width = Size.padding.tiny })
+        table.insert(reading_col, ProgressWidget:new{
+            width = card_inner_w,
+            height = Screen:scaleBySize(8),
+            percentage = extra_pct,
+            margin_h = 0,
+            margin_v = 0,
+            bordersize = Size.border.thin,
+            bordercolor = Blitbuffer.COLOR_BLACK,
+            bgcolor = Blitbuffer.COLOR_WHITE,
+            fillcolor = Blitbuffer.COLOR_BLACK,
+        })
+    end
+
     local reading_card = FrameContainer:new{
         width = content_w,
         background = Blitbuffer.COLOR_WHITE,
         bordersize = Size.border.thin,
         radius = Size.radius.default,
         padding = Size.padding.default,
-        VerticalGroup:new{
-            align = "left",
-            TextWidget:new{
-                text = reading_label_text,
-                face = Font:getFace("smallinfofont"),
-                bold = true,
-                max_width = card_inner_w,
-            },
-            VerticalSpan:new{ width = Size.padding.tiny },
-            ProgressWidget:new{
-                width = card_inner_w,
-                height = Screen:scaleBySize(10),
-                percentage = reading_pct,
-                margin_h = 0,
-                margin_v = 0,
-                bordersize = Size.border.thin,
-                bordercolor = Blitbuffer.COLOR_BLACK,
-                bgcolor = Blitbuffer.COLOR_WHITE,
-                fillcolor = Blitbuffer.COLOR_BLACK,
-            },
-        },
+        reading_col,
     }
 
     -- 3. Pet Stage Viewport (clean bordered box with bigger pet)
@@ -669,9 +685,25 @@ function PetScreen:buildLayout()
     else
         badge_widget = VerticalSpan:new{ width = badge_size }
     end
-    local top_badge_row = RightContainer:new{
-        dimen = Geom:new{ w = badge_row_w, h = badge_size },
-        badge_widget,
+    local evo_widget
+    if pet.alive and pet.stage ~= "egg" then
+        evo_widget = self:buildIconTapTarget("icon_evolution.png", badge_size, 0, function()
+            self:showEvolutionDialog()
+        end)
+    else
+        evo_widget = VerticalSpan:new{ width = badge_size }
+    end
+    local half_badge_w = math.floor(badge_row_w / 2)
+    local top_badge_row = HorizontalGroup:new{
+        align = "center",
+        LeftContainer:new{
+            dimen = Geom:new{ w = half_badge_w, h = badge_size },
+            evo_widget,
+        },
+        RightContainer:new{
+            dimen = Geom:new{ w = badge_row_w - half_badge_w, h = badge_size },
+            badge_widget,
+        },
     }
 
     local initial_frame = self.mood_override
@@ -1092,483 +1124,76 @@ function PetScreen:openRpsMinigame()
 end
 
 function PetScreen:showNameDialog(is_hatching)
-    self:pauseAnimation()
-    local lang = self:getLang()
-    local t = I18n.t
-    local initial_input = is_hatching and "" or (self.state.pet.name or "")
-    local dlg
-    dlg = InputDialog:new{
-        title = t(lang, "name_title"),
-        input = initial_input,
-        input_hint = t(lang, "name_hint"),
-        buttons = {
-            {
-                {
-                    text = t(lang, "btn_cancel"),
-                    id = "close",
-                    callback = function()
-                        UIManager:close(dlg)
-                        self:resumeAnimation()
-                    end,
-                },
-                {
-                    text = t(lang, "btn_ok"),
-                    is_enter_default = true,
-                    callback = function()
-                        local entered = dlg:getInputText()
-                        UIManager:close(dlg)
-                        self:mutateAndRefresh(function(state, now)
-                            if is_hatching and state.pet.stage == "egg" then
-                                local res = Engine.hatchEgg(state, entered, now)
-                                local sp_name = t(lang, Engine.getSpeciesLabelKey(res.species))
-                                return t(lang, "msg_hatched", res.name, sp_name), "happy_talk", "joy"
-                            else
-                                local new_name = Engine.renamePet(state, entered)
-                                return t(lang, "msg_renamed", new_name), nil, nil
-                            end
-                        end)
-                    end,
-                },
-            },
-        },
-    }
-    UIManager:show(dlg)
-    dlg:onShowKeyboard()
+    SettingsDialogs.showNameDialog(self, is_hatching)
 end
 
-function PetScreen:startNewEggFlow()
+function PetScreen:startNewEggFlow(is_manual_reset)
     local lang = self:getLang()
     self:mutateAndRefresh(function(state, now)
-        Engine.startNewEgg(state, now, true)
+        Engine.startNewEgg(state, now, true, is_manual_reset == true)
         return I18n.t(lang, "msg_new_egg"), "egg", nil
     end)
 end
 
-function PetScreen:showSettingsDialog()
-    self:pauseAnimation()
-    local lang = self:getLang()
-    local t = I18n.t
-
-    local dlg
-    local settings_buttons = {
-        {
-            {
-                text = t(lang, "setting_cat_general"),
-                callback = function()
-                    UIManager:close(dlg)
-                    self:showGeneralSettingsDialog()
-                end,
-            },
-        },
-        {
-            {
-                text = t(lang, "setting_cat_pet"),
-                callback = function()
-                    UIManager:close(dlg)
-                    self:showPetSettingsDialog()
-                end,
-            },
-        },
-    }
-
-    local ok_kit, Kit = pcall(require, "lib/bookshelf_module_kit")
-    local has_bookshelf_shelf = ok_kit and type(Kit) == "table" and Kit.setOnHomeShelf ~= nil and Kit.onHomeShelf ~= nil
-    if has_bookshelf_shelf then
-        local is_on_shelf = Kit.onHomeShelf("kindlepet_pet") == true
-        local shelf_val_label = is_on_shelf and t(lang, "val_on") or t(lang, "val_off")
-        table.insert(settings_buttons, {
-            {
-                text = t(lang, "setting_bookshelf_shelf", shelf_val_label),
-                callback = function()
-                    UIManager:close(dlg)
-                    local ok_call, ok_set = pcall(Kit.setOnHomeShelf, "kindlepet_pet", not is_on_shelf)
-                    local msg_key
-                    if ok_call and ok_set then
-                        msg_key = (not is_on_shelf) and "bookshelf_shelf_added" or "bookshelf_shelf_removed"
-                    else
-                        msg_key = "bookshelf_shelf_failed"
-                    end
-                    UIManager:show(InfoMessage:new{
-                        text = t(lang, msg_key),
-                        timeout = 2,
-                        dismiss_callback = function()
-                            if self.is_open then
-                                self:showSettingsDialog()
-                            end
-                        end,
-                    })
-                end,
-            },
-        })
+function PetScreen:showEvolutionDialog()
+    local info = Engine.getEvolutionProgress(self.state and self.state.pet, os.time())
+    if not info then
+        return
     end
-
-    table.insert(settings_buttons, {
-        {
-            text = t(lang, "setting_instructions"),
-            callback = function()
-                UIManager:close(dlg)
-                self:showInstructionsDialog()
-            end,
-        },
-    })
-    table.insert(settings_buttons, {
-        {
-            text = t(lang, "btn_close"),
-            callback = function()
-                UIManager:close(dlg)
-                self:resumeAnimation()
-            end,
-        },
-    })
-
-    dlg = ButtonDialog:new{
-        title = t(lang, "settings_title"),
-        tap_close_callback = function()
-            self:resumeAnimation()
-        end,
-        buttons = settings_buttons,
-    }
-    UIManager:show(dlg)
-end
-
-function PetScreen:showGeneralSettingsDialog()
     self:pauseAnimation()
     local lang = self:getLang()
     local t = I18n.t
-    local cur_lang_setting = self.state.settings.language or "es"
-    local lang_display
-    if cur_lang_setting == "es" then
-        lang_display = t(lang, "lang_name_es")
-    elseif cur_lang_setting == "en" then
-        lang_display = t(lang, "lang_name_en")
-    elseif cur_lang_setting == "fr" then
-        lang_display = t(lang, "lang_name_fr")
+    local cur_stage_label = t(lang, Engine.getStageLabelKey({ alive = true, stage = info.current_stage }))
+    local body_text
+    if info.is_max then
+        body_text = t(lang, "evo_max", self.state.pet.name or "", cur_stage_label, info.age_days, info.reading_minutes)
     else
-        local resolved_key = "lang_name_es"
-        if lang == "en" then
-            resolved_key = "lang_name_en"
-        elseif lang == "fr" then
-            resolved_key = "lang_name_fr"
+        local next_stage_label = t(lang, Engine.getStageLabelKey({ alive = true, stage = info.next_stage }))
+        body_text = t(
+            lang,
+            "evo_progress_body",
+            cur_stage_label,
+            next_stage_label,
+            info.age_days,
+            info.min_days,
+            info.days_remaining,
+            info.reading_minutes,
+            info.min_minutes,
+            info.minutes_remaining,
+            info.fallback_days_remaining
+        )
+        if info.blocked_by_sickness then
+            body_text = body_text .. "\n\n" .. t(lang, "evo_sick_warning")
         end
-        lang_display = t(lang, "lang_name_auto", t(lang, resolved_key))
     end
-
-    local anim_enabled = self.state.settings.animations_enabled ~= false
-    local anim_label = anim_enabled and t(lang, "val_on") or t(lang, "val_off")
-
-    local cur_color_mode = self.state.settings.color_mode or "auto"
-    local color_display
-    if cur_color_mode == "color" then
-        color_display = t(lang, "color_mode_color")
-    elseif cur_color_mode == "bw" then
-        color_display = t(lang, "color_mode_bw")
-    else
-        local resolved_col = Engine.isDeviceColorSupported()
-            and t(lang, "color_mode_color")
-            or t(lang, "color_mode_bw")
-        color_display = t(lang, "color_mode_auto", resolved_col)
-    end
-
-    local source_label = self.reading_source == "statistics"
-        and t(lang, "source_statistics")
-        or t(lang, "source_session")
-
-    local dlg
-    local buttons = {
-        {
-            {
-                text = t(lang, "setting_goal", self.state.settings.daily_goal_minutes or 30),
-                callback = function()
-                    UIManager:close(dlg)
-                    self:showGoalSpinDialog()
-                end,
-            },
-        },
-        {
-            {
-                text = t(lang, "setting_lang", lang_display),
-                callback = function()
-                    UIManager:close(dlg)
-                    local next_lang = "en"
-                    if cur_lang_setting == "es" then
-                        next_lang = "en"
-                    elseif cur_lang_setting == "en" then
-                        next_lang = "fr"
-                    elseif cur_lang_setting == "fr" then
-                        next_lang = "auto"
-                    else
-                        next_lang = "es"
-                    end
-                    self:mutateAndRefresh(function(state)
-                        state.settings.language = next_lang
-                        return nil, nil, nil
-                    end, nil, function()
-                        self:showGeneralSettingsDialog()
-                    end)
-                end,
-            },
-        },
-        {
-            {
-                text = t(lang, "setting_color_mode", color_display),
-                callback = function()
-                    UIManager:close(dlg)
-                    local next_mode = "color"
-                    if cur_color_mode == "auto" then
-                        next_mode = "color"
-                    elseif cur_color_mode == "color" then
-                        next_mode = "bw"
-                    else
-                        next_mode = "auto"
-                    end
-                    self:mutateAndRefresh(function(state)
-                        state.settings.color_mode = next_mode
-                        return nil, nil, nil
-                    end, nil, function()
-                        self:showGeneralSettingsDialog()
-                    end)
-                end,
-            },
-        },
-        {
-            {
-                text = t(lang, "setting_animations", anim_label),
-                callback = function()
-                    UIManager:close(dlg)
-                    self:mutateAndRefresh(function(state)
-                        state.settings.animations_enabled = not (state.settings.animations_enabled ~= false)
-                        return nil, nil, nil
-                    end, nil, function()
-                        self:showGeneralSettingsDialog()
-                    end)
-                end,
-            },
-        },
-        {
-            {
-                text = t(lang, "setting_test_popup"),
-                callback = function()
-                    UIManager:close(dlg)
-                    self:previewGoalPopup()
-                end,
-            },
-        },
-        {
-            {
-                text = t(lang, "setting_source", source_label),
-                callback = function()
-                    UIManager:close(dlg)
-                    self:showGeneralSettingsDialog()
-                end,
-            },
-        },
-        {
-            {
-                text = t(lang, "btn_back"),
-                callback = function()
-                    UIManager:close(dlg)
-                    self:showSettingsDialog()
-                end,
-            },
-        },
-    }
-
-    dlg = ButtonDialog:new{
-        title = t(lang, "setting_cat_general"),
-        tap_close_callback = function()
-            self:resumeAnimation()
+    UIManager:show(InfoMessage:new{
+        text = t(lang, "evo_title") .. "\n\n" .. body_text,
+        dismiss_callback = function()
+            if self.is_open then
+                self:resumeAnimation()
+            end
         end,
-        buttons = buttons,
-    }
-    UIManager:show(dlg)
+    })
 end
 
-function PetScreen:showPetSettingsDialog()
-    self:pauseAnimation()
-    local lang = self:getLang()
-    local t = I18n.t
-    local dlg
-    local buttons = {}
-
-    if self.state.pet.stage ~= "egg" then
-        table.insert(buttons, {
-            {
-                text = t(lang, "setting_rename", self.state.pet.name),
-                callback = function()
-                    UIManager:close(dlg)
-                    self:showNameDialog(false)
-                end,
-            },
-        })
-    end
-
-    table.insert(buttons, {
-        {
-            text = t(lang, "setting_reset"),
-            callback = function()
-                UIManager:close(dlg)
-                UIManager:show(ConfirmBox:new{
-                    text = t(lang, "setting_reset_confirm"),
-                    ok_text = t(lang, "btn_ok"),
-                    cancel_text = t(lang, "btn_cancel"),
-                    ok_callback = function()
-                        self:startNewEggFlow()
-                    end,
-                    cancel_callback = function()
-                        self:showPetSettingsDialog()
-                    end,
-                })
-            end,
-        },
-    })
-    table.insert(buttons, {
-        {
-            text = t(lang, "btn_back"),
-            callback = function()
-                UIManager:close(dlg)
-                self:showSettingsDialog()
-            end,
-        },
-    })
-
-    dlg = ButtonDialog:new{
-        title = t(lang, "setting_cat_pet"),
-        tap_close_callback = function()
-            self:resumeAnimation()
-        end,
-        buttons = buttons,
-    }
-    UIManager:show(dlg)
+function PetScreen:showSettingsDialog()
+    SettingsDialogs.showSettings(self)
 end
 
 function PetScreen:previewGoalPopup()
-    self:pauseAnimation()
-    local lang = self:getLang()
-    local sample_foods = I18n.t(lang, "food_apple") .. " x1, " .. I18n.t(lang, "food_onigiri") .. " x1"
-    local streak = (self.state and self.state.reading and self.state.reading.streak_days) or 0
-    local streak_days = streak > 0 and streak or 3
-    local streak_text = I18n.t(lang, "goal_popup_streak", streak_days, I18n.t(lang, "food_cake"))
-    pcall(function()
-        local popup = GoalPopup:new{
-            plugin_dir = self.plugin_dir,
-            sprite_dir = self.sprite_dir,
-            state = self.state,
-            pet = self.state.pet,
-            title = I18n.t(lang, "goal_popup_title"),
-            subtitle = I18n.t(lang, "goal_popup_foods", sample_foods),
-            streak_text = streak_text,
-            timeout = 5,
-        }
-        UIManager:show(popup)
-    end)
-    self:resumeAnimation()
+    SettingsDialogs.previewGoalPopup(self)
 end
 
 function PetScreen:showInstructionsDialog()
-    self:pauseAnimation()
-    local lang = self:getLang()
-    local t = I18n.t
-    local title_str = t(lang, "instructions_title")
-    local body_str = t(lang, "instructions_body")
-    local ok = pcall(function()
-        local viewer = TextViewer:new{
-            title = title_str,
-            text = body_str,
-            show_menu = false,
-            justified = false,
-            close_callback = function()
-                self:resumeAnimation()
-            end,
-        }
-        UIManager:show(viewer)
-    end)
-    if not ok then
-        UIManager:show(InfoMessage:new{
-            text = title_str .. "\n\n" .. body_str,
-            dismiss_callback = function()
-                self:resumeAnimation()
-            end,
-        })
-    end
+    SettingsDialogs.showInstructionsDialog(self)
 end
 
 function PetScreen:showGoalSpinDialog()
-    self:pauseAnimation()
-    local lang = self:getLang()
-    local t = I18n.t
-    local spin = SpinWidget:new{
-        title_text = t(lang, "setting_goal_title"),
-        info_text = t(lang, "setting_goal_info"),
-        value = self.state.settings.daily_goal_minutes or 30,
-        value_min = 5,
-        value_max = 240,
-        value_step = 5,
-        value_hold_step = 15,
-        ok_text = t(lang, "btn_ok"),
-        cancel_text = t(lang, "btn_cancel"),
-        callback = function(spin_widget)
-            local new_goal = spin_widget.value
-            self:mutateAndRefresh(function(state)
-                state.settings.daily_goal_minutes = new_goal
-                return nil, nil, nil
-            end)
-        end,
-        cancel_callback = function()
-            self:resumeAnimation()
-        end,
-    }
-    UIManager:show(spin)
+    SettingsDialogs.showGoalSpinDialog(self)
 end
 
 function PetScreen:showMemorialDialog()
-    self:pauseAnimation()
-    local lang = self:getLang()
-    local t = I18n.t
-    local memorial = self.state.memorial or {}
-    if #memorial == 0 then
-        UIManager:show(InfoMessage:new{
-            text = t(lang, "memorial_empty"),
-            dismiss_callback = function()
-                self:resumeAnimation()
-            end,
-        })
-        return
-    end
-
-    local lines = { t(lang, "memorial_title"), "" }
-    for _, entry in ipairs(memorial) do
-        local stage_key = Engine.getStageLabelKey({
-            alive = true,
-            stage = entry.stage or "baby",
-        })
-        local stage_label = t(lang, stage_key)
-        local descriptor = stage_label
-        if entry.species then
-            descriptor = t(
-                lang,
-                "header_species_stage",
-                t(lang, Engine.getSpeciesLabelKey(entry.species)),
-                stage_label
-            )
-        end
-        local date_str = os.date("%Y-%m-%d", entry.died_at or os.time())
-        table.insert(lines, t(
-            lang,
-            "memorial_entry",
-            entry.name or "Mochi",
-            descriptor,
-            entry.age_days or 0,
-            entry.reading_minutes or 0,
-            date_str
-        ))
-    end
-
-    UIManager:show(InfoMessage:new{
-        text = table.concat(lines, "\n"),
-        dismiss_callback = function()
-            self:resumeAnimation()
-        end,
-    })
+    SettingsDialogs.showMemorialDialog(self)
 end
 
 function PetScreen:onSuspend()

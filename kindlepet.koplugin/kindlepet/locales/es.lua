@@ -1,0 +1,233 @@
+return {
+    plugin_name = "KindlePet",
+    plugin_desc = "Mascota virtual estilo Tamagotchi conectada a tu lectura diaria.",
+
+    -- Header & stages
+    stage_egg = "Huevo",
+    stage_baby = "Bebé",
+    stage_young = "Joven",
+    stage_adult = "Adulto",
+    stage_dead = "Fallecido",
+    species_dog = "Perro",
+    species_cat = "Gato",
+    species_chicken = "Gallina",
+    species_frog = "Rana",
+    species_axolotl = "Ajolote",
+    species_squirrel = "Ardilla",
+    species_dragon = "Dragón",
+    species_owl = "Búho",
+    species_snake = "Serpiente",
+    species_hamster = "Hámster",
+    header_species_stage = "%s (%s)",
+    age_days_one = "1 día",
+    age_days_many = "%d días",
+    age_new = "Recién nacido",
+    egg_ready = "Listo para nacer",
+
+    -- Top buttons
+    btn_memorial = "Historial",
+    btn_settings = "Ajustes",
+    btn_close = "✕",
+
+    -- Reading bar
+    reading_progress = "Lectura hoy: %d / %d min • Racha: %d d",
+    reading_goal_done = "✓ Objetivo cumplido (%d/%d min) • Racha: %d d",
+    reading_reward_banner = "¡Objetivo cumplido! +%s",
+    reading_streak_bonus = " (Bonus racha %d d: +%s)",
+    reading_extra_banner = "¡Lectura extra! +%s",
+    reading_toast_goal = "KindlePet: ¡Objetivo diario cumplido! Ganaste: %s",
+    reading_toast_extra = "KindlePet: ¡Bonus de lectura extra! Ganaste: %s",
+    reading_extra_progress = "Reto extra hoy: %d / %d min",
+    reading_extra_done = "✓ Reto extra cumplido (%d/%d min)",
+    extra_popup_title = "¡Reto extra! ★",
+
+    -- Stats
+    stat_hunger = "Hambre",
+    stat_hygiene = "Higiene",
+    stat_happiness = "Ánimo",
+    stat_percent = "%d%%",
+
+    -- Status captions & badges
+    status_egg = "Un huevo misterioso... ¿Qué animal saldrá? Toca 'Incubar' para descubrirlo.",
+    status_dead = "%s partió al cielo Tamagotchi tras %d días. Puedes incubar un huevo nuevo.",
+    status_sick = "¡%s está enfermo/triste! Dales comida, limpieza o cariño pronto.",
+    status_hungry = "%s tiene hambre. Lee para conseguir comida o dale un bocado.",
+    status_dirty = "¡Hay suciedad! Limpia a %s para que vuelva a estar cómodo.",
+    status_sad = "%s está aburrido. Acarícialo o juega con él.",
+    status_happy = "%s está feliz y sano.",
+    status_evolved = "¡%s evolucionó a %s!",
+
+    -- Action feedback captions
+    msg_hatched = "¡Del huevo nació %s (%s)! Cuídalo leyendo cada día.",
+    msg_fed = "%s comió %s (+%d Hambre, +%d Ánimo).",
+    msg_cleaned = "¡Todo reluciente! (+%d Higiene).",
+    msg_already_clean = "%s ya está completamente limpio.",
+    msg_petted = "¡A %s le encantó la caricia! (+%d Ánimo).",
+    msg_pet_cooldown = "Espera %d min para volver a acariciar.",
+    msg_game_won = "¡Victoria! +%d Ánimo.",
+    msg_game_lost = "Buen intento. +%d Ánimo.",
+    msg_game_cap = "¡Buen juego! (Máximo de premios diarios alcanzado; sigue siendo divertido).",
+    msg_new_egg = "¡Ha aparecido un huevo nuevo! Toca 'Incubar y nombrar' cuando quieras.",
+    msg_renamed = "Tu mascota ahora se llama %s.",
+    msg_streak_restored = "¡Caramelo dorado usado! Racha recuperada: %d días ♥",
+    msg_no_lost_streak = "No hay ninguna racha perdida que recuperar ahora.",
+
+    -- Action buttons
+    btn_hatch = "Incubar y nombrar",
+    btn_feed = "Comer (%d)",
+    btn_clean = "Limpiar",
+    btn_pet = "Acariciar",
+    btn_play = "Jugar",
+    btn_new_egg = "Nuevo huevo",
+    btn_view_memorial = "Ver historial",
+
+    -- Foods
+    food_apple = "Manzana",
+    food_onigiri = "Onigiri",
+    food_burger = "Hamburguesa",
+    food_ramen = "Ramen",
+    food_icecream = "Helado",
+    food_cake = "Pastel",
+    food_tea = "Té verde",
+    food_golden_candy = "Caramelo dorado",
+    feed_title = "Despensa de comida",
+    feed_card_qty = "x%d",
+    feed_card_hunger = "+%d Hambre",
+    feed_card_mood = "+%d Ánimo",
+    feed_card_hygiene = "+%d Hig.",
+    feed_card_streak_restore = "Recupera racha perdida",
+    feed_card_hint = "Toca una comida para dársela a %s",
+    feed_empty_short = "Sin comida: lee %d min más para ganar comida.",
+    feed_item_label = "%s (x%d)  +%d Hambre, +%d Ánimo",
+    feed_item_label_hyg = "%s (x%d)  +%d Hambre, +%d Ánimo, +%d Higiene",
+    feed_empty = "No te queda comida en la despensa.\n\nLee %d min más hoy para completar tu objetivo diario (%d min) y ganar entre 1 y 3 comidas al azar.",
+    feed_empty_done = "No te queda comida en la despensa.\n\nYa cumpliste tu objetivo hoy; lee otro bloque de %d min para ganar comida extra.",
+    btn_cancel = "Cancelar",
+
+    -- Naming dialog
+    name_title = "Nombre de tu mascota",
+    name_hint = "Mochi",
+    btn_ok = "Aceptar",
+
+    -- Settings dialog
+    settings_title = "Ajustes de KindlePet",
+    setting_goal = "Objetivo diario de lectura: %d min",
+    setting_goal_title = "Objetivo diario (minutos)",
+    setting_goal_info = "Al completar este tiempo al día ganarás 1-3 comidas aleatorias.",
+    setting_lang = "Idioma: %s",
+    lang_name_es = "Español",
+    lang_name_en = "English",
+    lang_name_fr = "Français",
+    lang_name_it = "Italiano",
+    lang_name_pt = "Português",
+    lang_name_auto = "Automático (%s)",
+    setting_rename = "Renombrar mascota (%s)",
+    setting_animations = "Animaciones e-ink: %s",
+    val_on = "Activadas",
+    val_off = "Desactivadas",
+    setting_color_mode = "Modo de color: %s",
+    color_mode_auto = "Automático (%s)",
+    color_mode_color = "Color",
+    color_mode_bw = "Blanco y negro",
+    setting_source = "Fuente de lectura: %s",
+    source_statistics = "Estadísticas KOReader (statistics.sqlite3)",
+    source_session = "Contador interno de sesión",
+    setting_reset = "Reiniciar mascota (nuevo huevo)",
+    setting_reset_wait = "Reiniciar mascota (espera %s)",
+    msg_reset_cooldown = "Solo puedes reiniciar tu mascota manualmente una vez cada 24 h.\n\nTiempo restante: %s.",
+    setting_reset_confirm = "¿Seguro que quieres reiniciar y empezar un nuevo huevo? La mascota actual pasará al historial si ya nació.",
+    setting_instructions = "Instrucciones / Cómo jugar",
+    setting_test_popup = "Probar aviso de meta",
+    setting_cat_general = "Ajustes generales",
+    setting_cat_pet = "Mascota",
+    instructions_title = "Cómo jugar a KindlePet",
+    instructions_body = [[• Lectura diaria = Comida
+Lee hasta alcanzar tu objetivo diario (por defecto 30 min) para que tu mascota te dé 1-3 comidas al azar y aparezca sonriendo abajo a la izquierda sin cortar tu lectura.
+• Racha, reto extra y Caramelo dorado
+Cada 3 días seguidos cumpliendo tu meta recibes un premio especial (Pastel, Té verde, Helado o Caramelo dorado). El Caramelo dorado recupera una racha de lectura perdida sin cambiar hambre ni ánimo. Al cumplir tu meta diaria se desbloquea un reto extra al azar (15, 20 o 25 min) con premio adicional.
+
+• Controles rápidos en pantalla
+  - Toca el huevo para incubar y elegir nombre.
+  - Toca a tu mascota directamente para acariciarla (30 min entre caricias).
+  - Toca el icono de flecha arriba a la izquierda para ver cuánto falta para evolucionar.
+  - Toca los 3 círculos de abajo (con su % exacto):
+1. Tenedor y cuchillo (Hambre) → Abrir despensa y dar de comer.
+2. Pastilla de jabón (Higiene) → Limpiar suciedades.
+3. Carita feliz (Ánimo) → Menú de Vasitos (1 h), Piedra, Papel, Tijera (1 h) y Acariciar (30 min). Hasta 5 premios de ánimo al día.
+
+• Animales, color, evolución y cuidados
+Al incubar nace al azar uno de 10 animales: Perro, Gato, Gallina, Rana, Ajolote, Ardilla, Dragón, Búho, Serpiente o Hámster. Se adapta automáticamente a color o B/N (Español, English, Français, Italiano, Português). Evolucionan con los días y minutos leídos (Huevo → Bebé → Joven → Adulto). Solo se puede reiniciar manualmente una vez cada 24 h.
+
+• Bookshelf, SimpleUI y actualizaciones
+Compatible con Bookshelf y SimpleUI para tener tu mascota visible al abrir el lector. Tu partida se guarda fuera del plugin, así que actualizar nunca borra tu mascota.]],
+
+    -- Memorial dialog
+    memorial_title = "Historial de mascotas",
+    memorial_empty = "Todavía no hay mascotas en el historial.\nCuida bien a tu compañero actual.",
+    memorial_entry = "• %s (%s) — %d días, %d min leídos (%s)",
+
+    -- Minigame (Los Vasitos / Shell Game)
+    game_title = "Jugar: ¿Dónde está?",
+    game_show = "¡Fíjate bien dónde está %s!",
+    game_cover = "Tapando los vasitos...",
+    game_shuffle = "Mezclando (%d/%d): Vaso %d ↔ Vaso %d",
+    game_pick = "¿En qué vaso está %s?",
+    game_btn_cup = "Vaso %d",
+    game_win = "¡Acertaste! %s estaba en el Vaso %d ♥",
+    game_lose = "¡Ups! %s estaba en el Vaso %d.",
+    game_cup_swap_tag = "↔",
+    game_cup_pick_tag = "★",
+    btn_play_again = "Jugar otra vez",
+    btn_back = "Volver",
+    cooldown_remaining_short = "%d min",
+
+    -- Mood menu & Rock-Paper-Scissors
+    mood_menu_title = "Jugar y cariño",
+    mood_menu_pet = "Acariciar",
+    mood_menu_pet_sub = "Dale cariño (+12 Ánimo)",
+    mood_menu_cups = "Jugar: Vasitos",
+    mood_menu_cups_sub = "Encuentra a tu mascota",
+    mood_menu_rps = "Jugar: Piedra, Papel, Tijera",
+    mood_menu_rps_sub = "Gana ánimo en 1 ronda",
+    rps_title = "Piedra, Papel, Tijera",
+    rps_prompt = "¿Qué eliges contra %s?",
+    rps_rock = "Piedra",
+    rps_paper = "Papel",
+    rps_scissors = "Tijera",
+    rps_you = "Tú",
+    rps_win = "¡Ganaste! %s vence a %s ♥",
+    rps_lose = "¡Perdiste! %s vence a %s.",
+    rps_tie = "¡Empate (%s)! Elige otra vez gratis.",
+    rps_try_again = "Elige tu jugada:",
+
+    -- Bookshelf integration
+    setting_bookshelf_shelf = "Mostrar en repisa de Bookshelf: %s",
+    bookshelf_shelf_added = "KindlePet añadido a tu repisa principal de Bookshelf.",
+    bookshelf_shelf_removed = "KindlePet quitado de tu repisa principal de Bookshelf.",
+    bookshelf_shelf_failed = "No se pudo actualizar la repisa de Bookshelf (crea primero una repisa con libros).",
+    bookshelf_title = "KindlePet",
+    bookshelf_summary = "Tu mascota virtual KindlePet. Funciona sin conexión.",
+    bookshelf_style_label = "Estilo: %s",
+    bookshelf_style_tamagotchi = "Tamagotchi",
+    bookshelf_style_pet = "Solo mascota",
+    bookshelf_show_name = "Mostrar nombre: %s",
+    bookshelf_open_now = "Abrir KindlePet",
+
+    -- Bottom-left goal achievement popup
+    goal_popup_title = "¡Meta cumplida! ♥",
+    goal_popup_foods = "+%s",
+    goal_popup_streak = "Racha %d d: +%s",
+
+    -- Evolution progress dialog
+    evo_title = "Progreso de evolución",
+    evo_max = "%s ya alcanzó su etapa máxima (%s).\nDías vivo: %d • Lectura juntos: %d min.",
+    evo_progress_body = "Etapa actual: %s → Siguiente: %s\n\n• Días: %d / %d (faltan %d d)\n• Lectura con tu mascota: %d / %d min (faltan %d min)\n• Evolución automática por tiempo: en %d día(s).",
+    evo_sick_warning = "⚠ Tu mascota está enferma/descuidada: cúrala primero para que pueda evolucionar.",
+
+    -- SimpleUI module
+    simpleui_tap_hint = "Toca para abrir KindlePet",
+    setting_simpleui_home = "Mostrar en SimpleUI: %s",
+    simpleui_home_added = "KindlePet añadido a la pantalla de inicio de SimpleUI.",
+    simpleui_home_removed = "KindlePet quitado de la pantalla de inicio de SimpleUI.",
+    simpleui_home_failed = "No se pudo actualizar SimpleUI.",
+}

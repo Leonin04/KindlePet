@@ -19,6 +19,7 @@ local Screen = Device.screen
 
 local Engine = require("kindlepet/engine")
 local I18n = require("kindlepet/i18n")
+local UIHelpers = require("kindlepet/ui_helpers")
 
 local FeedDialog = InputContainer:extend{
     name = "kindlepet_feed_dialog",
@@ -30,15 +31,6 @@ local FeedDialog = InputContainer:extend{
     on_select = nil,
     on_cancel = nil,
 }
-
-local function pointInDimen(d, pos)
-    if not d or not pos then
-        return false
-    end
-    return d.x and d.y and d.w and d.h
-        and pos.x >= d.x and pos.x <= d.x + d.w
-        and pos.y >= d.y and pos.y <= d.y + d.h
-end
 
 function FeedDialog:init()
     if not self.sprite_dir or self.sprite_dir == "" then
@@ -271,12 +263,12 @@ end
 
 function FeedDialog:onTap(_, ges)
     if ges and ges.pos then
-        if self.frame and self.frame.dimen and not pointInDimen(self.frame.dimen, ges.pos) then
+        if self.frame and self.frame.dimen and not UIHelpers.pointInDimen(self.frame.dimen, ges.pos) then
             self:closeDialog()
             return true
         end
         for _, entry in ipairs(self.card_targets) do
-            if pointInDimen(entry.widget and entry.widget.dimen, ges.pos) then
+            if UIHelpers.pointInDimen(entry.widget and entry.widget.dimen, ges.pos) then
                 self:selectFood(entry.food_id)
                 return true
             end

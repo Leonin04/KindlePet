@@ -21,6 +21,7 @@ local Screen = Device.screen
 
 local Engine = require("kindlepet/engine")
 local I18n = require("kindlepet/i18n")
+local UIHelpers = require("kindlepet/ui_helpers")
 
 local MoodMenuDialog = InputContainer:extend{
     name = "kindlepet_mood_menu",
@@ -52,15 +53,6 @@ local MENU_ITEMS = {
         sub_key = "mood_menu_pet_sub",
     },
 }
-
-local function pointInDimen(d, pos)
-    if not d or not pos then
-        return false
-    end
-    return d.x and d.y and d.w and d.h
-        and pos.x >= d.x and pos.x <= d.x + d.w
-        and pos.y >= d.y and pos.y <= d.y + d.h
-end
 
 function MoodMenuDialog:init()
     if not self.sprite_dir or self.sprite_dir == "" then
@@ -247,7 +239,7 @@ end
 function MoodMenuDialog:onTap(_, ges)
     if ges and ges.pos then
         for _, target in ipairs(self.card_targets) do
-            if pointInDimen(target.widget and target.widget.dimen, ges.pos) then
+            if UIHelpers.pointInDimen(target.widget and target.widget.dimen, ges.pos) then
                 local action_id = target.action_id
                 self:closeOnly()
                 if self.on_select then
@@ -256,7 +248,7 @@ function MoodMenuDialog:onTap(_, ges)
                 return true
             end
         end
-        if self.frame and self.frame.dimen and not pointInDimen(self.frame.dimen, ges.pos) then
+        if self.frame and self.frame.dimen and not UIHelpers.pointInDimen(self.frame.dimen, ges.pos) then
             self:cancelDialog()
             return true
         end

@@ -1,0 +1,233 @@
+return {
+    plugin_name = "KindlePet",
+    plugin_desc = "Mascote virtual estilo Tamagotchi ligado à sua leitura diária.",
+
+    -- Header & stages
+    stage_egg = "Ovo",
+    stage_baby = "Bebé",
+    stage_young = "Jovem",
+    stage_adult = "Adulto",
+    stage_dead = "Falecido",
+    species_dog = "Cão",
+    species_cat = "Gato",
+    species_chicken = "Galinha",
+    species_frog = "Rã",
+    species_axolotl = "Axolote",
+    species_squirrel = "Esquilo",
+    species_dragon = "Dragão",
+    species_owl = "Coruja",
+    species_snake = "Cobra",
+    species_hamster = "Hamster",
+    header_species_stage = "%s (%s)",
+    age_days_one = "1 dia",
+    age_days_many = "%d dias",
+    age_new = "Recém-nascido",
+    egg_ready = "Pronto a nascer",
+
+    -- Top buttons
+    btn_memorial = "Histórico",
+    btn_settings = "Definições",
+    btn_close = "✕",
+
+    -- Reading bar
+    reading_progress = "Leitura hoje: %d / %d min • Série: %d d",
+    reading_goal_done = "✓ Meta concluída (%d/%d min) • Série: %d d",
+    reading_reward_banner = "Meta concluída! +%s",
+    reading_streak_bonus = " (Bónus série %d d: +%s)",
+    reading_extra_banner = "Leitura extra! +%s",
+    reading_toast_goal = "KindlePet: Meta diária concluída! Ganhou: %s",
+    reading_toast_extra = "KindlePet: Bónus de leitura extra! Ganhou: %s",
+    reading_extra_progress = "Desafio extra hoje: %d / %d min",
+    reading_extra_done = "✓ Desafio extra concluído (%d/%d min)",
+    extra_popup_title = "Desafio extra! ★",
+
+    -- Stats
+    stat_hunger = "Fome",
+    stat_hygiene = "Higiene",
+    stat_happiness = "Ânimo",
+    stat_percent = "%d%%",
+
+    -- Status captions & badges
+    status_egg = "Um ovo misterioso... Que animal vai nascer? Toque em 'Chocar' para descobrir.",
+    status_dead = "%s partiu para o céu Tamagotchi após %d dias. Pode chocar um novo ovo.",
+    status_sick = "%s está doente/triste! Dê comida, limpeza ou carinho em breve.",
+    status_hungry = "%s está com fome. Leia para ganhar comida ou dê um lanche.",
+    status_dirty = "Está sujo! Limpe %s para ficar confortável.",
+    status_sad = "%s está aborrecido. Faça carinho ou jogue com ele.",
+    status_happy = "%s está feliz e saudável.",
+    status_evolved = "%s evoluiu para %s!",
+
+    -- Action feedback captions
+    msg_hatched = "Do ovo nasceu %s (%s)! Cuide dele lendo todos os dias.",
+    msg_fed = "%s comeu %s (+%d Fome, +%d Ânimo).",
+    msg_cleaned = "Tudo limpo! (+%d Higiene).",
+    msg_already_clean = "%s já está completamente limpo.",
+    msg_petted = "%s adorou o carinho! (+%d Ânimo).",
+    msg_pet_cooldown = "Aguarde %d min antes de fazer carinho outra vez.",
+    msg_game_won = "Vitória! +%d Ânimo.",
+    msg_game_lost = "Boa tentativa. +%d Ânimo.",
+    msg_game_cap = "Bom jogo! (Limite diário de prémios atingido; continua divertido).",
+    msg_new_egg = "Apareceu um novo ovo! Toque em 'Chocar e dar nome' quando quiser.",
+    msg_renamed = "O seu mascote agora chama-se %s.",
+    msg_streak_restored = "Rebuçado dourado usado! Série recuperada: %d dias ♥",
+    msg_no_lost_streak = "Não há nenhuma série perdida para recuperar agora.",
+
+    -- Action buttons
+    btn_hatch = "Chocar e dar nome",
+    btn_feed = "Alimentar (%d)",
+    btn_clean = "Limpar",
+    btn_pet = "Carinho",
+    btn_play = "Jogar",
+    btn_new_egg = "Novo ovo",
+    btn_view_memorial = "Ver histórico",
+
+    -- Foods
+    food_apple = "Maçã",
+    food_onigiri = "Onigiri",
+    food_burger = "Hambúrguer",
+    food_ramen = "Ramen",
+    food_icecream = "Gelado",
+    food_cake = "Bolo",
+    food_tea = "Chá verde",
+    food_golden_candy = "Doce dourado",
+    feed_title = "Despensa de comida",
+    feed_card_qty = "x%d",
+    feed_card_hunger = "+%d Fome",
+    feed_card_mood = "+%d Ânimo",
+    feed_card_hygiene = "+%d Hig.",
+    feed_card_streak_restore = "Recupera série perdida",
+    feed_card_hint = "Toque numa comida para dar a %s",
+    feed_empty_short = "Sem comida: leia mais %d min para ganhar comida.",
+    feed_item_label = "%s (x%d)  +%d Fome, +%d Ânimo",
+    feed_item_label_hyg = "%s (x%d)  +%d Fome, +%d Ânimo, +%d Higiene",
+    feed_empty = "Não tem comida na despensa.\n\nLeia mais %d min hoje para cumprir a meta (%d min) e ganhar 1 a 3 comidas aleatórias.",
+    feed_empty_done = "Não tem comida na despensa.\n\nJá cumpriu a meta de hoje; leia outro bloco de %d min para ganhar comida extra.",
+    btn_cancel = "Cancelar",
+
+    -- Naming dialog
+    name_title = "Nome do mascote",
+    name_hint = "Mochi",
+    btn_ok = "OK",
+
+    -- Settings dialog
+    settings_title = "Definições do KindlePet",
+    setting_goal = "Meta diária de leitura: %d min",
+    setting_goal_title = "Meta diária (minutos)",
+    setting_goal_info = "Ao atingir este tempo por dia ganha 1-3 comidas aleatórias.",
+    setting_lang = "Idioma: %s",
+    lang_name_es = "Español",
+    lang_name_en = "English",
+    lang_name_fr = "Français",
+    lang_name_it = "Italiano",
+    lang_name_pt = "Português",
+    lang_name_auto = "Automático (%s)",
+    setting_rename = "Mudar nome (%s)",
+    setting_animations = "Animações e-ink: %s",
+    val_on = "Ativadas",
+    val_off = "Desativadas",
+    setting_color_mode = "Modo de cor: %s",
+    color_mode_auto = "Automático (%s)",
+    color_mode_color = "Cores",
+    color_mode_bw = "Preto e branco",
+    setting_source = "Fonte de leitura: %s",
+    source_statistics = "Estatísticas KOReader (statistics.sqlite3)",
+    source_session = "Temporizador interno de sessão",
+    setting_reset = "Reiniciar mascote (novo ovo)",
+    setting_reset_wait = "Reiniciar mascote (aguarde %s)",
+    msg_reset_cooldown = "Só pode reiniciar manualmente o seu mascote uma vez a cada 24 h.\n\nTempo restante: %s.",
+    setting_reset_confirm = "Tem a certeza que quer reiniciar e começar um novo ovo? O mascote atual ficará no histórico.",
+    setting_instructions = "Instruções / Como jogar",
+    setting_test_popup = "Testar aviso de meta",
+    setting_cat_general = "Definições gerais",
+    setting_cat_pet = "Mascote",
+    instructions_title = "Como jogar KindlePet",
+    instructions_body = [[• Leitura diária = Comida
+Leia até atingir a sua meta diária (30 min por defeito) para ganhar 1-3 comidas aleatórias e ver o mascote sorrir no canto inferior esquerdo sem cortar a leitura.
+• Série, desafio extra e Doce dourado
+A cada 3 dias seguidos recebe um prémio especial (Bolo, Chá verde, Gelado ou Doce dourado). O Doce dourado recupera uma série perdida sem alterar fome nem ânimo. Ao concluir a meta diária desbloqueia um desafio extra aleatório (15, 20 ou 25 min) com recompensa extra.
+
+• Controlos rápidos no ecrã
+  - Toque no ovo para o chocar e escolher um nome.
+  - Toque diretamente no mascote para fazer carinho (30 min de espera).
+  - Toque no ícone de seta no canto superior esquerdo para ver o progresso de evolução.
+  - Toque nos 3 círculos em baixo (com a % exata):
+1. Garfo e faca (Fome) → Abrir despensa de comida.
+2. Sabonete (Higiene) → Limpar sujidade.
+3. Cara sorridente (Ânimo) → Menu Copos (1 h), Pedra, Papel, Tesoura (1 h) e Carinho (30 min). Até 5 prémios por dia.
+
+• Animais, cores, evolução e cuidados
+Cada ovo gera aleatoriamente 1 de 10 animais: Cão, Gato, Galinha, Rã, Axolote, Esquilo, Dragão, Coruja, Cobra ou Hamster. Suporta modo de cores e 5 idiomas (Español, English, Français, Italiano, Português). Evolui com os dias e minutos lidos (Ovo → Bebé → Jovem → Adulto). Reinício manual limitado a 1 vez a cada 24 h.
+
+• Bookshelf, SimpleUI e atualizações seguras
+Compatível com Bookshelf e SimpleUI no ecrã inicial. Os dados são guardados fora da pasta do plugin, por isso nunca os perde ao atualizar.]],
+
+    -- Memorial dialog
+    memorial_title = "Histórico de mascotes",
+    memorial_empty = "Ainda não há mascotes no histórico.\nCuide bem do seu companheiro atual.",
+    memorial_entry = "• %s (%s) — %d dias, %d min lidos (%s)",
+
+    -- Minigame (Shell Game)
+    game_title = "Jogar: Onde está?",
+    game_show = "Veja bem onde está %s!",
+    game_cover = "A tapar os copos...",
+    game_shuffle = "A baralhar (%d/%d): Copo %d ↔ Copo %d",
+    game_pick = "Em que copo está %s?",
+    game_btn_cup = "Copo %d",
+    game_win = "Acertou! %s estava no Copo %d ♥",
+    game_lose = "Ups! %s estava no Copo %d.",
+    game_cup_swap_tag = "↔",
+    game_cup_pick_tag = "★",
+    btn_play_again = "Jogar outra vez",
+    btn_back = "Voltar",
+    cooldown_remaining_short = "%d min",
+
+    -- Mood menu & Rock-Paper-Scissors
+    mood_menu_title = "Jogar e carinho",
+    mood_menu_pet = "Fazer carinho",
+    mood_menu_pet_sub = "Dar mimo (+12 Ânimo)",
+    mood_menu_cups = "Jogar: Copos",
+    mood_menu_cups_sub = "Encontre o seu mascote",
+    mood_menu_rps = "Jogar: Pedra, Papel, Tesoura",
+    mood_menu_rps_sub = "Ganhe ânimo em 1 ronda",
+    rps_title = "Pedra, Papel, Tesoura",
+    rps_prompt = "O que escolhe contra %s?",
+    rps_rock = "Pedra",
+    rps_paper = "Papel",
+    rps_scissors = "Tesoura",
+    rps_you = "Você",
+    rps_win = "Ganhou! %s vence %s ♥",
+    rps_lose = "Perdeu! %s vence %s.",
+    rps_tie = "Empate (%s)! Escolha outra vez grátis.",
+    rps_try_again = "Escolha a sua jogada:",
+
+    -- Bookshelf integration
+    setting_bookshelf_shelf = "Mostrar na estante do Bookshelf: %s",
+    bookshelf_shelf_added = "KindlePet adicionado à estante principal do Bookshelf.",
+    bookshelf_shelf_removed = "KindlePet removido da estante principal do Bookshelf.",
+    bookshelf_shelf_failed = "Não foi possível atualizar o Bookshelf (crie primeiro uma estante com livros).",
+    bookshelf_title = "KindlePet",
+    bookshelf_summary = "O seu mascote virtual KindlePet. Funciona sem internet.",
+    bookshelf_style_label = "Estilo: %s",
+    bookshelf_style_tamagotchi = "Tamagotchi",
+    bookshelf_style_pet = "Só mascote",
+    bookshelf_show_name = "Mostrar nome: %s",
+    bookshelf_open_now = "Abrir KindlePet",
+
+    -- Bottom-left goal achievement popup
+    goal_popup_title = "Meta concluída! ♥",
+    goal_popup_foods = "+%s",
+    goal_popup_streak = "Série %d d: +%s",
+
+    -- Evolution progress dialog
+    evo_title = "Progresso de evolução",
+    evo_max = "%s já atingiu o estágio máximo (%s).\nDias vivo: %d • Leitura juntos: %d min.",
+    evo_progress_body = "Estágio atual: %s → Seguinte: %s\n\n• Dias: %d / %d (faltam %d d)\n• Leitura com o mascote: %d / %d min (faltam %d min)\n• Evolução automática por tempo: em %d dia(s).",
+    evo_sick_warning = "⚠ O seu mascote está doente/descuidado: cuide dele primeiro para poder evoluir.",
+
+    -- SimpleUI module
+    simpleui_tap_hint = "Toque para abrir o KindlePet",
+    setting_simpleui_home = "Mostrar no SimpleUI: %s",
+    simpleui_home_added = "KindlePet adicionado ao ecrã inicial do SimpleUI.",
+    simpleui_home_removed = "KindlePet removido do ecrã inicial do SimpleUI.",
+    simpleui_home_failed = "Não foi possível atualizar o ecrã inicial do SimpleUI.",
+}

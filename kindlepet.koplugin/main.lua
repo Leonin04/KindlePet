@@ -27,6 +27,34 @@ function KindlePet:init()
 
     self.ui.menu:registerToMainMenu(self)
     self:onDispatcherRegisterActions()
+    self:registerSimpleUIModule()
+    if UIManager and type(UIManager.nextTick) == "function" then
+        UIManager:nextTick(function()
+            self:registerSimpleUIModule()
+        end)
+    end
+end
+
+function KindlePet:registerSimpleUIModule()
+    if self._simpleui_registered then
+        return
+    end
+    local ok_reg, Registry = pcall(require, "modules/moduleregistry")
+    if not ok_reg or type(Registry) ~= "table" or type(Registry.register) ~= "function" then
+        ok_reg, Registry = pcall(require, "desktop_modules/moduleregistry")
+    end
+    if ok_reg and type(Registry) == "table" and type(Registry.register) == "function" then
+        local ok_mod, mod = pcall(require, "kindlepet/simpleui_module")
+        if not ok_mod or not mod then
+            ok_mod, mod = pcall(dofile, PLUGIN_DIR .. "kindlepet/simpleui_module.lua")
+        end
+        if ok_mod and mod then
+            local ok_call = pcall(Registry.register, mod)
+            if ok_call then
+                self._simpleui_registered = true
+            end
+        end
+    end
 end
 
 function KindlePet:registerBookshelfRefresh(fn)
@@ -81,10 +109,11 @@ function KindlePet:showReadingToast(message)
     end
 end
 
-function KindlePet:showGoalPopup(state, lang, reward_info)
-    local food_str = self:formatFoodList(lang, reward_info.foods_granted)
+function KindlePet:showGoalPopup(state, lang, reward_info, title_key, food_list, toast_key)
+    local foods = food_list or reward_info.foods_granted
+    local food_str = self:formatFoodList(lang, foods)
     local streak_text = nil
-    if reward_info.streak_bonus_food and Engine.FOODS[reward_info.streak_bonus_food] then
+    if not title_key and reward_info.streak_bonus_food and Engine.FOODS[reward_info.streak_bonus_food] then
         streak_text = I18n.t(
             lang,
             "goal_popup_streak",
@@ -92,6 +121,8 @@ function KindlePet:showGoalPopup(state, lang, reward_info)
             I18n.t(lang, Engine.FOODS[reward_info.streak_bonus_food].name_key)
         )
     end
+    local title_str = I18n.t(lang, title_key or "goal_popup_title")
+    local fallback_toast_key = toast_key or "reading_toast_goal"
 
     local show_fn = function()
         local ok = pcall(function()
@@ -100,7 +131,7 @@ function KindlePet:showGoalPopup(state, lang, reward_info)
                 sprite_dir = Engine.getSpriteDir(PLUGIN_DIR, state),
                 state = state,
                 pet = state.pet,
-                title = I18n.t(lang, "goal_popup_title"),
+                title = title_str,
                 subtitle = I18n.t(lang, "goal_popup_foods", food_str),
                 streak_text = streak_text,
                 timeout = 5,
@@ -109,7 +140,7 @@ function KindlePet:showGoalPopup(state, lang, reward_info)
         end)
 
         if not ok then
-            local msg = I18n.t(lang, "reading_toast_goal", food_str)
+            local msg = I18n.t(lang, fallback_toast_key, food_str)
             if streak_text then
                 msg = msg .. " (" .. streak_text .. ")"
             end
@@ -162,6 +193,8 @@ function KindlePet:syncReadingState(delta_seconds, show_toast)
         local lang = I18n.resolveLanguage(state.settings.language)
         if reward_info.goal_just_completed then
             self:showGoalPopup(state, lang, reward_info)
+        elseif reward_info.extra_goal_just_completed and #reward_info.extra_foods > 0 then
+            self:showGoalPopup(state, lang, reward_info, "extra_popup_title", reward_info.extra_foods, "reading_toast_extra")
         elseif #reward_info.extra_foods > 0 then
             local extra_str = self:formatFoodList(lang, reward_info.extra_foods)
             self:showReadingToast(I18n.t(lang, "reading_toast_extra", extra_str))
