@@ -31,10 +31,6 @@ for _, code in ipairs(I18n.SUPPORTED_LOCALES) do
     STRINGS[code] = loadLocale(code)
 end
 
-function I18n.isSupported(code)
-    return STRINGS[code] ~= nil
-end
-
 function I18n.getLocaleNameKey(code)
     return I18n.LOCALE_NAMES[code] or "lang_name_es"
 end

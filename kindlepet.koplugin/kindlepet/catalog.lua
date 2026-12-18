@@ -5,6 +5,7 @@ Catalog.STATE_VERSION = 1
 Catalog.PET_COOLDOWN_SECONDS = 1800 -- 30 minutes
 Catalog.GAME_COOLDOWN_SECONDS = 3600 -- 1 hour
 Catalog.RESET_COOLDOWN_SECONDS = 86400 -- 24 hours
+Catalog.VACATION_DURATION_SECONDS = 48 * 3600 -- 2 days
 Catalog.MAX_POOPS = 4
 Catalog.POOP_INTERVAL_HOURS = 11
 Catalog.SICK_NEGLECT_HOURS = 15     -- ~2.25 days from full stats
@@ -12,9 +13,13 @@ Catalog.DEATH_NEGLECT_HOURS = 90    -- ~5.38 days from full stats
 Catalog.MAX_REWARDED_GAMES_PER_DAY = 5
 Catalog.MAX_EXTRA_MILESTONES_PER_DAY = 3
 Catalog.EXTRA_GOAL_OPTIONS = { 15, 20, 25 }
+Catalog.EGG_HATCH_MINUTES = 15
+Catalog.ADOPTION_TICKET_STREAK_DAYS = 7
+Catalog.ADOPTION_TICKET_CHANCE_PERCENT = 2
 Catalog.MAX_MEMORIAL_ENTRIES = 30
+Catalog.MAX_ACTIVITY_LOG_ENTRIES = 40
 
-Catalog.SPECIES_ORDER = { "dog", "cat", "chicken", "frog", "axolotl", "squirrel", "dragon", "owl", "snake", "hamster" }
+Catalog.SPECIES_ORDER = { "dog", "cat", "chicken", "frog", "axolotl", "squirrel", "dragon", "owl", "snake", "hamster", "shrimp", "lobster" }
 
 Catalog.VALID_SPECIES = {
     dog = true,
@@ -27,6 +32,8 @@ Catalog.VALID_SPECIES = {
     owl = true,
     snake = true,
     hamster = true,
+    shrimp = true,
+    lobster = true,
 }
 
 Catalog.FOOD_ORDER = { "apple", "onigiri", "burger", "ramen", "icecream", "cake", "tea", "golden_candy" }

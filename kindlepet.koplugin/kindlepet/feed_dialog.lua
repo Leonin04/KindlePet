@@ -21,6 +21,8 @@ local Engine = require("kindlepet/engine")
 local I18n = require("kindlepet/i18n")
 local UIHelpers = require("kindlepet/ui_helpers")
 
+local ITEMS_PER_PAGE = 4
+
 local FeedDialog = InputContainer:extend{
     name = "kindlepet_feed_dialog",
     plugin_dir = "",
@@ -28,6 +30,7 @@ local FeedDialog = InputContainer:extend{
     state = nil,
     lang = "es",
     hint_text = nil,
+    target_dimen = nil,
     on_select = nil,
     on_cancel = nil,
 }
@@ -37,7 +40,9 @@ function FeedDialog:init()
         self.sprite_dir = Engine.getSpriteDir(self.plugin_dir, self.state)
     end
     self.is_open = true
+    self.page = 1
     self.card_targets = {}
+    self.nav_targets = {}
 
     if Device:hasKeys() then
         self.key_events.Close = { { Device.input.group.Back } }
@@ -58,7 +63,7 @@ function FeedDialog:buildCardContent(food, qty, card_inner_w)
     local t = I18n.t
     local lang = self.lang or "es"
     local available = qty > 0
-    local icon_size = Screen:scaleBySize(36)
+    local icon_size = Screen:scaleBySize(34)
 
     local card_bg = available and Blitbuffer.COLOR_WHITE or Blitbuffer.COLOR_GRAY_E
     local title_fg = available and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_GRAY_7
@@ -66,7 +71,7 @@ function FeedDialog:buildCardContent(food, qty, card_inner_w)
 
     local qty_tw = TextWidget:new{
         text = t(lang, "feed_card_qty", qty),
-        face = Font:getFace("tfont", 16),
+        face = Font:getFace("tfont", 15),
         bold = available,
         fgcolor = title_fg,
         bgcolor = card_bg,
@@ -88,7 +93,7 @@ function FeedDialog:buildCardContent(food, qty, card_inner_w)
 
     local name_tw = TextWidget:new{
         text = t(lang, food.name_key),
-        face = Font:getFace("smallinfofont", 15),
+        face = Font:getFace("smallinfofont", 14),
         bold = available,
         fgcolor = title_fg,
         bgcolor = card_bg,
@@ -122,12 +127,12 @@ function FeedDialog:buildCardContent(food, qty, card_inner_w)
     }
 end
 
-function FeedDialog:wrapFoodCard(food, qty, inner_col, card_w, max_card_h)
+function FeedDialog:wrapFoodCard(food, qty, inner_col, card_w, card_h)
     local available = qty > 0
     local pad = Size.padding.small
-    local border = available and Size.border.button or Size.border.thin
+    local border = available and UIHelpers.STYLE.card_border or UIHelpers.STYLE.card_border_disabled
     local card_inner_w = math.max(80, card_w - pad * 2 - border * 2)
-    local card_inner_h = math.max(inner_col:getSize().h, max_card_h - pad * 2 - border * 2)
+    local card_inner_h = math.max(inner_col:getSize().h, card_h - pad * 2 - border * 2)
 
     local card_bg = available and Blitbuffer.COLOR_WHITE or Blitbuffer.COLOR_GRAY_E
     local border_color = available and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_GRAY_9
@@ -138,7 +143,7 @@ function FeedDialog:wrapFoodCard(food, qty, inner_col, card_w, max_card_h)
         background = card_bg,
         color = border_color,
         bordersize = border,
-        radius = Size.radius.default,
+        radius = UIHelpers.STYLE.card_radius,
         padding = pad,
         CenterContainer:new{
             dimen = Geom:new{ w = card_inner_w, h = card_inner_h },
@@ -156,19 +161,25 @@ function FeedDialog:wrapFoodCard(food, qty, inner_col, card_w, max_card_h)
 end
 
 function FeedDialog:buildLayout()
+    if self[1] then
+        self[1]:free()
+        self[1] = nil
+    end
+    self.card_targets = {}
+    self.nav_targets = {}
+
     local t = I18n.t
     local lang = self.lang or "es"
-    local sw = Screen:getWidth()
-    local sh = Screen:getHeight()
-    local dialog_w = math.floor(math.min(sw * 0.92, Screen:scaleBySize(520)))
-    local inner_pad = Size.padding.default
-    local inner_w = dialog_w - inner_pad * 2 - Size.border.window * 2
+    local dialog_w, stage_box_h = UIHelpers.resolveStageBoxDimen(self.target_dimen)
+    local inner_pad = Size.padding.small
+    local frame_inner_w = dialog_w - Size.border.window * 2
+    local inner_w = frame_inner_w - inner_pad * 2
     local col_gap = Size.padding.small
     local card_w = math.floor((inner_w - col_gap) / 2)
     local max_inner_w = math.max(80, card_w - Size.padding.small * 2 - Size.border.button * 2)
 
     local title_bar = TitleBar:new{
-        width = dialog_w - Size.border.window * 2,
+        width = frame_inner_w,
         title = t(lang, "feed_title"),
         with_bottom_line = true,
         show_parent = self,
@@ -177,22 +188,39 @@ function FeedDialog:buildLayout()
         end,
     }
 
-    local pet_name = (self.state and self.state.pet and self.state.pet.name) or "KindlePet"
-    local hint_str = self.hint_text or t(lang, "feed_card_hint", pet_name)
-    local hint_tw = TextWidget:new{
-        text = hint_str,
-        face = Font:getFace("x_smallinfofont", 14),
-        max_width = inner_w,
-    }
+    local title_h = title_bar:getSize().h
+    local body_h = math.max(Screen:scaleBySize(220), stage_box_h - title_h - Size.border.window * 2)
 
-    -- Pass 1: build inner card contents and measure tallest column so sprites never overflow
-    local prepared = {}
-    local max_inner_h = Screen:scaleBySize(64)
+    local hint_tw = nil
+    local hint_h = 0
+    if self.hint_text then
+        hint_tw = TextWidget:new{
+            text = self.hint_text,
+            face = Font:getFace("x_smallinfofont", 13),
+            max_width = inner_w,
+        }
+        hint_h = hint_tw:getSize().h + Size.padding.tiny
+    end
+
+    local food_list = Engine.FOOD_ORDER
+    local total_pages = math.max(1, math.ceil(#food_list / ITEMS_PER_PAGE))
+    if self.page < 1 then
+        self.page = 1
+    elseif self.page > total_pages then
+        self.page = total_pages
+    end
+
+    local start_idx = (self.page - 1) * ITEMS_PER_PAGE + 1
+    local end_idx = math.min(#food_list, self.page * ITEMS_PER_PAGE)
     local inv = (self.state and self.state.inventory) or {}
-    for _, fid in ipairs(Engine.FOOD_ORDER) do
-        local qty = inv[fid] or 0
+
+    local prepared = {}
+    local max_inner_h = Screen:scaleBySize(58)
+    for i = start_idx, end_idx do
+        local fid = food_list[i]
         local food = Engine.FOODS[fid]
         if food then
+            local qty = inv[fid] or 0
             local inner_col = self:buildCardContent(food, qty, max_inner_w)
             local h = inner_col:getSize().h
             if h > max_inner_h then
@@ -202,12 +230,15 @@ function FeedDialog:buildLayout()
         end
     end
 
-    local max_card_h = max_inner_h + Screen:scaleBySize(8) + Size.padding.small * 2 + Size.border.button * 2
+    local nav_h = Screen:scaleBySize(32)
+    local nav_gap = Size.padding.small
+    local grid_h = body_h - inner_pad * 2 - hint_h - nav_h - nav_gap
+    local min_card_h = max_inner_h + Size.padding.small * 2 + Size.border.button * 2
+    local card_h = math.max(min_card_h, math.floor((grid_h - col_gap) / 2))
 
-    -- Pass 2: wrap every food in a uniform-height card
     local cards = {}
     for _, item in ipairs(prepared) do
-        table.insert(cards, self:wrapFoodCard(item.food, item.qty, item.inner_col, card_w, max_card_h))
+        table.insert(cards, self:wrapFoodCard(item.food, item.qty, item.inner_col, card_w, card_h))
     end
 
     local grid_col = VerticalGroup:new{ align = "center" }
@@ -228,24 +259,49 @@ function FeedDialog:buildLayout()
         idx = idx + 2
     end
 
-    local body = FrameContainer:new{
-        bordersize = 0,
-        margin = 0,
-        padding = inner_pad,
-        VerticalGroup:new{
-            align = "center",
-            hint_tw,
-            VerticalSpan:new{ width = Size.padding.small },
-            grid_col,
-        },
+    local btn_w = Screen:scaleBySize(56)
+    local btn_up = UIHelpers.buildNavButton("▲", self.page > 1, -1, btn_w, nav_h, self.nav_targets)
+    local btn_down = UIHelpers.buildNavButton("▼", self.page < total_pages, 1, btn_w, nav_h, self.nav_targets)
+    local page_tw = TextWidget:new{
+        text = string.format("%d / %d", self.page, total_pages),
+        face = Font:getFace("smallinfofont", 15),
+        bold = true,
+        fgcolor = Blitbuffer.COLOR_BLACK,
+        bgcolor = Blitbuffer.COLOR_WHITE,
+    }
+    local nav_row = HorizontalGroup:new{
+        align = "center",
+        btn_up,
+        HorizontalSpan:new{ width = Size.padding.large },
+        page_tw,
+        HorizontalSpan:new{ width = Size.padding.large },
+        btn_down,
+    }
+
+    local content_col = VerticalGroup:new{ align = "center" }
+    if hint_tw then
+        table.insert(content_col, hint_tw)
+        table.insert(content_col, VerticalSpan:new{ width = Size.padding.tiny })
+    end
+    table.insert(content_col, grid_col)
+    table.insert(content_col, VerticalSpan:new{ width = nav_gap })
+    table.insert(content_col, nav_row)
+
+    local final_body_h = math.max(body_h, content_col:getSize().h + inner_pad * 2)
+    local dialog_h = title_h + final_body_h + Size.border.window * 2
+
+    local body = CenterContainer:new{
+        dimen = Geom:new{ w = frame_inner_w, h = final_body_h },
+        content_col,
     }
 
     self.frame = FrameContainer:new{
         width = dialog_w,
+        height = dialog_h,
         background = Blitbuffer.COLOR_WHITE,
         color = Blitbuffer.COLOR_BLACK,
-        bordersize = Size.border.window,
-        radius = Size.radius.window,
+        bordersize = UIHelpers.STYLE.window_border,
+        radius = UIHelpers.STYLE.window_radius,
         padding = 0,
         VerticalGroup:new{
             align = "center",
@@ -254,10 +310,7 @@ function FeedDialog:buildLayout()
         },
     }
 
-    self[1] = CenterContainer:new{
-        dimen = Geom:new{ w = sw, h = sh },
-        self.frame,
-    }
+    self[1] = UIHelpers.positionInStageBox(self.frame, self.target_dimen, dialog_w, dialog_h)
     self.dimen = self[1].dimen
 end
 
@@ -266,6 +319,14 @@ function FeedDialog:onTap(_, ges)
         if self.frame and self.frame.dimen and not UIHelpers.pointInDimen(self.frame.dimen, ges.pos) then
             self:closeDialog()
             return true
+        end
+        for _, target in ipairs(self.nav_targets) do
+            if UIHelpers.pointInDimen(target.widget and target.widget.dimen, ges.pos) then
+                self.page = self.page + target.delta
+                self:buildLayout()
+                UIManager:setDirty(self, "ui")
+                return true
+            end
         end
         for _, entry in ipairs(self.card_targets) do
             if UIHelpers.pointInDimen(entry.widget and entry.widget.dimen, ges.pos) then
@@ -314,6 +375,8 @@ FeedDialog.onEnterStandby = FeedDialog.onSuspend
 
 function FeedDialog:onCloseWidget()
     self.is_open = false
+    self.card_targets = {}
+    self.nav_targets = {}
     if self[1] then
         self[1]:free()
         self[1] = nil

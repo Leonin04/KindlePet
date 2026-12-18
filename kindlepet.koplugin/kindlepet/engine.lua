@@ -20,13 +20,18 @@ Engine.STATE_VERSION = Catalog.STATE_VERSION
 Engine.PET_COOLDOWN_SECONDS = Catalog.PET_COOLDOWN_SECONDS
 Engine.GAME_COOLDOWN_SECONDS = Catalog.GAME_COOLDOWN_SECONDS
 Engine.RESET_COOLDOWN_SECONDS = Catalog.RESET_COOLDOWN_SECONDS
+Engine.VACATION_DURATION_SECONDS = Catalog.VACATION_DURATION_SECONDS
 Engine.MAX_POOPS = Catalog.MAX_POOPS
 Engine.POOP_INTERVAL_HOURS = Catalog.POOP_INTERVAL_HOURS
 Engine.SICK_NEGLECT_HOURS = Catalog.SICK_NEGLECT_HOURS
 Engine.DEATH_NEGLECT_HOURS = Catalog.DEATH_NEGLECT_HOURS
 Engine.MAX_REWARDED_GAMES_PER_DAY = Catalog.MAX_REWARDED_GAMES_PER_DAY
 Engine.MAX_EXTRA_MILESTONES_PER_DAY = Catalog.MAX_EXTRA_MILESTONES_PER_DAY
+Engine.EGG_HATCH_MINUTES = Catalog.EGG_HATCH_MINUTES
+Engine.ADOPTION_TICKET_STREAK_DAYS = Catalog.ADOPTION_TICKET_STREAK_DAYS
+Engine.ADOPTION_TICKET_CHANCE_PERCENT = Catalog.ADOPTION_TICKET_CHANCE_PERCENT
 Engine.MAX_MEMORIAL_ENTRIES = Catalog.MAX_MEMORIAL_ENTRIES
+Engine.MAX_ACTIVITY_LOG_ENTRIES = Catalog.MAX_ACTIVITY_LOG_ENTRIES
 
 Engine.SPECIES_ORDER = Catalog.SPECIES_ORDER
 local VALID_SPECIES = Catalog.VALID_SPECIES
@@ -82,6 +87,8 @@ local function createFreshPet(now)
         games_played_date = "",
         games_rewarded_today = 0,
         reading_minutes_with_pet = 0,
+        egg_reading_minutes = 0,
+        vacation_until = 0,
         care_score_sum = 0,
         care_score_count = 0,
     }
@@ -124,6 +131,9 @@ function Engine.newDefaultState(now)
             fallback_seconds = 0,
         },
         last_reset_at = 0,
+        adoption_tickets = 0,
+        pending_ticket_popup = false,
+        activity_log = {},
         memorial = {},
     }
 end
@@ -137,6 +147,8 @@ function Engine.normalizeState(raw, now)
 
     raw.version = Engine.STATE_VERSION
     raw.last_reset_at = math.max(0, tonumber(raw.last_reset_at) or 0)
+    raw.adoption_tickets = math.max(0, math.floor(tonumber(raw.adoption_tickets) or 0))
+    raw.pending_ticket_popup = (raw.pending_ticket_popup == true)
 
     if type(raw.settings) ~= "table" then
         raw.settings = defaults.settings
@@ -194,6 +206,8 @@ function Engine.normalizeState(raw, now)
         p.games_played_date = type(p.games_played_date) == "string" and p.games_played_date or ""
         p.games_rewarded_today = math.max(0, math.floor(tonumber(p.games_rewarded_today) or 0))
         p.reading_minutes_with_pet = math.max(0, math.floor(tonumber(p.reading_minutes_with_pet) or 0))
+        p.egg_reading_minutes = math.max(0, math.floor(tonumber(p.egg_reading_minutes) or 0))
+        p.vacation_until = math.max(0, math.floor(tonumber(p.vacation_until) or 0))
         p.care_score_sum = math.max(0, tonumber(p.care_score_sum) or 0)
         p.care_score_count = math.max(0, math.floor(tonumber(p.care_score_count) or 0))
     end
@@ -233,7 +247,28 @@ function Engine.normalizeState(raw, now)
         raw.memorial = {}
     end
 
+    if type(raw.activity_log) ~= "table" then
+        raw.activity_log = {}
+    else
+        while #raw.activity_log > Engine.MAX_ACTIVITY_LOG_ENTRIES do
+            table.remove(raw.activity_log)
+        end
+    end
+
     return raw
+end
+
+function Engine.addActivityLog(state, entry)
+    if not state or type(entry) ~= "table" then
+        return
+    end
+    if type(state.activity_log) ~= "table" then
+        state.activity_log = {}
+    end
+    table.insert(state.activity_log, 1, entry)
+    while #state.activity_log > Engine.MAX_ACTIVITY_LOG_ENTRIES do
+        table.remove(state.activity_log)
+    end
 end
 
 function Engine.getTotalFoodCount(state)
@@ -270,7 +305,7 @@ local function recoverNeglectFromCare(pet)
     end
 end
 
-function Engine.archivePetToMemorial(state, now)
+function Engine.archivePetToMemorial(state, now, reason)
     local pet = state.pet
     if not pet or pet.stage == "egg" then
         return
@@ -283,6 +318,7 @@ function Engine.archivePetToMemorial(state, now)
         reading_minutes = pet.reading_minutes_with_pet or 0,
         born_at = pet.hatched_at or pet.born_at or now,
         died_at = pet.died_at or now,
+        death_reason = reason or "unknown",
     }
     table.insert(state.memorial, 1, entry)
     while #state.memorial > Engine.MAX_MEMORIAL_ENTRIES do
@@ -331,6 +367,22 @@ function Engine.tick(state, now)
     if pet.stage == "egg" then
         pet.last_update_at = now
         return events
+    end
+
+    local vac_until = tonumber(pet.vacation_until) or 0
+    if vac_until > 0 then
+        if now <= vac_until then
+            pet.last_update_at = now
+            return events
+        end
+        pet.vacation_until = 0
+        if pet.last_update_at < vac_until then
+            pet.last_update_at = vac_until
+        end
+        if now <= pet.last_update_at then
+            pet.last_update_at = now
+            return events
+        end
     end
 
     local remaining_hours = (now - pet.last_update_at) / 3600
@@ -390,7 +442,7 @@ function Engine.tick(state, now)
             pet.is_sick = false
             pet.died_at = math.floor(sim_ts)
             pet.last_update_at = now
-            Engine.archivePetToMemorial(state, now)
+            Engine.archivePetToMemorial(state, now, "neglect")
             events.died = true
             return events
         end
@@ -408,6 +460,13 @@ function Engine.tick(state, now)
             then
                 pet.stage = rule.next_stage
                 events.evolved_to = rule.next_stage
+                Engine.addActivityLog(state, {
+                    ts = now,
+                    kind = "evolve",
+                    pet_name = pet.name,
+                    species = pet.species,
+                    stage = rule.next_stage,
+                })
             end
         end
     end
@@ -415,15 +474,34 @@ function Engine.tick(state, now)
     return events
 end
 
-function Engine.hatchEgg(state, name, now)
+function Engine.isEggReadyToHatch(pet)
+    return pet ~= nil
+        and pet.alive == true
+        and pet.stage == "egg"
+        and (pet.egg_reading_minutes or 0) >= Engine.EGG_HATCH_MINUTES
+end
+
+function Engine.hatchEgg(state, name, now, chosen_species)
     now = now or os.time()
     local pet = state.pet
     if pet.stage ~= "egg" then
         return { ok = false, reason = "not_egg" }
     end
+    if not Engine.isEggReadyToHatch(pet) then
+        return { ok = false, reason = "not_ready" }
+    end
+    local species = nil
+    local used_ticket = false
+    if chosen_species and VALID_SPECIES[chosen_species] and (state.adoption_tickets or 0) >= 1 then
+        state.adoption_tickets = state.adoption_tickets - 1
+        species = chosen_species
+        used_ticket = true
+    else
+        species = Engine.rollRandomSpecies()
+    end
     pet.name = sanitizeName(name or pet.name)
     pet.stage = "baby"
-    pet.species = Engine.rollRandomSpecies()
+    pet.species = species
     pet.alive = true
     pet.hatched_at = now
     pet.last_update_at = now
@@ -436,7 +514,14 @@ function Engine.hatchEgg(state, name, now)
     pet.is_sick = false
     pet.ever_sick = false
     recordCareSample(pet)
-    return { ok = true, name = pet.name, species = pet.species }
+    Engine.addActivityLog(state, {
+        ts = now,
+        kind = "hatch",
+        pet_name = pet.name,
+        species = pet.species,
+        used_ticket = used_ticket,
+    })
+    return { ok = true, name = pet.name, species = pet.species, used_ticket = used_ticket }
 end
 
 function Engine.renamePet(state, name)
@@ -483,6 +568,13 @@ function Engine.feed(state, food_id, now, today_date, yesterday_date)
         end
 
         state.inventory[food_id] = qty - 1
+        Engine.addActivityLog(state, {
+            ts = now,
+            kind = "streak_restore",
+            pet_name = pet.name,
+            food_id = food_id,
+            streak = r.streak_days,
+        })
         return {
             ok = true,
             food = food,
@@ -500,6 +592,15 @@ function Engine.feed(state, food_id, now, today_date, yesterday_date)
     pet.poop_accum_hours = pet.poop_accum_hours + 2.5
     recoverNeglectFromCare(pet)
     recordCareSample(pet)
+    Engine.addActivityLog(state, {
+        ts = now,
+        kind = "feed",
+        pet_name = pet.name,
+        food_id = food_id,
+        hunger = food.hunger,
+        happiness = food.happiness,
+        hygiene = food.hygiene or 0,
+    })
 
     return {
         ok = true,
@@ -527,9 +628,17 @@ function Engine.clean(state, now)
     recoverNeglectFromCare(pet)
     recordCareSample(pet)
 
+    local hygiene_gain = math.floor(pet.hygiene - before + 0.5)
+    Engine.addActivityLog(state, {
+        ts = now,
+        kind = "clean",
+        pet_name = pet.name,
+        hygiene = hygiene_gain,
+    })
+
     return {
         ok = true,
-        hygiene_gain = math.floor(pet.hygiene - before + 0.5),
+        hygiene_gain = hygiene_gain,
         events = events,
     }
 end
@@ -559,9 +668,17 @@ function Engine.pet(state, now)
     recoverNeglectFromCare(pet)
     recordCareSample(pet)
 
+    local happiness_gain = math.floor(pet.happiness - before + 0.5)
+    Engine.addActivityLog(state, {
+        ts = now,
+        kind = "pet",
+        pet_name = pet.name,
+        happiness = happiness_gain,
+    })
+
     return {
         ok = true,
-        happiness_gain = math.floor(pet.happiness - before + 0.5),
+        happiness_gain = happiness_gain,
         events = events,
     }
 end
@@ -616,6 +733,14 @@ function Engine.applyMinigameResult(state, won, today_date, now, game_id)
     end
 
     if pet.games_rewarded_today >= Engine.MAX_REWARDED_GAMES_PER_DAY then
+        Engine.addActivityLog(state, {
+            ts = now,
+            kind = "game",
+            pet_name = pet.name,
+            game_id = game_id or "cups",
+            won = won == true,
+            happiness = 0,
+        })
         return {
             ok = true,
             won = won,
@@ -632,12 +757,21 @@ function Engine.applyMinigameResult(state, won, today_date, now, game_id)
     pet.hunger = clamp(pet.hunger - 5, 0, 100)
     recoverNeglectFromCare(pet)
     recordCareSample(pet)
+    local happiness_gain = math.floor(pet.happiness - before + 0.5)
+    Engine.addActivityLog(state, {
+        ts = now,
+        kind = "game",
+        pet_name = pet.name,
+        game_id = game_id or "cups",
+        won = won == true,
+        happiness = happiness_gain,
+    })
 
     return {
         ok = true,
         won = won,
         rewarded = true,
-        happiness_gain = math.floor(pet.happiness - before + 0.5),
+        happiness_gain = happiness_gain,
         events = events,
     }
 end
@@ -656,6 +790,63 @@ function Engine.getResetCooldownSeconds(state, now)
         return 0
     end
     return math.max(1, math.ceil(Engine.RESET_COOLDOWN_SECONDS - elapsed))
+end
+
+function Engine.isOnVacation(pet, now)
+    now = now or os.time()
+    return pet ~= nil
+        and pet.alive == true
+        and pet.stage ~= "egg"
+        and (tonumber(pet.vacation_until) or 0) > now
+end
+
+function Engine.getVacationRemainingSeconds(pet, now)
+    now = now or os.time()
+    if not Engine.isOnVacation(pet, now) then
+        return 0
+    end
+    return math.max(1, math.ceil((tonumber(pet.vacation_until) or 0) - now))
+end
+
+function Engine.startVacation(state, now)
+    now = now or os.time()
+    local events = Engine.tick(state, now)
+    local pet = state.pet
+    if not pet or not pet.alive or pet.stage == "egg" then
+        return { ok = false, reason = "unavailable", events = events }
+    end
+    pet.vacation_until = now + Engine.VACATION_DURATION_SECONDS
+    pet.last_update_at = now
+    Engine.addActivityLog(state, {
+        ts = now,
+        kind = "vacation_start",
+        pet_name = pet.name,
+    })
+    return {
+        ok = true,
+        vacation_until = pet.vacation_until,
+        events = events,
+    }
+end
+
+function Engine.endVacation(state, now)
+    now = now or os.time()
+    local events = Engine.tick(state, now)
+    local pet = state.pet
+    if not pet or not pet.alive or pet.stage == "egg" then
+        return { ok = false, reason = "unavailable", events = events }
+    end
+    pet.vacation_until = 0
+    pet.last_update_at = now
+    Engine.addActivityLog(state, {
+        ts = now,
+        kind = "vacation_end",
+        pet_name = pet.name,
+    })
+    return {
+        ok = true,
+        events = events,
+    }
 end
 
 function Engine.getEvolutionProgress(pet, now)
@@ -702,7 +893,7 @@ function Engine.startNewEgg(state, now, archive_current, is_manual_reset)
     end
     if archive_current and state.pet and state.pet.alive and state.pet.stage ~= "egg" then
         state.pet.died_at = now
-        Engine.archivePetToMemorial(state, now)
+        Engine.archivePetToMemorial(state, now, "reset")
     end
     state.pet = createFreshPet(now)
     local total = Engine.getTotalFoodCount(state)
@@ -737,7 +928,10 @@ function Engine.syncReadingAndGrantRewards(state, today_seconds, today_date, yes
     local reading = state.reading
     local pet = state.pet
 
-    -- Credit incremental reading time toward pet evolution & memorial stats
+    local was_egg_ready = Engine.isEggReadyToHatch(pet)
+    local egg_progressed = false
+
+    -- Credit incremental reading time toward egg incubation, pet evolution & memorial stats
     if reading.last_credited_date ~= today_date then
         reading.last_credited_date = today_date
         reading.last_credited_minutes = 0
@@ -745,8 +939,13 @@ function Engine.syncReadingAndGrantRewards(state, today_seconds, today_date, yes
     if today_minutes > reading.last_credited_minutes then
         local delta = today_minutes - reading.last_credited_minutes
         reading.last_credited_minutes = today_minutes
-        if pet.alive and pet.stage ~= "egg" then
-            pet.reading_minutes_with_pet = (pet.reading_minutes_with_pet or 0) + delta
+        if pet.alive then
+            if pet.stage == "egg" then
+                pet.egg_reading_minutes = (pet.egg_reading_minutes or 0) + delta
+                egg_progressed = true
+            else
+                pet.reading_minutes_with_pet = (pet.reading_minutes_with_pet or 0) + delta
+            end
         end
     end
 
@@ -759,10 +958,13 @@ function Engine.syncReadingAndGrantRewards(state, today_seconds, today_date, yes
         streak_days = reading.streak_days or 0,
         streak_bonus_food = nil,
         extra_foods = {},
-        changed = false,
+        adoption_ticket_granted = false,
+        adoption_ticket_reason = nil,
+        egg_just_ready = (not was_egg_ready) and Engine.isEggReadyToHatch(pet),
+        changed = egg_progressed,
     }
 
-    -- Daily reading goal reward: random 1-3 foods + 3-day streak special bonus
+    -- Daily reading goal reward: random 1-3 foods + 3-day streak special bonus + adoption ticket (7d streak or 2%)
     if today_minutes >= goal and reading.goal_claimed_date ~= today_date then
         if reading.last_goal_date == yesterday_date then
             reading.streak_days = (reading.streak_days or 0) + 1
@@ -790,10 +992,35 @@ function Engine.syncReadingAndGrantRewards(state, today_seconds, today_date, yes
             result.streak_bonus_food = bonus_id
         end
 
+        if reading.streak_days % Engine.ADOPTION_TICKET_STREAK_DAYS == 0 then
+            state.adoption_tickets = (state.adoption_tickets or 0) + 1
+            result.adoption_ticket_granted = true
+            result.adoption_ticket_reason = "streak"
+        elseif math.random(1, 100) <= Engine.ADOPTION_TICKET_CHANCE_PERCENT then
+            state.adoption_tickets = (state.adoption_tickets or 0) + 1
+            result.adoption_ticket_granted = true
+            result.adoption_ticket_reason = "lucky"
+        end
+
         result.goal_completed = true
         result.goal_just_completed = true
         result.streak_days = reading.streak_days
         result.changed = true
+        Engine.addActivityLog(state, {
+            ts = now,
+            kind = "goal",
+            foods_count = #result.foods_granted,
+            streak = reading.streak_days,
+        })
+        if result.adoption_ticket_granted then
+            state.pending_ticket_popup = true
+            Engine.addActivityLog(state, {
+                ts = now,
+                kind = "ticket",
+                streak = reading.streak_days,
+                reason = result.adoption_ticket_reason,
+            })
+        end
     end
 
     -- Extra daily reading challenge (random 15 / 20 / 25 min after primary goal is completed)
@@ -821,6 +1048,11 @@ function Engine.syncReadingAndGrantRewards(state, today_seconds, today_date, yes
             result.extra_goal_completed = true
             result.extra_goal_just_completed = true
             result.changed = true
+            Engine.addActivityLog(state, {
+                ts = now,
+                kind = "extra_goal",
+                foods_count = #result.extra_foods,
+            })
         end
     end
 

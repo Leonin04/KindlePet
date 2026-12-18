@@ -19,14 +19,18 @@
 ### Fonctionnalités principales
 
 - **Votre lecture rapporte de la nourriture et un défi bonus :** Définissez un objectif quotidien (par défaut **30 min/jour**). Une fois atteint pendant votre lecture, une petite fenêtre souriante apparaît en bas à gauche et offre **1 à 3 aliments** (avec bonus tous les **3 jours de série**), tout en débloquant un **défi bonus aléatoire** (15, 20 ou 25 min) sous la barre principale.
-- **10 animaux adorables au hasard :** Faites éclore l'œuf pour découvrir un **Chien, Chat, Poule, Grenouille, Axolotl, Écureuil, Dragon, Hibou, Serpent ou Hamster**, avec 3 stades d'évolution (**Bébé → Jeune → Adulte**) et une icône de progression en haut à gauche.
+- **Mission d'incubation de 15 minutes :** Lisez **15 minutes** pour faire éclore votre œuf ! Une fois la mission réussie, ouvrez KindlePet pour nommer votre compagnon et assister à sa naissance.
+- **12 animaux adorables :** Découvrez un **Chien, Chat, Poule, Grenouille, Axolotl, Écureuil, Dragon, Hibou, Serpent, Hamster, Crevette ou Homard**, avec 3 stades d'évolution (**Bébé → Jeune → Adulte**).
+- **Bons d'adoption :** Gagnez un **Bon d'adoption** garanti tous les **7 jours de série** (et **2 % de chance** à chaque objectif quotidien), avec fenêtre explicative dédiée. À l'éclosion, utilisez 1 bon pour choisir librement l'espèce parmi les 12 disponibles.
+- **Évolution visuelle et Mode Vacances (48 h) :** Touchez la flèche en haut à gauche pour voir la **silhouette** du prochain stade et les barres de progression. Une pause lecture ? Touchez l'icône **île et parasol** pour figer faim, hygiène et humeur pendant **2 jours (48 h)**.
 - **Mode Couleur automatique + Noir et Blanc :** Net et contrasté sur liseuses monochromes, il bascule automatiquement vers une palette pastel douce sur les écrans couleur (Kobo Clara Colour, Kindle Colorsoft, etc.), avec choix manuel dans **Paramètres généraux**.
-- **Interface tactile épurée avec pourcentages exacts :** Sous votre compagnon déjà éclos s'affichent 3 cercles avec leur **pourcentage exact** qui servent de commandes directes : touchez le **compagnon** pour le caresser, la **fourchette et couteau** pour nourrir, le **savon** pour nettoyer et le **visage souriant** pour jouer.
-- **Garde-manger visuel (8 aliments) :** Icônes PNG pour **Pomme, Onigiri, Burger, Ramen, Glace, Gâteau, Thé vert** et le rare **Bonbon doré** (restaure une série de lecture perdue sans modifier la faim ni l'humeur) ; les aliments à `x0` apparaissent grisés.
+- **Interface tactile unifiée avec pourcentages exacts :** Sous votre compagnon déjà éclos s'affichent 3 cercles avec leur **pourcentage exact** : touchez le **compagnon** pour le caresser (avec messages selon l'heure), la **fourchette et couteau** pour le **garde-manger paginé**, le **savon** pour nettoyer et le **visage souriant** pour jouer.
+- **Garde-manger visuel paginé (8 aliments) :** Icônes PNG pour **Pomme, Onigiri, Burger, Ramen, Glace, Gâteau, Thé vert** et le rare **Bonbon doré** (restaure une série perdue) affichés en pages 2×2 ; les aliments à `x0` apparaissent grisés.
+- **Album des compagnons et Historique :** Touchez le **livre** en haut pour consulter la liste paginée de vos compagnons et leurs **fiches détaillées**, ou l'**horloge** pour l'historique paginé de vos actions.
 - **2 Mini-jeux + Délais d'attente :** Touchez le cercle **Sourire** pour ouvrir le menu visuel : **Gobelets** (1 h), **Pierre, Feuille, Ciseaux** uniquement par icônes (1 h) et **Caresser** (30 min). La réinitialisation manuelle a également un délai de 24 h.
 - **5 Langues :** Traduction complète en **Français, Español, English, Italiano et Português** (détection automatique depuis KOReader ou choix manuel dans Paramètres généraux).
 - **Intégration Bookshelf et SimpleUI :** Compatible nativement avec [`AndyHazz/bookshelf.koplugin`](https://github.com/AndyHazz/bookshelf.koplugin) et [`simpleui.koplugin`](https://github.com/doctorhetfield-cmd/simpleui.koplugin).
-- **Mises à jour sûres :** Votre sauvegarde (animal, inventaire, série et historique) est stockée dans le dossier `settings/` de KOReader et reste intacte à chaque mise à jour.
+- **Mises à jour sûres :** Votre sauvegarde (animal, bons, inventaire, série et historique) est stockée dans le dossier `settings/` de KOReader et reste intacte à chaque mise à jour.
 
 ---
 
@@ -46,9 +50,13 @@
 | :---: |
 | <img src="docs/screenshots/color_and_rps.png" alt="Mode couleur et Pierre Feuille Ciseaux" width="580" /> |
 
-| Animaux adoptables et widget Bookshelf |
+| 12 animaux adoptables et widgets Bookshelf / SimpleUI |
 | :---: |
-| <img src="docs/screenshots/animals_and_bookshelf.png" alt="Animaux et intégration Bookshelf" width="580" /> |
+| <img src="docs/screenshots/animals_and_bookshelf.png" alt="12 animaux et intégration Bookshelf/SimpleUI" width="580" /> |
+
+| Évolution par silhouette, Album, Mode Vacances et Bons d'adoption |
+| :---: |
+| <img src="docs/screenshots/v14_features.png" alt="Évolution, Album, Mode Vacances et Bons" width="580" /> |
 
 </div>
 
@@ -90,14 +98,16 @@ Les mises à jour futures apparaîtront directement dans **App Store → Mises �
 
 | Action | Comment faire | Effet |
 | :--- | :--- | :--- |
-| **Faire éclore l'œuf** | Touchez **Faire éclore et nommer** (ou l'œuf) | Choisissez un nom et adoptez 1 des 10 animaux au hasard |
+| **Faire éclore l'œuf** | Lisez **15 minutes** | Valide la mission de l'œuf pour nommer et adopter 1 des 12 animaux (ou choisir avec un Bon) |
 | **Caresser** | Touchez directement votre compagnon | Augmente l'humeur (attente de 30 min) |
-| **Nourrir** | Touchez le cercle **Fourchette et couteau** | Ouvre le garde-manger avec vos aliments gagnés en lisant |
+| **Nourrir** | Touchez le cercle **Fourchette et couteau** | Ouvre le garde-manger paginé avec vos aliments gagnés en lisant |
 | **Nettoyer** | Touchez le cercle **Savonnette** | Nettoie les saletés et restaure l'hygiène |
 | **Jouer et caresses** | Touchez le cercle **Visage souriant** | Ouvre le menu : *Gobelets* (1 h), *Pierre, Feuille, Ciseaux* (1 h) et *Caresser* (30 min) |
-| **Évolution** | Touchez l'**icône flèche en haut à gauche** | Affiche les jours et minutes de lecture restants pour le stade suivant |
+| **Évolution** | Touchez la **flèche en haut à gauche** | Affiche la silhouette du stade suivant et la progression |
+| **Mode Vacances** | Touchez l'**île avec parasol** en haut | Fige faim, hygiène et humeur pendant 48 heures |
+| **Album et Journal** | Touchez le **livre** ou l'**horloge** en haut | Fiches de tous vos compagnons ou journal d'actions |
 
-- **Rythme de lecture :** **1 à 2 soins par jour** suffisent pour qu'il reste heureux. Sans soins pendant **~2–3 jours**, il tombe malade ; après **~5–6 jours** sans soins, il rejoint l'**Historique** (icône horloge en haut à droite) en gardant votre garde-manger pour un nouvel œuf.
+- **Rythme de lecture :** **1 à 2 soins par jour** suffisent (ou activez le **Mode Vacances 48 h** en cas de pause). Sans soins pendant **~2–3 jours**, il tombe malade ; après **~5–6 jours** sans soins, il reste mémorisé dans l'**Album** tout en conservant votre garde-manger et vos bons pour un nouvel œuf.
 
 ---
 

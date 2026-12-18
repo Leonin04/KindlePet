@@ -1,6 +1,4 @@
 return {
-    plugin_name = "KindlePet",
-    plugin_desc = "Mascote virtual estilo Tamagotchi ligado à sua leitura diária.",
 
     -- Header & stages
     stage_egg = "Ovo",
@@ -18,11 +16,27 @@ return {
     species_owl = "Coruja",
     species_snake = "Cobra",
     species_hamster = "Hamster",
+    species_shrimp = "Camarão",
+    species_lobster = "Lagosta",
     header_species_stage = "%s (%s)",
     age_days_one = "1 dia",
     age_days_many = "%d dias",
     age_new = "Recém-nascido",
     egg_ready = "Pronto a nascer",
+    egg_incubating_sub = "A incubar: %d / %d min",
+    egg_mission_progress = "Missão de incubação: %d / %d min lidos",
+    egg_mission_done = "Missão de incubação: %d / %d min ✓ Pronto!",
+    egg_ready_toast = "KindlePet: O teu ovo está pronto a nascer! Abre o KindlePet para lhe dar um nome.",
+    adoption_ticket_toast = "KindlePet: Ganhaste um Cupão de adoção! Poderás escolher a espécie no próximo nascimento.",
+    adoption_ticket_banner = "🎟 Cupão de adoção ganho! (%d disponíveis)",
+    adoption_ticket_title = "Cupão de adoção",
+    adoption_ticket_earned_msg = "Ganhaste um Cupão de adoção!\n\nPodes usar 1 cupão no próximo nascimento para escolher qualquer uma das 12 espécies em vez de ser aleatório.\n\nCupões disponíveis: %d",
+    adoption_ticket_prompt = "O teu ovo está pronto a nascer!\n\nTens %d Cupão(ões) de adoção.\nQueres usar 1 cupão para escolher a espécie ou deixar ao acaso?",
+    btn_use_ticket = "Escolher espécie (1 cupão)",
+    btn_random_species = "Aleatório",
+    species_picker_title = "Escolhe o teu mascote",
+    setting_adoption_tickets = "Cupões de adoção: %d",
+    adoption_ticket_info = "Tens %d Cupão(ões) de adoção.\n\nComo consegui-los:\n• Garantido aos 7 dias seguidos a ler (e a cada múltiplo de 7).\n• 2%% de probabilidade por dia ao concluir a meta diária.\n\nAo nascer um ovo, podes gastar 1 cupão para escolher qualquer uma das 12 espécies.",
 
     -- Top buttons
     btn_memorial = "Histórico",
@@ -44,11 +58,11 @@ return {
     -- Stats
     stat_hunger = "Fome",
     stat_hygiene = "Higiene",
-    stat_happiness = "Ânimo",
-    stat_percent = "%d%%",
 
     -- Status captions & badges
     status_egg = "Um ovo misterioso... Que animal vai nascer? Toque em 'Chocar' para descobrir.",
+    status_egg_mission = "Um ovo misterioso... Lê mais %d min para o chocar.",
+    status_egg_ready = "O ovo está pronto a nascer! Toca nele para lhe dar um nome.",
     status_dead = "%s partiu para o céu Tamagotchi após %d dias. Pode chocar um novo ovo.",
     status_sick = "%s está doente/triste! Dê comida, limpeza ou carinho em breve.",
     status_hungry = "%s está com fome. Leia para ganhar comida ou dê um lanche.",
@@ -67,17 +81,12 @@ return {
     msg_game_won = "Vitória! +%d Ânimo.",
     msg_game_lost = "Boa tentativa. +%d Ânimo.",
     msg_game_cap = "Bom jogo! (Limite diário de prémios atingido; continua divertido).",
-    msg_new_egg = "Apareceu um novo ovo! Toque em 'Chocar e dar nome' quando quiser.",
+    msg_new_egg = "Apareceu um novo ovo! Lê 15 min para o chocar.",
     msg_renamed = "O seu mascote agora chama-se %s.",
     msg_streak_restored = "Rebuçado dourado usado! Série recuperada: %d dias ♥",
     msg_no_lost_streak = "Não há nenhuma série perdida para recuperar agora.",
 
     -- Action buttons
-    btn_hatch = "Chocar e dar nome",
-    btn_feed = "Alimentar (%d)",
-    btn_clean = "Limpar",
-    btn_pet = "Carinho",
-    btn_play = "Jogar",
     btn_new_egg = "Novo ovo",
     btn_view_memorial = "Ver histórico",
 
@@ -96,12 +105,8 @@ return {
     feed_card_mood = "+%d Ânimo",
     feed_card_hygiene = "+%d Hig.",
     feed_card_streak_restore = "Recupera série perdida",
-    feed_card_hint = "Toque numa comida para dar a %s",
     feed_empty_short = "Sem comida: leia mais %d min para ganhar comida.",
-    feed_item_label = "%s (x%d)  +%d Fome, +%d Ânimo",
-    feed_item_label_hyg = "%s (x%d)  +%d Fome, +%d Ânimo, +%d Higiene",
     feed_empty = "Não tem comida na despensa.\n\nLeia mais %d min hoje para cumprir a meta (%d min) e ganhar 1 a 3 comidas aleatórias.",
-    feed_empty_done = "Não tem comida na despensa.\n\nJá cumpriu a meta de hoje; leia outro bloco de %d min para ganhar comida extra.",
     btn_cancel = "Cancelar",
 
     -- Naming dialog
@@ -137,7 +142,6 @@ return {
     msg_reset_cooldown = "Só pode reiniciar manualmente o seu mascote uma vez a cada 24 h.\n\nTempo restante: %s.",
     setting_reset_confirm = "Tem a certeza que quer reiniciar e começar um novo ovo? O mascote atual ficará no histórico.",
     setting_instructions = "Instruções / Como jogar",
-    setting_test_popup = "Testar aviso de meta",
     setting_cat_general = "Definições gerais",
     setting_cat_pet = "Mascote",
     instructions_title = "Como jogar KindlePet",
@@ -147,7 +151,7 @@ Leia até atingir a sua meta diária (30 min por defeito) para ganhar 1-3 comida
 A cada 3 dias seguidos recebe um prémio especial (Bolo, Chá verde, Gelado ou Doce dourado). O Doce dourado recupera uma série perdida sem alterar fome nem ânimo. Ao concluir a meta diária desbloqueia um desafio extra aleatório (15, 20 ou 25 min) com recompensa extra.
 
 • Controlos rápidos no ecrã
-  - Toque no ovo para o chocar e escolher um nome.
+  - Leia 15 min para concluir a missão de incubação do ovo; ao abrir novamente o KindlePet irá pedir o nome.
   - Toque diretamente no mascote para fazer carinho (30 min de espera).
   - Toque no ícone de seta no canto superior esquerdo para ver o progresso de evolução.
   - Toque nos 3 círculos em baixo (com a % exata):
@@ -156,15 +160,12 @@ A cada 3 dias seguidos recebe um prémio especial (Bolo, Chá verde, Gelado ou D
 3. Cara sorridente (Ânimo) → Menu Copos (1 h), Pedra, Papel, Tesoura (1 h) e Carinho (30 min). Até 5 prémios por dia.
 
 • Animais, cores, evolução e cuidados
-Cada ovo gera aleatoriamente 1 de 10 animais: Cão, Gato, Galinha, Rã, Axolote, Esquilo, Dragão, Coruja, Cobra ou Hamster. Suporta modo de cores e 5 idiomas (Español, English, Français, Italiano, Português). Evolui com os dias e minutos lidos (Ovo → Bebé → Jovem → Adulto). Reinício manual limitado a 1 vez a cada 24 h.
+Cada ovo gera aleatoriamente 1 de 12 animais: Cão, Gato, Galinha, Rã, Axolote, Esquilo, Dragão, Coruja, Cobra, Hamster, Camarão ou Lagosta. Se conseguires um Cupão de adoção (garantido aos 7 dias de série ou 2% por dia), podes escolher a espécie ao nascer. Suporta modo de cores e 5 idiomas (Español, English, Français, Italiano, Português). Evolui com os dias e minutos lidos (Ovo → Bebé → Jovem → Adulto). Reinício manual limitado a 1 vez a cada 24 h.
 
 • Bookshelf, SimpleUI e atualizações seguras
 Compatível com Bookshelf e SimpleUI no ecrã inicial. Os dados são guardados fora da pasta do plugin, por isso nunca os perde ao atualizar.]],
 
     -- Memorial dialog
-    memorial_title = "Histórico de mascotes",
-    memorial_empty = "Ainda não há mascotes no histórico.\nCuide bem do seu companheiro atual.",
-    memorial_entry = "• %s (%s) — %d dias, %d min lidos (%s)",
 
     -- Minigame (Shell Game)
     game_title = "Jogar: Onde está?",
@@ -177,7 +178,6 @@ Compatível com Bookshelf e SimpleUI no ecrã inicial. Os dados são guardados f
     game_lose = "Ups! %s estava no Copo %d.",
     game_cup_swap_tag = "↔",
     game_cup_pick_tag = "★",
-    btn_play_again = "Jogar outra vez",
     btn_back = "Voltar",
     cooldown_remaining_short = "%d min",
 
@@ -198,7 +198,6 @@ Compatível com Bookshelf e SimpleUI no ecrã inicial. Os dados são guardados f
     rps_win = "Ganhou! %s vence %s ♥",
     rps_lose = "Perdeu! %s vence %s.",
     rps_tie = "Empate (%s)! Escolha outra vez grátis.",
-    rps_try_again = "Escolha a sua jogada:",
 
     -- Bookshelf integration
     setting_bookshelf_shelf = "Mostrar na estante do Bookshelf: %s",
@@ -221,13 +220,52 @@ Compatível com Bookshelf e SimpleUI no ecrã inicial. Os dados são guardados f
     -- Evolution progress dialog
     evo_title = "Progresso de evolução",
     evo_max = "%s já atingiu o estágio máximo (%s).\nDias vivo: %d • Leitura juntos: %d min.",
-    evo_progress_body = "Estágio atual: %s → Seguinte: %s\n\n• Dias: %d / %d (faltam %d d)\n• Leitura com o mascote: %d / %d min (faltam %d min)\n• Evolução automática por tempo: em %d dia(s).",
     evo_sick_warning = "⚠ O seu mascote está doente/descuidado: cuide dele primeiro para poder evoluir.",
+    evo_days_bar = "Dias juntos: %d / %d d",
+    evo_reading_bar = "Leitura juntos: %d / %d min",
+    evo_or_divider = "OU",
+    evo_fallback_bar = "Evolução automática por tempo: %d / %d d",
+    evo_max_badge = "Estádio máximo atingido! ★",
 
     -- SimpleUI module
-    simpleui_tap_hint = "Toque para abrir o KindlePet",
     setting_simpleui_home = "Mostrar no SimpleUI: %s",
     simpleui_home_added = "KindlePet adicionado ao ecrã inicial do SimpleUI.",
     simpleui_home_removed = "KindlePet removido do ecrã inicial do SimpleUI.",
     simpleui_home_failed = "Não foi possível atualizar o ecrã inicial do SimpleUI.",
+
+    -- Bestiary & Action History
+    activity_title = "Histórico de ações",
+    activity_empty = "Ainda não há ações registadas.\nCuide do seu mascote para as ver aqui.",
+    act_feed = "Comeu %s (+%d Fome, +%d Ânimo)",
+    act_clean = "Limpeza (+%d Higiene)",
+    act_pet = "Carinho (+%d Ânimo)",
+    act_game = "Jogou %s (+%d Ânimo)",
+    act_hatch = "%s nasceu (%s)!",
+    act_evolve = "%s evoluiu para %s!",
+    act_goal = "Meta diária concluída (+%d comidas)",
+    act_extra_goal = "Desafio extra concluído (+%d comidas)",
+    act_ticket = "Cupão de adoção ganho!",
+    act_streak_restore = "Rebuçado dourado (Série: %d d)",
+    pets_album_title = "Meus mascotes (%d)",
+    pets_album_empty = "Ainda não tiveste nenhum mascote nascido.\nLê 15 min para chocar o teu ovo!",
+    pet_status_current = "Atual",
+    death_reason_alive = "Ainda vivo contigo ♥",
+    death_reason_neglect = "Faleceu por descuido",
+    death_reason_reset = "Reinício manual (novo ovo)",
+    death_reason_unknown = "Registado numa versão anterior",
+    pet_card_species_stage = "%s • Estágio: %s",
+    pet_card_days = "Dias vividos: %d d",
+    pet_card_reading = "Leitura juntos: %d min",
+    greet_missed_you = "%s sentiu muito a tua falta! ♥",
+    greet_morning = "Bom dia! %s está pronto para ler contigo.",
+    greet_night = "Boa noite! %s adora ler contigo à noite.",
+    vacation_title = "Modo Férias",
+    vacation_confirm_start = "Ativar o Modo Férias durante 2 dias (48 h)?\n\nFome, higiene e ânimo ficam congelados para o teu mascote não adoecer.",
+    vacation_confirm_end = "Modo Férias ativo (%s restantes).\n\nQueres desativá-lo agora?",
+    vacation_unavailable = "O Modo Férias só está disponível depois de o ovo nascer.",
+    msg_vacation_started = "✈ Modo Férias ativado para %s (48 h).",
+    msg_vacation_ended = "Modo Férias desativado. %s está de volta!",
+    status_vacation = "✈ %s está de férias (%s restantes).",
+    act_vacation_start = "Modo Férias ativado (48 h)",
+    act_vacation_end = "Modo Férias desativado",
 }

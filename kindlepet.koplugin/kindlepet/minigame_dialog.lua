@@ -21,6 +21,7 @@ local Screen = Device.screen
 
 local Engine = require("kindlepet/engine")
 local I18n = require("kindlepet/i18n")
+local UIHelpers = require("kindlepet/ui_helpers")
 
 local MinigameDialog = InputContainer:extend{
     name = "kindlepet_minigame",
@@ -29,6 +30,7 @@ local MinigameDialog = InputContainer:extend{
     sprite_dir = "",
     pet_sprite = "cat_baby_happy.png",
     pet_sprite_talk = nil,
+    target_dimen = nil,
     on_round_complete = nil, -- function(won) called once when user picks a cup
     on_close_callback = nil,
 }
@@ -57,16 +59,16 @@ function MinigameDialog:init()
         }
     end
 
-    local sw = Screen:getWidth()
-    local sh = Screen:getHeight()
-    self.dialog_width = math.floor(math.min(sw * 0.90, Screen:scaleBySize(560)))
-    self.slot_size = math.floor(math.min((self.dialog_width - Size.padding.large * 4) / 3.2, sh * 0.16))
     self.pet_sprite_talk = self.pet_sprite_talk or self.pet_sprite
 
     self:startNewRound(false)
 end
 
-function MinigameDialog:onTap()
+function MinigameDialog:onTap(_, ges)
+    if ges and ges.pos and self.frame and self.frame.dimen and not UIHelpers.pointInDimen(self.frame.dimen, ges.pos) then
+        self:closeDialog()
+        return true
+    end
     return true
 end
 
@@ -223,7 +225,7 @@ function MinigameDialog:buildCupSlot(idx, inner_slot_w)
 
     local is_highlighted = (self.phase == "shuffle" and (idx == self.swap_a or idx == self.swap_b))
         or (self.phase == "reveal" and idx == self.pet_pos)
-    local border_w = is_highlighted and Size.border.thick or Size.border.thin
+    local border_w = is_highlighted and UIHelpers.STYLE.card_border_highlight or UIHelpers.STYLE.card_border
 
     local top_tag_text = tostring(idx)
     if self.phase == "shuffle" and (idx == self.swap_a or idx == self.swap_b) then
@@ -248,7 +250,7 @@ function MinigameDialog:buildCupSlot(idx, inner_slot_w)
     return FrameContainer:new{
         background = Blitbuffer.COLOR_WHITE,
         bordersize = border_w,
-        radius = Size.radius.default,
+        radius = UIHelpers.STYLE.card_radius,
         padding = Size.padding.small,
         VerticalGroup:new{
             align = "center",
@@ -266,10 +268,13 @@ function MinigameDialog:buildLayout()
     end
 
     local t = I18n.t
-    local inner_width = self.dialog_width - Size.padding.large * 2
+    local dialog_w, stage_box_h = UIHelpers.resolveStageBoxDimen(self.target_dimen)
+    local frame_inner_w = dialog_w - UIHelpers.STYLE.window_border * 2
+    local inner_pad = Size.padding.default
+    local inner_width = frame_inner_w - inner_pad * 2
 
     local title_bar = TitleBar:new{
-        width = self.dialog_width,
+        width = frame_inner_w,
         title = t(self.lang, "game_title"),
         with_bottom_line = true,
         show_parent = self,
@@ -278,9 +283,14 @@ function MinigameDialog:buildLayout()
         end,
     }
 
+    local title_h = title_bar:getSize().h
+    local body_avail_h = math.max(Screen:scaleBySize(210), stage_box_h - title_h - UIHelpers.STYLE.window_border * 2)
+
     local slot_gap = Size.padding.default
-    local slot_pad_total = (Size.padding.small + Size.border.thick) * 2
-    local slot_img_size = math.floor(math.min(self.slot_size, (inner_width - slot_gap * 2) / 3 - slot_pad_total))
+    local slot_pad_total = (Size.padding.small + UIHelpers.STYLE.card_border_highlight) * 2
+    local max_slot_w = math.floor((inner_width - slot_gap * 2) / 3 - slot_pad_total)
+    local max_slot_h = math.floor(body_avail_h * 0.52)
+    local slot_img_size = math.max(Screen:scaleBySize(54), math.min(Screen:scaleBySize(136), max_slot_w, max_slot_h))
 
     local cups_row = HorizontalGroup:new{
         align = "center",
@@ -293,7 +303,7 @@ function MinigameDialog:buildLayout()
 
     local feedback_label = TextBoxWidget:new{
         text = self:getStatusText(),
-        face = Font:getFace("cfont", 18),
+        face = Font:getFace("cfont", 16),
         width = inner_width,
         alignment = "center",
     }
@@ -306,8 +316,8 @@ function MinigameDialog:buildLayout()
             Button:new{
                 text = t(self.lang, "game_btn_cup", 1),
                 width = cup_btn_w,
-                bordersize = Size.border.button,
-                radius = Size.radius.button,
+                bordersize = UIHelpers.STYLE.card_border,
+                radius = UIHelpers.STYLE.card_radius,
                 padding_v = Size.padding.default,
                 text_font_size = 18,
                 show_parent = self,
@@ -319,8 +329,8 @@ function MinigameDialog:buildLayout()
             Button:new{
                 text = t(self.lang, "game_btn_cup", 2),
                 width = cup_btn_w,
-                bordersize = Size.border.button,
-                radius = Size.radius.button,
+                bordersize = UIHelpers.STYLE.card_border,
+                radius = UIHelpers.STYLE.card_radius,
                 padding_v = Size.padding.default,
                 text_font_size = 18,
                 show_parent = self,
@@ -332,8 +342,8 @@ function MinigameDialog:buildLayout()
             Button:new{
                 text = t(self.lang, "game_btn_cup", 3),
                 width = cup_btn_w,
-                bordersize = Size.border.button,
-                radius = Size.radius.button,
+                bordersize = UIHelpers.STYLE.card_border,
+                radius = UIHelpers.STYLE.card_radius,
                 padding_v = Size.padding.default,
                 text_font_size = 18,
                 show_parent = self,
@@ -346,8 +356,8 @@ function MinigameDialog:buildLayout()
         bottom_area = Button:new{
             text = t(self.lang, "btn_back"),
             width = math.floor(inner_width * 0.55),
-            bordersize = Size.border.button,
-            radius = Size.radius.button,
+            bordersize = UIHelpers.STYLE.card_border,
+            radius = UIHelpers.STYLE.card_radius,
             padding_v = Size.padding.default,
             text_font_size = 17,
             show_parent = self,
@@ -359,8 +369,8 @@ function MinigameDialog:buildLayout()
         bottom_area = Button:new{
             text = t(self.lang, "btn_cancel"),
             width = math.floor(inner_width * 0.5),
-            bordersize = Size.border.button,
-            radius = Size.radius.button,
+            bordersize = UIHelpers.STYLE.card_border,
+            radius = UIHelpers.STYLE.card_radius,
             padding_v = Size.padding.small,
             text_font_size = 16,
             show_parent = self,
@@ -370,30 +380,39 @@ function MinigameDialog:buildLayout()
         }
     end
 
-    local content = VerticalGroup:new{
+    local body_col = VerticalGroup:new{
         align = "center",
-        title_bar,
-        VerticalSpan:new{ width = Size.padding.large },
         cups_row,
-        VerticalSpan:new{ width = Size.padding.large },
+        VerticalSpan:new{ width = Size.padding.default },
         feedback_label,
-        VerticalSpan:new{ width = Size.padding.large },
+        VerticalSpan:new{ width = Size.padding.default },
         bottom_area,
-        VerticalSpan:new{ width = Size.padding.large },
     }
 
-    local frame = FrameContainer:new{
+    local body_h = math.max(body_col:getSize().h + inner_pad * 2, body_avail_h)
+    local dialog_h = title_h + body_h + UIHelpers.STYLE.window_border * 2
+
+    local body = CenterContainer:new{
+        dimen = Geom:new{ w = frame_inner_w, h = body_h },
+        body_col,
+    }
+
+    self.frame = FrameContainer:new{
+        width = dialog_w,
+        height = dialog_h,
         background = Blitbuffer.COLOR_WHITE,
-        bordersize = Size.border.window,
-        radius = Size.radius.window,
+        color = Blitbuffer.COLOR_BLACK,
+        bordersize = UIHelpers.STYLE.window_border,
+        radius = UIHelpers.STYLE.window_radius,
         padding = 0,
-        content,
+        VerticalGroup:new{
+            align = "center",
+            title_bar,
+            body,
+        },
     }
 
-    self[1] = CenterContainer:new{
-        dimen = Geom:new{ w = Screen:getWidth(), h = Screen:getHeight() },
-        frame,
-    }
+    self[1] = UIHelpers.positionInStageBox(self.frame, self.target_dimen, dialog_w, dialog_h)
     self.dimen = self[1].dimen
 end
 

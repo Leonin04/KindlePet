@@ -16,6 +16,7 @@ local Screen = Device.screen
 local time = require("ui/time")
 
 local Engine = require("kindlepet/engine")
+local UIHelpers = require("kindlepet/ui_helpers")
 
 local GoalPopup = InputContainer:extend{
     name = "kindlepet_goal_popup",
@@ -94,8 +95,8 @@ function GoalPopup:init()
     self.frame = FrameContainer:new{
         background = Blitbuffer.COLOR_WHITE,
         color = Blitbuffer.COLOR_BLACK,
-        bordersize = Size.border.window,
-        radius = Size.radius.window,
+        bordersize = UIHelpers.STYLE.window_border,
+        radius = UIHelpers.STYLE.window_radius,
         padding = Size.padding.default,
         HorizontalGroup:new{
             align = "center",

@@ -32,6 +32,7 @@ local RpsDialog = InputContainer:extend{
     state = nil,
     pet_sprite = "cat_baby_happy.png",
     pet_sprite_talk = nil,
+    target_dimen = nil,
     on_round_complete = nil, -- function(won) called once on win or loss
     on_close_callback = nil,
 }
@@ -66,20 +67,21 @@ function RpsDialog:init()
         }
     end
 
-    local sw = Screen:getWidth()
-    local sh = Screen:getHeight()
-    self.dialog_width = math.floor(math.min(sw * 0.90, Screen:scaleBySize(560)))
-    self.card_img_size = math.floor(math.min((self.dialog_width - Size.padding.large * 4) / 2.8, sh * 0.14))
-
     self:startNewRound(false)
 end
 
 function RpsDialog:onTap(_, ges)
-    if self.phase == "pick" and ges and ges.pos and self.choice_targets then
-        for _, target in ipairs(self.choice_targets) do
-            if UIHelpers.pointInDimen(target.widget and target.widget.dimen, ges.pos) then
-                self:playChoice(target.choice)
-                return true
+    if ges and ges.pos then
+        if self.frame and self.frame.dimen and not UIHelpers.pointInDimen(self.frame.dimen, ges.pos) then
+            self:closeDialog()
+            return true
+        end
+        if self.phase == "pick" and self.choice_targets then
+            for _, target in ipairs(self.choice_targets) do
+                if UIHelpers.pointInDimen(target.widget and target.widget.dimen, ges.pos) then
+                    self:playChoice(target.choice)
+                    return true
+                end
             end
         end
     end
@@ -154,7 +156,7 @@ end
 
 function RpsDialog:buildChoiceCard(label_text, choice, img_size, highlighted)
     local sprite_file = choice and ("rps_" .. choice .. ".png") or "rps_unknown.png"
-    local border_w = highlighted and Size.border.thick or Size.border.thin
+    local border_w = highlighted and UIHelpers.STYLE.card_border_highlight or UIHelpers.STYLE.card_border
 
     local label_tw = TextWidget:new{
         text = label_text,
@@ -178,8 +180,8 @@ function RpsDialog:buildChoiceCard(label_text, choice, img_size, highlighted)
     return FrameContainer:new{
         background = Blitbuffer.COLOR_WHITE,
         bordersize = border_w,
-        radius = Size.radius.default,
-        padding = Size.padding.default,
+        radius = UIHelpers.STYLE.card_radius,
+        padding = Size.padding.small,
         VerticalGroup:new{
             align = "center",
             label_tw,
@@ -196,12 +198,12 @@ function RpsDialog:buildIconButton(choice, btn_w, icon_size)
         width = btn_w,
         background = Blitbuffer.COLOR_WHITE,
         color = Blitbuffer.COLOR_BLACK,
-        bordersize = Size.border.button,
-        radius = Size.radius.button,
+        bordersize = UIHelpers.STYLE.card_border,
+        radius = UIHelpers.STYLE.card_radius,
         padding = Size.padding.small,
         CenterContainer:new{
             dimen = Geom:new{
-                w = math.max(icon_size, btn_w - (Size.padding.small + Size.border.button) * 2),
+                w = math.max(icon_size, btn_w - (Size.padding.small + UIHelpers.STYLE.card_border) * 2),
                 h = icon_size,
             },
             ImageWidget:new{
@@ -227,10 +229,13 @@ function RpsDialog:buildLayout()
     self.choice_targets = {}
 
     local t = I18n.t
-    local inner_width = self.dialog_width - Size.padding.large * 2
+    local dialog_w, stage_box_h = UIHelpers.resolveStageBoxDimen(self.target_dimen)
+    local frame_inner_w = dialog_w - UIHelpers.STYLE.window_border * 2
+    local inner_pad = Size.padding.default
+    local inner_width = frame_inner_w - inner_pad * 2
 
     local title_bar = TitleBar:new{
-        width = self.dialog_width,
+        width = frame_inner_w,
         title = t(self.lang, "rps_title"),
         with_bottom_line = true,
         show_parent = self,
@@ -239,27 +244,31 @@ function RpsDialog:buildLayout()
         end,
     }
 
+    local title_h = title_bar:getSize().h
+    local body_avail_h = math.max(Screen:scaleBySize(220), stage_box_h - title_h - UIHelpers.STYLE.window_border * 2)
+
     local pet_sprite_file = (self.outcome == "win" or self.outcome == "tie")
         and self.pet_sprite_talk
         or self.pet_sprite
-    local pet_thumb_size = Screen:scaleBySize(64)
+    local pet_thumb_size = math.max(Screen:scaleBySize(52), math.min(Screen:scaleBySize(68), math.floor(body_avail_h * 0.22)))
     local pet_img = ImageWidget:new{
         file = self.sprite_dir .. pet_sprite_file,
         width = pet_thumb_size,
         height = pet_thumb_size,
     }
 
-    local card_gap = Size.padding.large
+    local card_img_size = math.max(Screen:scaleBySize(44), math.min(Screen:scaleBySize(72), math.floor(body_avail_h * 0.25)))
+    local card_gap = Size.padding.default
     local cards_row = HorizontalGroup:new{
         align = "center",
-        self:buildChoiceCard(t(self.lang, "rps_you"), self.user_choice, self.card_img_size, self.outcome == "win"),
+        self:buildChoiceCard(t(self.lang, "rps_you"), self.user_choice, card_img_size, self.outcome == "win"),
         HorizontalSpan:new{ width = card_gap },
-        self:buildChoiceCard(self.pet_name, self.pet_choice, self.card_img_size, self.outcome == "lose"),
+        self:buildChoiceCard(self.pet_name, self.pet_choice, card_img_size, self.outcome == "lose"),
     }
 
     local feedback_label = TextBoxWidget:new{
         text = self:getStatusText(),
-        face = Font:getFace("cfont", 17),
+        face = Font:getFace("smallinfofont", 15),
         width = inner_width,
         alignment = "center",
     }
@@ -268,7 +277,7 @@ function RpsDialog:buildLayout()
     if self.phase == "pick" then
         local btn_gap = Size.padding.small
         local btn_w = math.floor((inner_width - btn_gap * 2) / 3)
-        local btn_icon_size = math.max(Screen:scaleBySize(44), math.floor(math.min(btn_w * 0.56, Screen:scaleBySize(56))))
+        local btn_icon_size = math.max(Screen:scaleBySize(34), math.min(Screen:scaleBySize(48), math.floor(body_avail_h * 0.17)))
         bottom_area = HorizontalGroup:new{
             align = "center",
             self:buildIconButton("rock", btn_w, btn_icon_size),
@@ -281,10 +290,10 @@ function RpsDialog:buildLayout()
         bottom_area = Button:new{
             text = t(self.lang, "btn_back"),
             width = math.floor(inner_width * 0.55),
-            bordersize = Size.border.button,
-            radius = Size.radius.button,
-            padding_v = Size.padding.default,
-            text_font_size = 17,
+            bordersize = UIHelpers.STYLE.card_border,
+            radius = UIHelpers.STYLE.card_radius,
+            padding_v = Size.padding.small,
+            text_font_size = 16,
             show_parent = self,
             callback = function()
                 self:closeDialog()
@@ -292,32 +301,41 @@ function RpsDialog:buildLayout()
         }
     end
 
-    local content = VerticalGroup:new{
+    local body_col = VerticalGroup:new{
         align = "center",
-        title_bar,
-        VerticalSpan:new{ width = Size.padding.default },
         pet_img,
-        VerticalSpan:new{ width = Size.padding.default },
+        VerticalSpan:new{ width = Size.padding.small },
         cards_row,
-        VerticalSpan:new{ width = Size.padding.large },
+        VerticalSpan:new{ width = Size.padding.small },
         feedback_label,
-        VerticalSpan:new{ width = Size.padding.large },
+        VerticalSpan:new{ width = Size.padding.small },
         bottom_area,
-        VerticalSpan:new{ width = Size.padding.large },
     }
 
-    local frame = FrameContainer:new{
+    local body_h = math.max(body_col:getSize().h + inner_pad * 2, body_avail_h)
+    local dialog_h = title_h + body_h + UIHelpers.STYLE.window_border * 2
+
+    local body = CenterContainer:new{
+        dimen = Geom:new{ w = frame_inner_w, h = body_h },
+        body_col,
+    }
+
+    self.frame = FrameContainer:new{
+        width = dialog_w,
+        height = dialog_h,
         background = Blitbuffer.COLOR_WHITE,
-        bordersize = Size.border.window,
-        radius = Size.radius.window,
+        color = Blitbuffer.COLOR_BLACK,
+        bordersize = UIHelpers.STYLE.window_border,
+        radius = UIHelpers.STYLE.window_radius,
         padding = 0,
-        content,
+        VerticalGroup:new{
+            align = "center",
+            title_bar,
+            body,
+        },
     }
 
-    self[1] = CenterContainer:new{
-        dimen = Geom:new{ w = Screen:getWidth(), h = Screen:getHeight() },
-        frame,
-    }
+    self[1] = UIHelpers.positionInStageBox(self.frame, self.target_dimen, dialog_w, dialog_h)
     self.dimen = self[1].dimen
 end
 

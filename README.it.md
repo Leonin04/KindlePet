@@ -19,14 +19,18 @@
 ### Caratteristiche principali
 
 - **Leggere ti premia con cibo e sfide extra:** Imposta il tuo obiettivo quotidiano (predefinito **30 min/giorno**). Quando lo raggiungi leggendo, appare un piccolo avviso sorridente in basso a sinistra con **1–3 cibi casuali** (più premi extra ogni **3 giorni di serie**) e si sblocca una **sfida extra giornaliera** (15, 20 o 25 min) sotto la barra principale.
-- **10 animali adottabili casuali:** Schiudi un uovo per scoprire **Cane, Gatto, Gallina, Rana, Axolotl, Scoiattolo, Drago, Gufo, Serpente o Criceto** — ciascuno con 3 fasi (**Cucciolo → Giovane → Adulto**) e icona del progresso evolutivo in alto a sinistra.
+- **Missione uovo da 15 minuti:** Leggi **15 minuti** per schiudere l'uovo! Completata la missione, aprendo KindlePet scegli il nome e lo vedi nascere.
+- **12 animali adottabili:** Scopri **Cane, Gatto, Gallina, Rana, Axolotl, Scoiattolo, Drago, Gufo, Serpente, Criceto, Gambero o Aragosta** — ciascuno con 3 fasi (**Cucciolo → Giovane → Adulto**).
+- **Buoni adozione:** Ottieni un **Buono adozione** garantito ogni **7 giorni di serie** (e il **2% di probabilità** giornaliera), con finestra dedicata. Alla schiusa puoi usare 1 buono per scegliere qualsiasi delle 12 specie da una griglia 4×3.
+- **Evoluzione visiva e Modalità Vacanza (48 h):** Tocca la freccia in alto a sinistra per la **silhouette** dello stadio successivo con barre di progresso. Fai una pausa? Tocca l'icona **isola con ombrellone** per congelare fame, igiene e umore per **2 giorni (48 h)**.
 - **Modalità Colori automatica & Bianco e Nero:** Nitido sugli schermi monocromi e automaticamente in colori pastello su dispositivi e-ink a colori (Kobo Clara Colour, Kindle Colorsoft, ecc.), regolabile in **Impostazioni generali**.
-- **Interfaccia touch con percentuali esatte:** Sotto il tuo animale ci sono 3 cerchi grandi con le **percentuali esatte** per le azioni rapide: tocca l'**animale** per accarezzarlo, **forchetta e coltello** per la dispensa, **saponetta** per pulire e **faccina felice** per il menu giochi.
-- **Dispensa visiva (8 oggetti):** Icone PNG per **Mela, Onigiri, Hamburger, Ramen, Gelato, Torta, Tè verde** e la rara **Caramella dorata** (recupera una serie di lettura persa senza modificare fame o umore).
+- **Interfaccia touch unificata con percentuali esatte:** Sotto il tuo animale ci sono 3 cerchi grandi con le **percentuali esatte**: tocca l'**animale** per accarezzarlo (con saluti dinamici), **forchetta e coltello** per la **dispensa paginata**, **saponetta** per pulire e **faccina felice** per il menu giochi.
+- **Dispensa visiva paginata (8 oggetti):** Icone PNG per **Mela, Onigiri, Hamburger, Ramen, Gelato, Torta, Tè verde** e la rara **Caramella dorata** (recupera una serie persa) in pagine 2×2.
+- **Album degli Animali e Cronologia:** Tocca il **libro** in alto per l'elenco paginato di tutti i tuoi animali con **scheda dettagliata** o l'**orologio** per le azioni recenti.
 - **2 Minigiochi + Tempi di attesa:** Tocca il cerchio **Faccina felice** per aprire **Bicchieri** (1 h), **Sasso, Carta, Forbici** con sole icone (1 h) e **Accarezza** (30 min). Il riavvio manuale di un animale vivo ha un'attesa di 24 ore.
 - **5 Lingue:** Disponibile in **Italiano, Español, English, Français e Português**.
 - **Integrazione Bookshelf e SimpleUI:** Compatibile nativamente con [`AndyHazz/bookshelf.koplugin`](https://github.com/AndyHazz/bookshelf.koplugin) e [`simpleui.koplugin`](https://github.com/doctorhetfield-cmd/simpleui.koplugin).
-- **Aggiornamenti sicuri:** Tutti i dati restano nella cartella `settings/` di KOReader e non vanno mai persi aggiornando il plugin.
+- **Aggiornamenti sicuri:** Tutti i dati (animale, buoni, dispensa e album) restano nella cartella `settings/` di KOReader e non vanno mai persi aggiornando il plugin.
 
 ---
 
@@ -46,9 +50,13 @@
 | :---: |
 | <img src="docs/screenshots/color_and_rps.png" alt="Modalità colori e Sasso Carta Forbici" width="580" /> |
 
-| Animali e widget Bookshelf |
+| 12 animali e widget Bookshelf / SimpleUI |
 | :---: |
-| <img src="docs/screenshots/animals_and_bookshelf.png" alt="Animali e Bookshelf" width="580" /> |
+| <img src="docs/screenshots/animals_and_bookshelf.png" alt="12 animali, Bookshelf e SimpleUI" width="580" /> |
+
+| Evoluzione, Album degli Animali, Modalità Vacanza e Buoni adozione |
+| :---: |
+| <img src="docs/screenshots/v14_features.png" alt="Evoluzione, Album, Vacanza e Buoni adozione" width="580" /> |
 
 </div>
 
@@ -86,14 +94,16 @@
 
 | Azione | Come fare | Effetto |
 | :--- | :--- | :--- |
-| **Schiudi uovo** | Tocca **Schiudi e dai un nome** (o l'uovo) | Scegli un nome e adotta 1 di 10 animali casuali |
+| **Schiudi uovo** | Leggi **15 minuti** | Completa la missione dell'uovo per dare un nome e adottare 1 di 12 animali (o scegliere con un Buono) |
 | **Accarezza** | Tocca direttamente l'animale | Aumenta l'umore (30 min di attesa) |
-| **Dai da mangiare** | Tocca il cerchio **Forchetta e coltello** | Apre la dispensa con i cibi guadagnati leggendo |
+| **Dai da mangiare** | Tocca il cerchio **Forchetta e coltello** | Apre la dispensa paginata con i cibi guadagnati leggendo |
 | **Pulisci** | Tocca il cerchio **Saponetta** | Pulisce lo sporco e ripristina l'igiene |
 | **Gioca e coccole** | Tocca il cerchio **Faccina felice** | Menu *Bicchieri* (1 h), *Sasso, Carta, Forbici* (1 h) e *Accarezza* (30 min) |
-| **Evoluzione** | Tocca la **freccia in alto a sinistra** | Mostra giorni e minuti di lettura mancanti al prossimo stadio |
+| **Evoluzione** | Tocca la **freccia in alto a sinistra** | Silhouette dello stadio successivo con giorni e minuti mancanti |
+| **Vacanza (48 h)** | Tocca l'**isola con ombrellone** in alto | Congela fame, igiene e umore per 2 giorni |
+| **Album e Cronologia** | Tocca il **libro** o l'**orologio** in alto | Schede dei tuoi animali o cronologia delle azioni |
 
-- **Ritmo di lettura:** Con **1–2 cure al giorno** il tuo compagno cresce felice; trascurandolo **~2–3 giorni** si ammala e dopo **~5–6 giorni** passa nella **Cronologia** (orologio in alto a destra).
+- **Ritmo di lettura:** Con **1–2 cure al giorno** (o la **Modalità Vacanza 48 h**) il tuo compagno cresce felice; trascurandolo **~2–3 giorni** si ammala e dopo **~5–6 giorni** resta nell'**Album**, conservando dispensa e buoni.
 
 ---
 

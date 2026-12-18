@@ -3,5 +3,5 @@ local _ = require("gettext")
 return {
     fullname = _("KindlePet"),
     description = _("Tamagotchi-style virtual pet powered by your daily reading."),
-    version = "1.3.0",
+    version = "1.4.0",
 }

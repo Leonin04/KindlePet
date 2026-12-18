@@ -16,7 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SPRITES_DIR = REPO_ROOT / "kindlepet.koplugin" / "assets" / "sprites"
 SIM_SAVE_PATH = Path("/tmp/kindlepet_sim_state.json")
 
-SPECIES_ORDER = ["dog", "cat", "chicken", "frog", "axolotl", "squirrel", "dragon", "owl", "snake", "hamster"]
+SPECIES_ORDER = ["dog", "cat", "chicken", "frog", "axolotl", "squirrel", "dragon", "owl", "snake", "hamster", "shrimp", "lobster"]
 STAGE_ORDER = ["egg", "baby", "young", "adult"]
 FOOD_ORDER = ["apple", "onigiri", "burger", "ramen", "icecream", "cake", "tea"]
 
@@ -41,6 +41,8 @@ SPECIES_LABELS = {
     "owl": {"es": "Búho", "en": "Owl"},
     "snake": {"es": "Serpiente", "en": "Snake"},
     "hamster": {"es": "Hámster", "en": "Hamster"},
+    "shrimp": {"es": "Gamba", "en": "Shrimp"},
+    "lobster": {"es": "Langosta", "en": "Lobster"},
 }
 
 STAGE_LABELS = {

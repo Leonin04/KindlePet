@@ -9,7 +9,6 @@ local GestureRange = require("ui/gesturerange")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local HorizontalSpan = require("ui/widget/horizontalspan")
 local ImageWidget = require("ui/widget/imagewidget")
-local InfoMessage = require("ui/widget/infomessage")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local LeftContainer = require("ui/widget/container/leftcontainer")
 local LineWidget = require("ui/widget/linewidget")
@@ -23,14 +22,19 @@ local VerticalGroup = require("ui/widget/verticalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
 local Screen = Device.screen
 
+local BestiaryDialog = require("kindlepet/bestiary_dialog")
+local ConfirmDialog = require("kindlepet/confirm_dialog")
 local Engine = require("kindlepet/engine")
+local EvolutionDialog = require("kindlepet/evolution_dialog")
 local FeedDialog = require("kindlepet/feed_dialog")
 local I18n = require("kindlepet/i18n")
 local MinigameDialog = require("kindlepet/minigame_dialog")
 local MoodMenuDialog = require("kindlepet/mood_menu_dialog")
+local PetAnimator = require("kindlepet/pet_animator")
 local ReadingTracker = require("kindlepet/reading_tracker")
 local RpsDialog = require("kindlepet/rps_dialog")
 local SettingsDialogs = require("kindlepet/settings_dialogs")
+local SpeciesPickerDialog = require("kindlepet/species_picker_dialog")
 local Storage = require("kindlepet/storage")
 local UIHelpers = require("kindlepet/ui_helpers")
 
@@ -46,50 +50,15 @@ local PetScreen = InputContainer:extend{
     _closing_for_suspend = false,
 }
 
-local IDLE_SEQUENCES = {
-    egg = {
-        { "egg", 2.0 },
-        { "egg_wiggle", 0.45 },
-    },
-    happy = {
-        { "happy", 2.2 },
-        { "happy_blink", 0.4 },
-        { "happy", 1.8 },
-        { "happy_talk", 0.65 },
-    },
-    sad = {
-        { "sad", 2.4 },
-        { "sad_blink", 0.5 },
-    },
-}
-
-local ACTION_SEQUENCES = {
-    eat = {
-        { "eat2", 0.45 },
-        { "eat", 0.45 },
-        { "eat2", 0.5 },
-        { "happy_talk", 0.55 },
-    },
-    joy = {
-        { "happy_blink", 0.4 },
-        { "happy_talk", 0.55 },
-        { "happy_blink", 0.4 },
-        { "happy_talk", 0.55 },
-    },
-}
-
 function PetScreen:init()
     self.covers_fullscreen = true
     self.sprite_dir = Engine.getSpriteDir(self.plugin_dir, self.state)
     self.mood_override = nil
     self.caption_override = self.initial_caption
     self.is_open = true
-    self.anim_paused = false
-    self.anim_task = nil
-    self.anim_index = 1
-    self.action_anim_queue = nil
     self.current_frame = nil
     self.tap_targets = {}
+    self.animator = PetAnimator:new(self)
 
     if Device:hasKeys() then
         self.key_events.Close = { { Device.input.group.Back } }
@@ -123,151 +92,33 @@ function PetScreen:onTap(_, ges)
 end
 
 function PetScreen:stopAnimation()
-    if self.anim_task then
-        UIManager:unschedule(self.anim_task)
-        self.anim_task = nil
+    if self.animator then
+        self.animator:stop()
     end
 end
 
 function PetScreen:pauseAnimation()
-    self.anim_paused = true
-    self:stopAnimation()
-end
-
-function PetScreen:getIdleSequence()
-    local pet = self.state and self.state.pet
-    if not pet or not pet.alive then
-        return nil
-    end
-    if pet.stage == "egg" then
-        return IDLE_SEQUENCES.egg
-    end
-    return IDLE_SEQUENCES[Engine.getBaseMood(pet)]
-end
-
-function PetScreen:swapSpriteFrame(frame_name)
-    if not self.is_open or self.anim_paused or not self.pet_sprite_holder or not self.sprite_size then
-        return
-    end
-    if self.current_frame == frame_name then
-        return
-    end
-    local sprite_file = Engine.getSpriteName(self.state.pet, frame_name)
-    if self.pet_sprite_holder[1] then
-        self.pet_sprite_holder[1]:free()
-    end
-    self.pet_sprite_holder[1] = ImageWidget:new{
-        file = self.sprite_dir .. sprite_file,
-        width = self.sprite_size,
-        height = self.sprite_size,
-    }
-    self.current_frame = frame_name
-    local d = self.pet_sprite_holder.dimen
-    if d and d.x ~= nil and d.y ~= nil then
-        UIManager:setDirty(self, function()
-            return "fast", d
-        end)
-    else
-        UIManager:setDirty(self, "ui")
+    if self.animator then
+        self.animator:pause()
     end
 end
 
 function PetScreen:scheduleIdleAfterInitialPaint()
-    self:stopAnimation()
-    if not self.is_open or self.anim_paused then
-        return
+    if self.animator then
+        self.animator:scheduleIdleAfterInitialPaint()
     end
-    if not self.state or not self.state.settings or self.state.settings.animations_enabled == false then
-        return
-    end
-    local seq = self:getIdleSequence()
-    if not seq or #seq == 0 then
-        return
-    end
-    self.anim_index = (#seq >= 2) and 2 or 1
-    local first_delay = seq[1][2] or 1.8
-    self.anim_task = function()
-        self.anim_task = nil
-        self:scheduleNextAnimTick()
-    end
-    UIManager:scheduleIn(first_delay, self.anim_task)
-end
-
-function PetScreen:scheduleNextAnimTick()
-    self:stopAnimation()
-    if not self.is_open or self.anim_paused then
-        return
-    end
-    if not self.state or not self.state.settings or self.state.settings.animations_enabled == false then
-        return
-    end
-    local pet = self.state.pet
-    if not pet or not pet.alive then
-        return
-    end
-
-    local next_frame, delay
-    if self.action_anim_queue and #self.action_anim_queue > 0 then
-        local step = table.remove(self.action_anim_queue, 1)
-        next_frame, delay = step[1], step[2]
-        if #self.action_anim_queue == 0 then
-            self.action_anim_queue = nil
-            self.mood_override = nil
-            self.anim_index = 1
-        end
-    else
-        local seq = self:getIdleSequence()
-        if not seq or #seq == 0 then
-            return
-        end
-        if self.anim_index > #seq then
-            self.anim_index = 1
-        end
-        local step = seq[self.anim_index]
-        next_frame, delay = step[1], step[2]
-        self.anim_index = (self.anim_index % #seq) + 1
-    end
-
-    self:swapSpriteFrame(next_frame)
-
-    self.anim_task = function()
-        self.anim_task = nil
-        self:scheduleNextAnimTick()
-    end
-    UIManager:scheduleIn(delay, self.anim_task)
 end
 
 function PetScreen:resumeAnimation()
-    self.anim_paused = false
-    if not self.is_open then
-        return
+    if self.animator then
+        self.animator:resume()
     end
-    if not self.state or not self.state.settings or self.state.settings.animations_enabled == false then
-        return
-    end
-    if not self.state.pet or not self.state.pet.alive then
-        return
-    end
-    self:scheduleIdleAfterInitialPaint()
 end
 
 function PetScreen:playActionAnimation(kind)
-    local template = ACTION_SEQUENCES[kind]
-    if not template then
-        return
+    if self.animator then
+        self.animator:playAction(kind)
     end
-    self:stopAnimation()
-    self.action_anim_queue = {}
-    for _, step in ipairs(template) do
-        table.insert(self.action_anim_queue, { step[1], step[2] })
-    end
-    self.anim_paused = false
-    -- Wait briefly so the full-screen repaint settles before starting fast frame swaps
-    self.anim_task = function()
-        self.anim_task = nil
-        self:scheduleNextAnimTick()
-    end
-    UIManager:scheduleIn(0.35, self.anim_task)
 end
 
 function PetScreen:getLang()
@@ -343,8 +194,9 @@ function PetScreen:mutateAndRefresh(mutator_fn, action_anim_kind, after_refresh_
     self.reading_source = source
     self.mood_override = mood
     self.caption_override = caption
-    self.anim_index = 1
-    self.action_anim_queue = nil
+    if self.animator then
+        self.animator:reset()
+    end
 
     local refresh_mode = (prev_stage ~= state.pet.stage) and "full" or "ui"
     local anim_to_play = detected_anim or action_anim_kind
@@ -366,13 +218,31 @@ function PetScreen:mutateAndRefresh(mutator_fn, action_anim_kind, after_refresh_
     end)
 end
 
+local function formatRemainingHm(secs)
+    local total_mins = math.max(1, math.ceil((tonumber(secs) or 0) / 60))
+    local hrs = math.floor(total_mins / 60)
+    local mins = total_mins % 60
+    if hrs > 0 then
+        return string.format("%dh %02dm", hrs, mins)
+    end
+    return string.format("%dm", mins)
+end
+
 function PetScreen:getDefaultStatusCaption(lang)
     local pet = self.state.pet
     local t = I18n.t
+    local now = os.time()
     if pet.stage == "egg" then
-        return t(lang, "status_egg")
+        if Engine.isEggReadyToHatch(pet) then
+            return t(lang, "status_egg_ready")
+        end
+        local rem = math.max(1, Engine.EGG_HATCH_MINUTES - (pet.egg_reading_minutes or 0))
+        return t(lang, "status_egg_mission", rem)
     elseif not pet.alive then
-        return t(lang, "status_dead", pet.name, Engine.getPetAgeDays(pet, os.time()))
+        return t(lang, "status_dead", pet.name, Engine.getPetAgeDays(pet, now))
+    elseif Engine.isOnVacation(pet, now) then
+        local rem_str = formatRemainingHm(Engine.getVacationRemainingSeconds(pet, now))
+        return t(lang, "status_vacation", pet.name, rem_str)
     elseif pet.is_sick then
         return t(lang, "status_sick", pet.name)
     elseif pet.hunger < 25 then
@@ -439,57 +309,6 @@ function PetScreen:buildStatIcon(kind, value, icon_size, callback)
     return holder
 end
 
-function PetScreen:buildStatRow(label_text, value, row_width, bar_height)
-    local clamped = math.max(0, math.min(100, math.floor(value + 0.5)))
-    local label_w = math.floor(row_width * 0.24)
-    local pct_w = math.floor(row_width * 0.16)
-    local bar_w = row_width - label_w - pct_w - Size.padding.default * 2
-
-    local label_tw = TextWidget:new{
-        text = label_text,
-        face = Font:getFace("smallinfofont"),
-        bold = true,
-        max_width = label_w,
-    }
-    local pct_tw = TextWidget:new{
-        text = string.format("%d%%", clamped),
-        face = Font:getFace("smallinfofont"),
-        max_width = pct_w,
-    }
-    local row_h = math.max(bar_height, label_tw:getSize().h, pct_tw:getSize().h) + Screen:scaleBySize(4)
-
-    local label = LeftContainer:new{
-        dimen = Geom:new{ w = label_w, h = row_h },
-        label_tw,
-    }
-
-    local bar = ProgressWidget:new{
-        width = bar_w,
-        height = bar_height,
-        percentage = clamped / 100,
-        margin_h = 0,
-        margin_v = 0,
-        bordersize = Size.border.thin,
-        bordercolor = Blitbuffer.COLOR_BLACK,
-        bgcolor = Blitbuffer.COLOR_WHITE,
-        fillcolor = Blitbuffer.COLOR_BLACK,
-    }
-
-    local pct = RightContainer:new{
-        dimen = Geom:new{ w = pct_w, h = row_h },
-        pct_tw,
-    }
-
-    return HorizontalGroup:new{
-        align = "center",
-        label,
-        HorizontalSpan:new{ width = Size.padding.default },
-        bar,
-        HorizontalSpan:new{ width = Size.padding.default },
-        pct,
-    }
-end
-
 function PetScreen:buildLayout()
     if self[1] then
         self[1]:free()
@@ -518,7 +337,12 @@ function PetScreen:buildLayout()
     end
     local age_str
     if pet.stage == "egg" then
-        age_str = t(lang, "egg_ready")
+        if Engine.isEggReadyToHatch(pet) then
+            age_str = t(lang, "egg_ready")
+        else
+            local egg_min = math.min(Engine.EGG_HATCH_MINUTES, pet.egg_reading_minutes or 0)
+            age_str = t(lang, "egg_incubating_sub", egg_min, Engine.EGG_HATCH_MINUTES)
+        end
     else
         local days = Engine.getPetAgeDays(pet, now)
         if days == 0 then
@@ -530,10 +354,17 @@ function PetScreen:buildLayout()
         end
     end
 
-    local header_icon_size = Screen:scaleBySize(34)
-    local header_icon_pad = Size.padding.default
+    local header_icon_size = Screen:scaleBySize(30)
+    local header_icon_pad = Screen:scaleBySize(4)
+    local header_icon_gap = Screen:scaleBySize(4)
+    local btn_vacation = self:buildIconTapTarget("icon_vacation.png", header_icon_size, header_icon_pad, function()
+        self:handleVacationTap()
+    end)
     local btn_memorial = self:buildIconTapTarget("icon_history.png", header_icon_size, header_icon_pad, function()
         self:showMemorialDialog()
+    end)
+    local btn_bestiary = self:buildIconTapTarget("icon_bestiary.png", header_icon_size, header_icon_pad, function()
+        self:showBestiaryDialog()
     end)
     local btn_settings = self:buildIconTapTarget("icon_settings.png", header_icon_size, header_icon_pad, function()
         self:showSettingsDialog()
@@ -544,10 +375,14 @@ function PetScreen:buildLayout()
 
     local header_btns = HorizontalGroup:new{
         align = "center",
+        btn_vacation,
+        HorizontalSpan:new{ width = header_icon_gap },
         btn_memorial,
-        HorizontalSpan:new{ width = Size.padding.default },
+        HorizontalSpan:new{ width = header_icon_gap },
+        btn_bestiary,
+        HorizontalSpan:new{ width = header_icon_gap },
         btn_settings,
-        HorizontalSpan:new{ width = Size.padding.default },
+        HorizontalSpan:new{ width = header_icon_gap },
         btn_close,
     }
 
@@ -733,12 +568,14 @@ function PetScreen:buildLayout()
         sprite_widget,
     }
     if pet.stage == "egg" then
-        table.insert(self.tap_targets, {
-            widget = self.pet_sprite_holder,
-            callback = function()
-                self:showNameDialog(true)
-            end,
-        })
+        if Engine.isEggReadyToHatch(pet) then
+            table.insert(self.tap_targets, {
+                widget = self.pet_sprite_holder,
+                callback = function()
+                    self:startHatchFlow()
+                end,
+            })
+        end
     elseif pet.alive then
         table.insert(self.tap_targets, {
             widget = self.pet_sprite_holder,
@@ -779,8 +616,8 @@ function PetScreen:buildLayout()
     local stage_inner_box = FrameContainer:new{
         width = content_w,
         background = Blitbuffer.COLOR_WHITE,
-        bordersize = Size.border.window,
-        radius = Size.radius.window,
+        bordersize = UIHelpers.STYLE.window_border,
+        radius = UIHelpers.STYLE.window_radius,
         padding = Size.padding.default,
         VerticalGroup:new{
             align = "center",
@@ -794,6 +631,7 @@ function PetScreen:buildLayout()
             poop_row,
         },
     }
+    self.stage_inner_box = stage_inner_box
 
     local stage_frame = VerticalGroup:new{
         align = "center",
@@ -828,22 +666,45 @@ function PetScreen:buildLayout()
         }
     end
 
-    -- 5. Action Buttons (shown only for egg hatch or memorial/new egg; live pet uses direct taps)
+    -- 5. Action Buttons / Egg Mission (egg shows 15-min incubation progress; dead pet shows memorial/new egg)
     local btn_gap = Size.padding.default
     local half_btn_w = math.floor((content_w - btn_gap) / 2)
     local action_group = nil
     if pet.stage == "egg" then
-        action_group = Button:new{
-            text = t(lang, "btn_hatch"),
+        local egg_goal = math.max(1, Engine.EGG_HATCH_MINUTES)
+        local egg_min = math.min(egg_goal, pet.egg_reading_minutes or 0)
+        local egg_ready = Engine.isEggReadyToHatch(pet)
+        local mission_label = egg_ready
+            and t(lang, "egg_mission_done", egg_min, egg_goal)
+            or t(lang, "egg_mission_progress", egg_min, egg_goal)
+        local mission_pct = math.max(0, math.min(1, egg_min / egg_goal))
+        action_group = FrameContainer:new{
             width = content_w,
-            bordersize = Size.border.button,
-            radius = Size.radius.button,
-            padding_v = Size.padding.large,
-            text_font_size = 20,
-            show_parent = self,
-            callback = function()
-                self:showNameDialog(true)
-            end,
+            background = Blitbuffer.COLOR_WHITE,
+            bordersize = Size.border.thin,
+            radius = Size.radius.default,
+            padding = Size.padding.default,
+            VerticalGroup:new{
+                align = "left",
+                TextWidget:new{
+                    text = mission_label,
+                    face = Font:getFace("smallinfofont"),
+                    bold = true,
+                    max_width = card_inner_w,
+                },
+                VerticalSpan:new{ width = Size.padding.tiny },
+                ProgressWidget:new{
+                    width = card_inner_w,
+                    height = Screen:scaleBySize(10),
+                    percentage = mission_pct,
+                    margin_h = 0,
+                    margin_v = 0,
+                    bordersize = Size.border.thin,
+                    bordercolor = Blitbuffer.COLOR_BLACK,
+                    bgcolor = Blitbuffer.COLOR_WHITE,
+                    fillcolor = Blitbuffer.COLOR_BLACK,
+                },
+            },
         }
     elseif not pet.alive then
         action_group = HorizontalGroup:new{
@@ -851,8 +712,8 @@ function PetScreen:buildLayout()
             Button:new{
                 text = t(lang, "btn_new_egg"),
                 width = half_btn_w,
-                bordersize = Size.border.button,
-                radius = Size.radius.button,
+                bordersize = UIHelpers.STYLE.card_border,
+                radius = UIHelpers.STYLE.card_radius,
                 padding_v = Size.padding.large,
                 text_font_size = 18,
                 show_parent = self,
@@ -864,8 +725,8 @@ function PetScreen:buildLayout()
             Button:new{
                 text = t(lang, "btn_view_memorial"),
                 width = half_btn_w,
-                bordersize = Size.border.button,
-                radius = Size.radius.button,
+                bordersize = UIHelpers.STYLE.card_border,
+                radius = UIHelpers.STYLE.card_radius,
                 padding_v = Size.padding.large,
                 text_font_size = 18,
                 show_parent = self,
@@ -969,6 +830,77 @@ function PetScreen:handlePet()
     end)
 end
 
+function PetScreen:handleVacationTap()
+    self:pauseAnimation()
+    local lang = self:getLang()
+    local t = I18n.t
+    local pet = self.state and self.state.pet
+    local now = os.time()
+    if not pet or not pet.alive or pet.stage == "egg" then
+        UIManager:show(ConfirmDialog:new{
+            title = t(lang, "vacation_title"),
+            text = t(lang, "vacation_unavailable"),
+            ok_text = t(lang, "btn_ok"),
+            cancel_text = nil,
+            single_button = true,
+            icon_file = self.sprite_dir .. "icon_vacation.png",
+            target_dimen = self.stage_inner_box and self.stage_inner_box.dimen,
+            ok_callback = function()
+                if self.is_open then
+                    self:resumeAnimation()
+                end
+            end,
+        })
+        return
+    end
+    if Engine.isOnVacation(pet, now) then
+        local rem_str = formatRemainingHm(Engine.getVacationRemainingSeconds(pet, now))
+        UIManager:show(ConfirmDialog:new{
+            title = t(lang, "vacation_title"),
+            text = t(lang, "vacation_confirm_end", rem_str),
+            ok_text = t(lang, "btn_ok"),
+            cancel_text = t(lang, "btn_cancel"),
+            target_dimen = self.stage_inner_box and self.stage_inner_box.dimen,
+            ok_callback = function()
+                self:mutateAndRefresh(function(state, cur_now)
+                    local res = Engine.endVacation(state, cur_now)
+                    if res.ok then
+                        return t(lang, "msg_vacation_ended", state.pet.name), "happy_talk", "joy"
+                    end
+                    return nil, nil, nil
+                end)
+            end,
+            cancel_callback = function()
+                if self.is_open then
+                    self:resumeAnimation()
+                end
+            end,
+        })
+    else
+        UIManager:show(ConfirmDialog:new{
+            title = t(lang, "vacation_title"),
+            text = t(lang, "vacation_confirm_start"),
+            ok_text = t(lang, "btn_ok"),
+            cancel_text = t(lang, "btn_cancel"),
+            target_dimen = self.stage_inner_box and self.stage_inner_box.dimen,
+            ok_callback = function()
+                self:mutateAndRefresh(function(state, cur_now)
+                    local res = Engine.startVacation(state, cur_now)
+                    if res.ok then
+                        return t(lang, "msg_vacation_started", state.pet.name), nil, nil
+                    end
+                    return nil, nil, nil
+                end)
+            end,
+            cancel_callback = function()
+                if self.is_open then
+                    self:resumeAnimation()
+                end
+            end,
+        })
+    end
+end
+
 function PetScreen:showFeedDialog()
     self:pauseAnimation()
     local lang = self:getLang()
@@ -990,6 +922,7 @@ function PetScreen:showFeedDialog()
         state = self.state,
         lang = lang,
         hint_text = hint_text,
+        target_dimen = self.stage_inner_box and self.stage_inner_box.dimen,
         on_select = function(fid)
             self:mutateAndRefresh(function(state, now)
                 local today_key, yesterday_key = ReadingTracker.getDateKeys(now)
@@ -1011,6 +944,7 @@ function PetScreen:showFeedDialog()
         end,
     }
     UIManager:show(dlg)
+    UIManager:setDirty(dlg, "ui")
 end
 
 function PetScreen:recordMinigameOutcome(won, lang, game_id)
@@ -1041,6 +975,7 @@ function PetScreen:showMoodMenu()
         sprite_dir = self.sprite_dir,
         state = self.state,
         lang = lang,
+        target_dimen = self.stage_inner_box and self.stage_inner_box.dimen,
         on_select = function(action_id)
             if action_id == "cups" then
                 self:openMinigame()
@@ -1057,6 +992,7 @@ function PetScreen:showMoodMenu()
         end,
     }
     UIManager:show(dlg)
+    UIManager:setDirty(dlg, "ui")
 end
 
 function PetScreen:openMinigame()
@@ -1071,6 +1007,7 @@ function PetScreen:openMinigame()
         sprite_dir = self.sprite_dir,
         pet_sprite = Engine.getSpriteName(pet, "happy"),
         pet_sprite_talk = Engine.getSpriteName(pet, "happy_talk"),
+        target_dimen = self.stage_inner_box and self.stage_inner_box.dimen,
         on_round_complete = function(won)
             completed_won = won
             last_caption = self:recordMinigameOutcome(won, lang, "cups")
@@ -1088,6 +1025,7 @@ function PetScreen:openMinigame()
         end,
     }
     UIManager:show(dlg)
+    UIManager:setDirty(dlg, "ui")
 end
 
 function PetScreen:openRpsMinigame()
@@ -1104,6 +1042,7 @@ function PetScreen:openRpsMinigame()
         state = self.state,
         pet_sprite = Engine.getSpriteName(pet, "happy"),
         pet_sprite_talk = Engine.getSpriteName(pet, "happy_talk"),
+        target_dimen = self.stage_inner_box and self.stage_inner_box.dimen,
         on_round_complete = function(won)
             completed_won = won
             last_caption = self:recordMinigameOutcome(won, lang, "rps")
@@ -1121,10 +1060,98 @@ function PetScreen:openRpsMinigame()
         end,
     }
     UIManager:show(dlg)
+    UIManager:setDirty(dlg, "ui")
 end
 
-function PetScreen:showNameDialog(is_hatching)
-    SettingsDialogs.showNameDialog(self, is_hatching)
+function PetScreen:showNameDialog(is_hatching, chosen_species)
+    SettingsDialogs.showNameDialog(self, is_hatching, chosen_species)
+end
+
+function PetScreen:showTicketEarnedDialog(on_done)
+    if self.state then
+        self.state.pending_ticket_popup = false
+        Storage.save(self.state)
+    end
+    self:pauseAnimation()
+    local lang = self:getLang()
+    local t = I18n.t
+    local tickets = (self.state and self.state.adoption_tickets) or 1
+    UIManager:show(ConfirmDialog:new{
+        title = t(lang, "adoption_ticket_title"),
+        text = t(lang, "adoption_ticket_earned_msg", tickets),
+        ok_text = t(lang, "btn_ok"),
+        cancel_text = nil,
+        single_button = true,
+        icon_file = self.sprite_dir .. "icon_ticket.png",
+        target_dimen = self.stage_inner_box and self.stage_inner_box.dimen,
+        ok_callback = function()
+            if self.is_open then
+                self:resumeAnimation()
+            end
+            if on_done then
+                UIManager:nextTick(on_done)
+            end
+        end,
+    })
+end
+
+function PetScreen:startHatchFlow()
+    if not Engine.isEggReadyToHatch(self.state and self.state.pet) then
+        return
+    end
+    local tickets = (self.state and self.state.adoption_tickets) or 0
+    if tickets <= 0 then
+        self:showNameDialog(true, nil)
+        return
+    end
+    self:pauseAnimation()
+    local lang = self:getLang()
+    local t = I18n.t
+    UIManager:show(ConfirmDialog:new{
+        title = t(lang, "adoption_ticket_title"),
+        text = t(lang, "adoption_ticket_prompt", tickets),
+        ok_text = t(lang, "btn_use_ticket"),
+        cancel_text = t(lang, "btn_random_species"),
+        target_dimen = self.stage_inner_box and self.stage_inner_box.dimen,
+        ok_callback = function()
+            UIManager:nextTick(function()
+                if self.is_open then
+                    self:showSpeciesPickerDialog()
+                end
+            end)
+        end,
+        cancel_callback = function()
+            UIManager:nextTick(function()
+                if self.is_open then
+                    self:showNameDialog(true, nil)
+                end
+            end)
+        end,
+    })
+end
+
+function PetScreen:showSpeciesPickerDialog()
+    self:pauseAnimation()
+    local lang = self:getLang()
+    local dlg = SpeciesPickerDialog:new{
+        plugin_dir = self.plugin_dir,
+        sprite_dir = self.sprite_dir,
+        state = self.state,
+        lang = lang,
+        target_dimen = self.stage_inner_box and self.stage_inner_box.dimen,
+        on_select = function(species)
+            UIManager:nextTick(function()
+                if self.is_open then
+                    self:showNameDialog(true, species)
+                end
+            end)
+        end,
+        on_cancel = function()
+            self:resumeAnimation()
+        end,
+    }
+    UIManager:show(dlg)
+    UIManager:setDirty(dlg, "ui")
 end
 
 function PetScreen:startNewEggFlow(is_manual_reset)
@@ -1141,47 +1168,43 @@ function PetScreen:showEvolutionDialog()
         return
     end
     self:pauseAnimation()
-    local lang = self:getLang()
-    local t = I18n.t
-    local cur_stage_label = t(lang, Engine.getStageLabelKey({ alive = true, stage = info.current_stage }))
-    local body_text
-    if info.is_max then
-        body_text = t(lang, "evo_max", self.state.pet.name or "", cur_stage_label, info.age_days, info.reading_minutes)
-    else
-        local next_stage_label = t(lang, Engine.getStageLabelKey({ alive = true, stage = info.next_stage }))
-        body_text = t(
-            lang,
-            "evo_progress_body",
-            cur_stage_label,
-            next_stage_label,
-            info.age_days,
-            info.min_days,
-            info.days_remaining,
-            info.reading_minutes,
-            info.min_minutes,
-            info.minutes_remaining,
-            info.fallback_days_remaining
-        )
-        if info.blocked_by_sickness then
-            body_text = body_text .. "\n\n" .. t(lang, "evo_sick_warning")
-        end
-    end
-    UIManager:show(InfoMessage:new{
-        text = t(lang, "evo_title") .. "\n\n" .. body_text,
-        dismiss_callback = function()
+    local dlg = EvolutionDialog:new{
+        plugin_dir = self.plugin_dir,
+        sprite_dir = self.sprite_dir,
+        state = self.state,
+        info = info,
+        lang = self:getLang(),
+        target_dimen = self.stage_inner_box and self.stage_inner_box.dimen,
+        on_close = function()
             if self.is_open then
                 self:resumeAnimation()
             end
         end,
-    })
+    }
+    UIManager:show(dlg)
+    UIManager:setDirty(dlg, "ui")
+end
+
+function PetScreen:showBestiaryDialog()
+    self:pauseAnimation()
+    local dlg = BestiaryDialog:new{
+        plugin_dir = self.plugin_dir,
+        sprite_dir = self.sprite_dir,
+        state = self.state,
+        lang = self:getLang(),
+        target_dimen = self.stage_inner_box and self.stage_inner_box.dimen,
+        on_close = function()
+            if self.is_open then
+                self:resumeAnimation()
+            end
+        end,
+    }
+    UIManager:show(dlg)
+    UIManager:setDirty(dlg, "ui")
 end
 
 function PetScreen:showSettingsDialog()
     SettingsDialogs.showSettings(self)
-end
-
-function PetScreen:previewGoalPopup()
-    SettingsDialogs.previewGoalPopup(self)
 end
 
 function PetScreen:showInstructionsDialog()

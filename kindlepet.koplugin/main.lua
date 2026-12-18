@@ -174,6 +174,7 @@ function KindlePet:syncReadingState(delta_seconds, show_toast)
     local today_key, yesterday_key = ReadingTracker.getDateKeys(now)
     local today_secs, source = ReadingTracker.getTodaySeconds(state, now)
     local prev_credited = state.reading.last_credited_minutes or 0
+    local prev_update_at = (state.pet and state.pet.last_update_at) or now
 
     local reward_info = Engine.syncReadingAndGrantRewards(state, today_secs, today_key, yesterday_key, now)
     local tick_events = Engine.tick(state, now)
@@ -191,6 +192,12 @@ function KindlePet:syncReadingState(delta_seconds, show_toast)
 
     if show_toast then
         local lang = I18n.resolveLanguage(state.settings.language)
+        if reward_info.egg_just_ready then
+            self:showReadingToast(I18n.t(lang, "egg_ready_toast"))
+        end
+        if reward_info.adoption_ticket_granted then
+            self:showReadingToast(I18n.t(lang, "adoption_ticket_toast"))
+        end
         if reward_info.goal_just_completed then
             self:showGoalPopup(state, lang, reward_info)
         elseif reward_info.extra_goal_just_completed and #reward_info.extra_foods > 0 then
@@ -201,7 +208,7 @@ function KindlePet:syncReadingState(delta_seconds, show_toast)
         end
     end
 
-    return state, today_secs, source, reward_info, tick_events
+    return state, today_secs, source, reward_info, tick_events, prev_update_at
 end
 
 function KindlePet:stopReadingPoll()
@@ -293,7 +300,7 @@ function KindlePet:onOpenKindlePet()
         delta = self.tracker:onActivity(os.time())
     end
 
-    local state, today_secs, source, reward_info, tick_events = self:syncReadingState(delta, false)
+    local state, today_secs, source, reward_info, tick_events, prev_update_at = self:syncReadingState(delta, false)
     Storage.save(state)
 
     local lang = I18n.resolveLanguage(state.settings.language)
@@ -311,9 +318,29 @@ function KindlePet:onOpenKindlePet()
                 I18n.t(lang, Engine.FOODS[reward_info.streak_bonus_food].name_key)
             )
         end
+        if reward_info.adoption_ticket_granted then
+            msg = msg .. " " .. I18n.t(lang, "adoption_ticket_banner", state.adoption_tickets or 1)
+        end
         initial_caption = msg
+    elseif reward_info.adoption_ticket_granted then
+        initial_caption = I18n.t(lang, "adoption_ticket_banner", state.adoption_tickets or 1)
     elseif #reward_info.extra_foods > 0 then
         initial_caption = I18n.t(lang, "reading_extra_banner", self:formatFoodList(lang, reward_info.extra_foods))
+    elseif state.pet.alive
+        and state.pet.stage ~= "egg"
+        and Engine.getBaseMood(state.pet) == "happy"
+        and (state.pet.poops or 0) < 2
+    then
+        local now = os.time()
+        local absent_hours = (now - (prev_update_at or now)) / 3600
+        local hour = tonumber(os.date("%H", now)) or 12
+        if absent_hours >= 24 then
+            initial_caption = I18n.t(lang, "greet_missed_you", state.pet.name)
+        elseif hour >= 22 or hour < 6 then
+            initial_caption = I18n.t(lang, "greet_night", state.pet.name)
+        elseif hour >= 6 and hour < 12 then
+            initial_caption = I18n.t(lang, "greet_morning", state.pet.name)
+        end
     end
 
     local screen = PetScreen:new{
@@ -328,6 +355,26 @@ function KindlePet:onOpenKindlePet()
     }
     UIManager:show(screen)
     UIManager:setDirty(screen, "full")
+    if UIManager and type(UIManager.nextTick) == "function" then
+        if state.pending_ticket_popup then
+            UIManager:nextTick(function()
+                if not screen.is_open then
+                    return
+                end
+                screen:showTicketEarnedDialog(function()
+                    if screen.is_open and Engine.isEggReadyToHatch(screen.state and screen.state.pet) then
+                        screen:startHatchFlow()
+                    end
+                end)
+            end)
+        elseif Engine.isEggReadyToHatch(state.pet) then
+            UIManager:nextTick(function()
+                if screen.is_open and Engine.isEggReadyToHatch(screen.state and screen.state.pet) then
+                    screen:startHatchFlow()
+                end
+            end)
+        end
+    end
     return true
 end
 

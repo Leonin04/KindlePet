@@ -19,14 +19,18 @@ O **KindlePet** transforma o seu Kindle, Kobo ou qualquer leitor com KOReader nu
 ### Funcionalidades principais
 
 - **Ler dá comida e desafios extra:** Defina uma meta diária (por defeito **30 min/dia**). Ao atingi-la enquanto lê, aparece discretamente um pequeno aviso no canto inferior esquerdo com o **mascote a sorrir**, oferecendo **1–3 comidas aleatórias** (mais bónus a cada **3 dias de série**) e desbloqueando um **desafio extra diário aleatório** (15, 20 ou 25 min) por baixo da barra principal.
-- **10 animais adoráveis ao acaso:** Choque o ovo para descobrir um **Cão, Gato, Galinha, Rã, Axolote, Esquilo, Dragão, Coruja, Cobra ou Hamster** — cada um com 3 fases (**Bebé → Jovem → Adulto**) e ícone de progresso de evolução no canto superior esquerdo.
+- **Missão de incubação de 15 minutos:** Leia **15 minutos** para chocar o ovo! Ao concluir a missão e abrir o KindlePet, escolhe o nome e vê o nascimento.
+- **12 animais adoráveis:** Descubra um **Cão, Gato, Galinha, Rã, Axolote, Esquilo, Dragão, Coruja, Cobra, Hamster, Camarão ou Lagosta** — cada um com 3 fases (**Bebé → Jovem → Adulto**).
+- **Cupões de adoção:** Ganhe um **Cupão de adoção** garantido aos **7 dias de série** (e **2% de probabilidade** diária), com janela explicativa dedicada. Ao nascer um ovo, use 1 cupão para escolher qualquer uma das 12 espécies numa grelha 4×3.
+- **Evolução visual e Modo Férias (48 h):** Toque na seta no topo esquerdo para ver a **silhueta** da próxima fase com barras de progresso. Vai estar fora? Toque na **ilha com guarda-sol** no topo para congelar fome, higiene e ânimo durante **2 dias (48 h)**.
 - **Modo de Cores automático + Preto e Branco:** Nítido em ecrãs monocromáticos e com paleta pastel suave automática em leitores a cores (Kobo Clara Colour, Kindle Colorsoft, etc.), configurável em **Definições gerais**.
-- **Interface tátil com percentagens exatas:** Por baixo do mascote existem 3 círculos grandes com as **percentagens exatas** e ações rápidas: toque no **mascote** para dar carinho, **garfo e faca** para abrir a despensa, **sabonete** para limpar e **cara sorridente** para jogar.
-- **Despensa visual (8 itens):** Ilustrações PNG para **Maçã, Onigiri, Hambúrguer, Ramen, Gelado, Bolo, Chá verde** e o especial **Doce dourado** (recupera uma série de leitura perdida sem alterar fome nem ânimo).
+- **Interface tátil unificada com percentagens exatas:** Por baixo do mascote existem 3 círculos grandes com as **percentagens exatas**: toque no **mascote** para dar carinho (com saudações dinâmicas), **garfo e faca** para a **despensa paginada**, **sabonete** para limpar e **cara sorridente** para jogar.
+- **Despensa visual paginada (8 itens):** Ilustrações PNG para **Maçã, Onigiri, Hambúrguer, Ramen, Gelado, Bolo, Chá verde** e o especial **Doce dourado** (recupera uma série perdida) em páginas 2×2.
+- **Álbum de Mascotes e Histórico:** Toque no **livro** no topo para ver todos os seus mascotes com **ficha visual completa**, ou no **relógio** para consultar o histórico paginado de ações.
 - **2 Minijogos + Esperas:** Toque na **Cara sorridente** para abrir **Copos** (1 h), **Pedra, Papel, Tesoura** apenas com ícones (1 h) e **Carinho** (30 min). O reinício manual de um mascote vivo tem espera de 24 h.
 - **5 Idiomas:** Tradução completa em **Português, Español, English, Français e Italiano**.
 - **Integração Bookshelf e SimpleUI:** Compatível nativamente com [`AndyHazz/bookshelf.koplugin`](https://github.com/AndyHazz/bookshelf.koplugin) e [`simpleui.koplugin`](https://github.com/doctorhetfield-cmd/simpleui.koplugin).
-- **Atualizações seguras:** Os seus dados ficam na pasta `settings/` do KOReader e nunca se perdem ao atualizar.
+- **Atualizações seguras:** Os seus dados (mascote, cupões, despensa e álbum) ficam na pasta `settings/` do KOReader e nunca se perdem ao atualizar.
 
 ---
 
@@ -46,9 +50,13 @@ O **KindlePet** transforma o seu Kindle, Kobo ou qualquer leitor com KOReader nu
 | :---: |
 | <img src="docs/screenshots/color_and_rps.png" alt="Modo cores e Pedra Papel Tesoura" width="580" /> |
 
-| Animais e widget Bookshelf |
+| 12 animais e widgets Bookshelf / SimpleUI |
 | :---: |
-| <img src="docs/screenshots/animals_and_bookshelf.png" alt="Animais e Bookshelf" width="580" /> |
+| <img src="docs/screenshots/animals_and_bookshelf.png" alt="12 animais, Bookshelf e SimpleUI" width="580" /> |
+
+| Evolução, Álbum de Mascotes, Modo Férias e Cupões de adoção |
+| :---: |
+| <img src="docs/screenshots/v14_features.png" alt="Evolução, Álbum, Férias e Cupões" width="580" /> |
 
 </div>
 
@@ -86,14 +94,16 @@ O **KindlePet** transforma o seu Kindle, Kobo ou qualquer leitor com KOReader nu
 
 | Ação | Como fazer | Efeito |
 | :--- | :--- | :--- |
-| **Chocar ovo** | Toque em **Chocar e dar nome** (ou no ovo) | Dá um nome e nasce 1 de 10 animais ao acaso |
+| **Chocar ovo** | Leia **15 minutos** | Conclui a missão do ovo para dar nome e adotar 1 de 12 animais (ou escolher com 1 Cupão) |
 | **Fazer carinho** | Toque diretamente no mascote | Aumenta o ânimo (30 min de espera) |
-| **Alimentar** | Toque no círculo **Garfo e faca** | Abre a despensa com comidas ganhas a ler |
+| **Alimentar** | Toque no círculo **Garfo e faca** | Abre a despensa paginada com comidas ganhas a ler |
 | **Limpar** | Toque no círculo **Sabonete** | Limpa a sujidade e restaura a higiene |
 | **Jogar e carinho** | Toque no círculo **Cara sorridente** | Menu *Copos* (1 h), *Pedra, Papel, Tesoura* (1 h) e *Carinho* (30 min) |
-| **Evolução** | Toque na **seta no canto superior esquerdo** | Mostra os dias e minutos de leitura em falta para evoluir |
+| **Evolução** | Toque na **seta no canto superior esquerdo** | Silhueta da fase seguinte e dias/minutos em falta |
+| **Modo Férias** | Toque na **ilha com guarda-sol** no topo | Congela fome, higiene e ânimo durante 48 horas |
+| **Álbum e Histórico** | Toque no **livro** ou no **relógio** no topo | Fichas dos seus mascotes ou histórico de ações |
 
-- **Ritmo de leitura:** **1–2 cuidados por dia** mantêm o mascote feliz; sem cuidados durante **~2–3 dias** adoece e após **~5–6 dias** passa para o **Histórico** (relógio no topo direito).
+- **Ritmo de leitura:** **1–2 cuidados por dia** (ou o **Modo Férias de 48 h**) mantêm o mascote feliz; sem cuidados durante **~2–3 dias** adoece e após **~5–6 dias** fica guardado no **Álbum**, mantendo a despensa e cupões.
 
 ---
 

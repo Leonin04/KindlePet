@@ -1,6 +1,4 @@
 return {
-    plugin_name = "KindlePet",
-    plugin_desc = "Animale virtuale stile Tamagotchi collegato alla tua lettura quotidiana.",
 
     -- Header & stages
     stage_egg = "Uovo",
@@ -18,11 +16,27 @@ return {
     species_owl = "Gufo",
     species_snake = "Serpente",
     species_hamster = "Criceto",
+    species_shrimp = "Gambero",
+    species_lobster = "Aragosta",
     header_species_stage = "%s (%s)",
     age_days_one = "1 giorno",
     age_days_many = "%d giorni",
     age_new = "Appena nato",
     egg_ready = "Pronto a schiudersi",
+    egg_incubating_sub = "Incubazione: %d / %d min",
+    egg_mission_progress = "Missione di schiusa: %d / %d min letti",
+    egg_mission_done = "Missione di schiusa: %d / %d min ✓ Pronto!",
+    egg_ready_toast = "KindlePet: Il tuo uovo è pronto a schiudersi! Apri KindlePet per dargli un nome.",
+    adoption_ticket_toast = "KindlePet: Hai vinto un Buono adozione! Potrai scegliere la specie alla prossima schiusa.",
+    adoption_ticket_banner = "🎟 Buono adozione ottenuto! (%d disponibili)",
+    adoption_ticket_title = "Buono adozione",
+    adoption_ticket_earned_msg = "Hai ottenuto un Buono adozione!\n\nPuoi usare 1 buono alla prossima schiusa per scegliere una delle 12 specie al posto dell'estrazione casuale.\n\nBuoni disponibili: %d",
+    adoption_ticket_prompt = "Il tuo uovo è pronto a schiudersi!\n\nHai %d Buono/i adozione.\nVuoi usare 1 buono per scegliere la specie o lasciare al caso?",
+    btn_use_ticket = "Scegli specie (1 buono)",
+    btn_random_species = "Casuale",
+    species_picker_title = "Scegli il tuo compagno",
+    setting_adoption_tickets = "Buoni adozione: %d",
+    adoption_ticket_info = "Hai %d Buono/i adozione.\n\nCome ottenerli:\n• Garantito con 7 giorni di serie consecutivi (e ogni multiplo di 7).\n• 2%% di probabilità ogni giorno al completamento dell'obiettivo.\n\nAlla schiusa di un uovo puoi usare 1 buono per scegliere tra le 12 specie.",
 
     -- Top buttons
     btn_memorial = "Cronologia",
@@ -44,11 +58,11 @@ return {
     -- Stats
     stat_hunger = "Fame",
     stat_hygiene = "Igiene",
-    stat_happiness = "Umore",
-    stat_percent = "%d%%",
 
     -- Status captions & badges
     status_egg = "Un uovo misterioso... Che animale uscirà? Tocca 'Schiudi' per scoprirlo.",
+    status_egg_mission = "Un uovo misterioso... Leggi ancora %d min per farlo schiudere.",
+    status_egg_ready = "L'uovo è pronto a schiudersi! Toccalo per dargli un nome.",
     status_dead = "%s è salito al cielo dei Tamagotchi dopo %d giorni. Puoi covare un nuovo uovo.",
     status_sick = "%s sta male/è triste! Dagli cibo, pulizia o affetto al più presto.",
     status_hungry = "%s ha fame. Leggi per ottenere cibo o dagli uno spuntino.",
@@ -67,17 +81,12 @@ return {
     msg_game_won = "Vittoria! +%d Umore.",
     msg_game_lost = "Bel tentativo. +%d Umore.",
     msg_game_cap = "Bella partita! (Limite giornaliero di premi raggiunto; resta comunque divertente).",
-    msg_new_egg = "È apparso un nuovo uovo! Tocca 'Schiudi e dai un nome' quando vuoi.",
+    msg_new_egg = "È apparso un nuovo uovo! Leggi 15 min per farlo schiudere.",
     msg_renamed = "Il tuo compagno ora si chiama %s.",
     msg_streak_restored = "Caramella dorata usata! Serie recuperata: %d giorni ♥",
     msg_no_lost_streak = "Non c'è nessuna serie persa da recuperare ora.",
 
     -- Action buttons
-    btn_hatch = "Schiudi e dai un nome",
-    btn_feed = "Dai da mangiare (%d)",
-    btn_clean = "Pulisci",
-    btn_pet = "Accarezza",
-    btn_play = "Gioca",
     btn_new_egg = "Nuovo uovo",
     btn_view_memorial = "Vedi cronologia",
 
@@ -96,12 +105,8 @@ return {
     feed_card_mood = "+%d Umore",
     feed_card_hygiene = "+%d Ig.",
     feed_card_streak_restore = "Recupera serie persa",
-    feed_card_hint = "Tocca un cibo per darlo a %s",
     feed_empty_short = "Dispensa vuota: leggi altri %d min per ottenere cibo.",
-    feed_item_label = "%s (x%d)  +%d Fame, +%d Umore",
-    feed_item_label_hyg = "%s (x%d)  +%d Fame, +%d Umore, +%d Igiene",
     feed_empty = "Non hai più cibo in dispensa.\n\nLeggi altri %d min oggi per completare il tuo obiettivo (%d min) e guadagnare 1-3 cibi casuali.",
-    feed_empty_done = "Non hai più cibo in dispensa.\n\nHai già raggiunto l'obiettivo di oggi; leggi un altro blocco da %d min per cibo extra.",
     btn_cancel = "Annulla",
 
     -- Naming dialog
@@ -137,7 +142,6 @@ return {
     msg_reset_cooldown = "Puoi riavviare manualmente il tuo compagno solo una volta ogni 24 ore.\n\nTempo rimanente: %s.",
     setting_reset_confirm = "Vuoi davvero riavviare e iniziare un nuovo uovo? Il compagno attuale passerà nella cronologia.",
     setting_instructions = "Istruzioni / Come giocare",
-    setting_test_popup = "Prova avviso obiettivo",
     setting_cat_general = "Impostazioni generali",
     setting_cat_pet = "Compagno",
     instructions_title = "Come giocare a KindlePet",
@@ -147,7 +151,7 @@ Leggi fino a raggiungere il tuo obiettivo giornaliero (30 min predefiniti) per r
 Ogni 3 giorni consecutivi ricevi un premio speciale (Torta, Tè verde, Gelato o Caramella dorata). La Caramella dorata recupera una serie persa senza cambiare fame né umore. Completando l'obiettivo si sblocca una sfida extra casuale (15, 20 o 25 min) con premio aggiuntivo.
 
 • Controlli rapidi sullo schermo
-  - Tocca l'uovo per schiuderlo e scegliere il nome.
+  - Leggi per 15 min per completare la missione di schiusa dell'uovo; riaprendo KindlePet ti chiederà il nome.
   - Tocca direttamente il tuo compagno per accarezzarlo (30 min di attesa).
   - Tocca l'icona a freccia in alto a sinistra per vedere quanto manca all'evoluzione.
   - Tocca i 3 cerchi in basso (con la % esatta):
@@ -156,15 +160,12 @@ Ogni 3 giorni consecutivi ricevi un premio speciale (Torta, Tè verde, Gelato o 
 3. Faccina felice (Umore) → Menu Bicchieri (1 h), Sasso, Carta, Forbici (1 h) e Accarezza (30 min). Fino a 5 premi al giorno.
 
 • Animali, colori, evoluzione e cure
-Ogni uovo schiude 1 di 10 animali: Cane, Gatto, Gallina, Rana, Axolotl, Scoiattolo, Drago, Gufo, Serpente o Criceto. Supporta modalità a colori e 5 lingue (Español, English, Français, Italiano, Português). Evolve con giorni e minuti letti (Uovo → Cucciolo → Giovane → Adulto). Riavvio manuale limitato a 1 volta ogni 24 ore.
+Ogni uovo schiude 1 di 12 animali: Cane, Gatto, Gallina, Rana, Axolotl, Scoiattolo, Drago, Gufo, Serpente, Criceto, Gambero o Aragosta. Con un Buono adozione (garantito a 7 giorni di serie o 2% al giorno) puoi scegliere la specie alla schiusa. Supporta modalità a colori e 5 lingue (Español, English, Français, Italiano, Português). Evolve con giorni e minuti letti (Uovo → Cucciolo → Giovane → Adulto). Riavvio manuale limitato a 1 volta ogni 24 ore.
 
 • Bookshelf, SimpleUI e aggiornamenti sicuri
 Compatibile con Bookshelf e SimpleUI sulla schermata iniziale. I salvataggi restano fuori dalla cartella del plugin.]],
 
     -- Memorial dialog
-    memorial_title = "Cronologia compagni",
-    memorial_empty = "Nessun compagno passato registrato.\nPrenditi cura del tuo compagno attuale.",
-    memorial_entry = "• %s (%s) — %d giorni, %d min letti (%s)",
 
     -- Minigame (Shell Game)
     game_title = "Gioca: Dov'è?",
@@ -177,7 +178,6 @@ Compatibile con Bookshelf e SimpleUI sulla schermata iniziale. I salvataggi rest
     game_lose = "Ops! %s era nel Bicchiere %d.",
     game_cup_swap_tag = "↔",
     game_cup_pick_tag = "★",
-    btn_play_again = "Gioca ancora",
     btn_back = "Indietro",
     cooldown_remaining_short = "%d min",
 
@@ -198,7 +198,6 @@ Compatibile con Bookshelf e SimpleUI sulla schermata iniziale. I salvataggi rest
     rps_win = "Hai vinto! %s batte %s ♥",
     rps_lose = "Hai perso! %s batte %s.",
     rps_tie = "Pareggio (%s)! Scegli di nuovo gratis.",
-    rps_try_again = "Scegli la tua mossa:",
 
     -- Bookshelf integration
     setting_bookshelf_shelf = "Mostra su scaffale Bookshelf: %s",
@@ -221,13 +220,52 @@ Compatibile con Bookshelf e SimpleUI sulla schermata iniziale. I salvataggi rest
     -- Evolution progress dialog
     evo_title = "Progresso evoluzione",
     evo_max = "%s ha raggiunto lo stadio massimo (%s).\nGiorni vivo: %d • Lettura insieme: %d min.",
-    evo_progress_body = "Stadio attuale: %s → Prossimo: %s\n\n• Giorni: %d / %d (mancano %d g)\n• Lettura con te: %d / %d min (mancano %d min)\n• Evoluzione automatica col tempo: tra %d giorno/i.",
     evo_sick_warning = "⚠ Il tuo compagno è malato/trascurato: curalo prima perché possa evolversi.",
+    evo_days_bar = "Giorni insieme: %d / %d g",
+    evo_reading_bar = "Lettura insieme: %d / %d min",
+    evo_or_divider = "O",
+    evo_fallback_bar = "Evoluzione automatica col tempo: %d / %d g",
+    evo_max_badge = "Stadio massimo raggiunto! ★",
 
     -- SimpleUI module
-    simpleui_tap_hint = "Tocca per aprire KindlePet",
     setting_simpleui_home = "Mostra su SimpleUI: %s",
     simpleui_home_added = "KindlePet aggiunto alla schermata iniziale di SimpleUI.",
     simpleui_home_removed = "KindlePet rimosso dalla schermata iniziale di SimpleUI.",
     simpleui_home_failed = "Impossibile aggiornare la schermata iniziale di SimpleUI.",
+
+    -- Bestiary & Action History
+    activity_title = "Cronologia azioni",
+    activity_empty = "Nessuna azione registrata.\nPrenditi cura del tuo compagno per vederle qui.",
+    act_feed = "Mangiato %s (+%d Fame, +%d Umore)",
+    act_clean = "Pulizia (+%d Igiene)",
+    act_pet = "Coccole (+%d Umore)",
+    act_game = "Giocato a %s (+%d Umore)",
+    act_hatch = "È nato %s (%s)!",
+    act_evolve = "%s si è evoluto in %s!",
+    act_goal = "Obiettivo giornaliero (+%d cibi)",
+    act_extra_goal = "Sfida extra completata (+%d cibi)",
+    act_ticket = "Buono adozione vinto!",
+    act_streak_restore = "Caramella dorata (Serie: %d g)",
+    pets_album_title = "I miei compagni (%d)",
+    pets_album_empty = "Nessun compagno nato finora.\nLeggi 15 min per schiudere il tuo uovo!",
+    pet_status_current = "Attuale",
+    death_reason_alive = "Ancora vivo con te ♥",
+    death_reason_neglect = "Scomparso per trascuratezza",
+    death_reason_reset = "Riavvio manuale (nuovo uovo)",
+    death_reason_unknown = "Registrato in una versione precedente",
+    pet_card_species_stage = "%s • Stadio: %s",
+    pet_card_days = "Giorni vissuti: %d g",
+    pet_card_reading = "Lettura insieme: %d min",
+    greet_missed_you = "%s ha sentito tanto la tua mancanza! ♥",
+    greet_morning = "Buongiorno! %s è pronto a leggere con te.",
+    greet_night = "Buonanotte! %s legge volentieri con te la sera.",
+    vacation_title = "Modalità Vacanza",
+    vacation_confirm_start = "Attivare la Modalità Vacanza per 2 giorni (48 h)?\n\nFame, igiene e umore resteranno congelati per proteggere il tuo compagno.",
+    vacation_confirm_end = "Modalità Vacanza attiva (%s rimanenti).\n\nVuoi disattivarla ora?",
+    vacation_unavailable = "La Modalità Vacanza è disponibile solo dopo la schiusa dell'uovo.",
+    msg_vacation_started = "✈ Modalità Vacanza attivata per %s (48 h).",
+    msg_vacation_ended = "Modalità Vacanza terminata. %s è tornato!",
+    status_vacation = "✈ %s è in vacanza (%s rimanenti).",
+    act_vacation_start = "Modalità Vacanza attivata (48 h)",
+    act_vacation_end = "Modalità Vacanza terminata",
 }

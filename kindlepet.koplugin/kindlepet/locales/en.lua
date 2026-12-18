@@ -1,6 +1,4 @@
 return {
-    plugin_name = "KindlePet",
-    plugin_desc = "Tamagotchi-style virtual pet connected to your daily reading.",
 
     -- Header & stages
     stage_egg = "Egg",
@@ -18,11 +16,27 @@ return {
     species_owl = "Owl",
     species_snake = "Snake",
     species_hamster = "Hamster",
+    species_shrimp = "Shrimp",
+    species_lobster = "Lobster",
     header_species_stage = "%s (%s)",
     age_days_one = "1 day",
     age_days_many = "%d days",
     age_new = "Just hatched",
     egg_ready = "Ready to hatch",
+    egg_incubating_sub = "Incubating: %d / %d min",
+    egg_mission_progress = "Hatch mission: %d / %d min read",
+    egg_mission_done = "Hatch mission: %d / %d min ✓ Ready!",
+    egg_ready_toast = "KindlePet: Your egg is ready to hatch! Open KindlePet to name your pet.",
+    adoption_ticket_toast = "KindlePet: You earned an Adoption Ticket! You can pick the species on your next hatch.",
+    adoption_ticket_banner = "🎟 Adoption Ticket earned! (%d owned)",
+    adoption_ticket_title = "Adoption Ticket",
+    adoption_ticket_earned_msg = "You earned an Adoption Ticket!\n\nYou can spend 1 ticket when your next egg hatches to choose any of the 12 species instead of hatching a random one.\n\nTickets owned: %d",
+    adoption_ticket_prompt = "Your egg is ready to hatch!\n\nYou have %d Adoption Ticket(s).\nUse 1 ticket to pick the species, or hatch a random pet?",
+    btn_use_ticket = "Choose species (1 ticket)",
+    btn_random_species = "Random",
+    species_picker_title = "Choose your pet",
+    setting_adoption_tickets = "Adoption Tickets: %d",
+    adoption_ticket_info = "You have %d Adoption Ticket(s).\n\nHow to earn them:\n• Guaranteed on a 7-day reading streak (and every 7-day milestone).\n• 2%% chance each day you complete your reading goal.\n\nWhen an egg hatches, you can spend 1 ticket to choose any of the 12 species.",
 
     -- Top buttons
     btn_memorial = "History",
@@ -44,11 +58,11 @@ return {
     -- Stats
     stat_hunger = "Hunger",
     stat_hygiene = "Hygiene",
-    stat_happiness = "Mood",
-    stat_percent = "%d%%",
 
     -- Status captions & badges
     status_egg = "A mysterious egg... Which animal will hatch? Tap 'Hatch' to find out.",
+    status_egg_mission = "A mysterious egg... Read %d more min to hatch it.",
+    status_egg_ready = "Your egg is ready to hatch! Tap it to name your pet.",
     status_dead = "%s passed to Tamagotchi heaven after %d days. Hatch a new egg anytime.",
     status_sick = "%s is sick/sad! Feed, clean, or cheer them up soon.",
     status_hungry = "%s is hungry. Read to earn food or give a snack.",
@@ -67,17 +81,12 @@ return {
     msg_game_won = "You won! +%d Mood.",
     msg_game_lost = "Nice try! +%d Mood.",
     msg_game_cap = "Fun round! (Daily mood reward cap reached; still fun to play).",
-    msg_new_egg = "A fresh egg appeared! Tap 'Hatch & Name' whenever you're ready.",
+    msg_new_egg = "A fresh egg appeared! Read 15 min to hatch it.",
     msg_renamed = "Your pet is now named %s.",
     msg_streak_restored = "Golden Candy used! Reading streak restored: %d days ♥",
     msg_no_lost_streak = "There is no lost reading streak to restore right now.",
 
     -- Action buttons
-    btn_hatch = "Hatch & Name",
-    btn_feed = "Feed (%d)",
-    btn_clean = "Clean",
-    btn_pet = "Pet",
-    btn_play = "Play",
     btn_new_egg = "New Egg",
     btn_view_memorial = "View History",
 
@@ -96,12 +105,8 @@ return {
     feed_card_mood = "+%d Mood",
     feed_card_hygiene = "+%d Hyg.",
     feed_card_streak_restore = "Restores lost streak",
-    feed_card_hint = "Tap a food to feed %s",
     feed_empty_short = "Empty pantry: read %d more min to earn food.",
-    feed_item_label = "%s (x%d)  +%d Hunger, +%d Mood",
-    feed_item_label_hyg = "%s (x%d)  +%d Hunger, +%d Mood, +%d Hygiene",
     feed_empty = "Your pantry is empty.\n\nRead %d more min today to reach your daily goal (%d min) and earn 1-3 random foods.",
-    feed_empty_done = "Your pantry is empty.\n\nYou already reached today's goal; read another %d min block for bonus food.",
     btn_cancel = "Cancel",
 
     -- Naming dialog
@@ -137,7 +142,6 @@ return {
     msg_reset_cooldown = "You can only manually reset your pet once every 24h.\n\nTime remaining: %s.",
     setting_reset_confirm = "Reset and start a new egg? Your current hatched pet will be recorded in History.",
     setting_instructions = "Instructions / How to play",
-    setting_test_popup = "Test goal popup",
     setting_cat_general = "General settings",
     setting_cat_pet = "Pet",
     instructions_title = "How to play KindlePet",
@@ -147,7 +151,7 @@ Reach your daily reading goal (default 30 min) to earn 1-3 random foods and see 
 Every 3-day streak grants a special treat (Cake, Green Tea, Ice Cream, or Golden Candy). Golden Candy restores a lost reading streak without changing hunger or mood. Completing your daily goal unlocks a random extra challenge (15, 20, or 25 min) for bonus snacks.
 
 • Quick screen taps
-  - Tap the egg to hatch & name your pet.
+  - Read for 15 min to complete the egg hatch mission; reopening KindlePet will ask you to name your pet.
   - Tap your pet directly to pet them (30-min cooldown).
   - Tap the top-left evolution arrow icon to see days & reading left to evolve.
   - Tap the 3 bottom circles (showing exact %):
@@ -156,15 +160,12 @@ Every 3-day streak grants a special treat (Cake, Green Tea, Ice Cream, or Golden
 3. Smiley face (Mood) → Visual menu with Shell Game (1h cooldown), Rock, Paper, Scissors (1h cooldown), and Pet (30 min). Up to 5 mood rewards/day.
 
 • Animals, Color Mode, growth & care
-Each egg hatches randomly into 1 of 10 animals: Dog, Cat, Chicken, Frog, Axolotl, Squirrel, Dragon, Owl, Snake, or Hamster. Supports Color Mode and 5 languages (Español, English, Français, Italiano, Português). Pets evolve with days alive & reading time (Egg → Baby → Young → Adult). Manual resets have a 24h cooldown while your pet is alive.
+Each egg hatches randomly into 1 of 12 animals: Dog, Cat, Chicken, Frog, Axolotl, Squirrel, Dragon, Owl, Snake, Hamster, Shrimp, or Lobster. If you earn an Adoption Ticket (guaranteed at a 7-day streak or 2% daily chance), you can choose the species when hatching. Supports Color Mode and 5 languages (Español, English, Français, Italiano, Português). Pets evolve with days alive & reading time (Egg → Baby → Young → Adult). Manual resets have a 24h cooldown while your pet is alive.
 
 • Bookshelf, SimpleUI & safe updates
 Compatible with Bookshelf and SimpleUI home widgets. Save data lives outside the plugin folder, so updating never erases your pet.]],
 
     -- Memorial dialog
-    memorial_title = "Pet History",
-    memorial_empty = "No past pets recorded yet.\nTake good care of your current companion.",
-    memorial_entry = "• %s (%s) — %d days, %d min read (%s)",
 
     -- Minigame (Shell Game)
     game_title = "Play: Find Your Pet",
@@ -177,7 +178,6 @@ Compatible with Bookshelf and SimpleUI home widgets. Save data lives outside the
     game_lose = "Oops! %s was in Cup %d.",
     game_cup_swap_tag = "↔",
     game_cup_pick_tag = "★",
-    btn_play_again = "Play Again",
     btn_back = "Back",
     cooldown_remaining_short = "%d min",
 
@@ -198,7 +198,6 @@ Compatible with Bookshelf and SimpleUI home widgets. Save data lives outside the
     rps_win = "You win! %s beats %s ♥",
     rps_lose = "You lose! %s beats %s.",
     rps_tie = "Tie (%s)! Pick again for free.",
-    rps_try_again = "Choose your move:",
 
     -- Bookshelf integration
     setting_bookshelf_shelf = "Show on Bookshelf shelf: %s",
@@ -221,13 +220,52 @@ Compatible with Bookshelf and SimpleUI home widgets. Save data lives outside the
     -- Evolution progress dialog
     evo_title = "Evolution progress",
     evo_max = "%s has reached max stage (%s).\nDays alive: %d • Reading together: %d min.",
-    evo_progress_body = "Current stage: %s → Next: %s\n\n• Days: %d / %d (%d d left)\n• Reading together: %d / %d min (%d min left)\n• Time-only evolution: in %d day(s).",
     evo_sick_warning = "⚠ Your pet is sick/neglected: care for them first so they can evolve.",
+    evo_days_bar = "Days together: %d / %d d",
+    evo_reading_bar = "Reading together: %d / %d min",
+    evo_or_divider = "OR",
+    evo_fallback_bar = "Automatic time evolution: %d / %d d",
+    evo_max_badge = "Max stage reached! ★",
 
     -- SimpleUI module
-    simpleui_tap_hint = "Tap to open KindlePet",
     setting_simpleui_home = "Show on SimpleUI home: %s",
     simpleui_home_added = "KindlePet added to SimpleUI Home Screen.",
     simpleui_home_removed = "KindlePet removed from SimpleUI Home Screen.",
     simpleui_home_failed = "Could not update SimpleUI Home Screen.",
+
+    -- Bestiary & Action History
+    activity_title = "Action History",
+    activity_empty = "No actions recorded yet.\nCare for your pet to see them here.",
+    act_feed = "Ate %s (+%d Hunger, +%d Mood)",
+    act_clean = "Cleaned (+%d Hygiene)",
+    act_pet = "Petted (+%d Mood)",
+    act_game = "Played %s (+%d Mood)",
+    act_hatch = "%s hatched (%s)!",
+    act_evolve = "%s evolved to %s!",
+    act_goal = "Daily goal complete (+%d foods)",
+    act_extra_goal = "Bonus challenge complete (+%d foods)",
+    act_ticket = "Adoption Ticket earned!",
+    act_streak_restore = "Golden Candy (Streak: %d d)",
+    pets_album_title = "My Pets (%d)",
+    pets_album_empty = "No hatched pets recorded yet.\nRead 15 min to hatch your egg!",
+    pet_status_current = "Current",
+    death_reason_alive = "Still alive with you ♥",
+    death_reason_neglect = "Passed away from neglect",
+    death_reason_reset = "Manual reset (new egg)",
+    death_reason_unknown = "Recorded in an older version",
+    pet_card_species_stage = "%s • Stage: %s",
+    pet_card_days = "Days lived: %d d",
+    pet_card_reading = "Reading together: %d min",
+    greet_missed_you = "%s missed you so much! ♥",
+    greet_morning = "Good morning! %s is ready to read with you.",
+    greet_night = "Good evening! %s is enjoying a cozy night read with you.",
+    vacation_title = "Vacation Mode",
+    vacation_confirm_start = "Enable Vacation Mode for 2 days (48 h)?\n\nHunger, hygiene, and mood will stay frozen so your pet stays safe while you are away.",
+    vacation_confirm_end = "Vacation Mode is active (%s left).\n\nEnd Vacation Mode now?",
+    vacation_unavailable = "Vacation Mode is only available once your pet has hatched.",
+    msg_vacation_started = "✈ Vacation Mode enabled for %s (48 h).",
+    msg_vacation_ended = "Vacation Mode ended. %s is back!",
+    status_vacation = "✈ %s is on vacation (%s left).",
+    act_vacation_start = "Vacation Mode started (48 h)",
+    act_vacation_end = "Vacation Mode ended",
 }

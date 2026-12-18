@@ -29,6 +29,7 @@ local MoodMenuDialog = InputContainer:extend{
     sprite_dir = "",
     state = nil,
     lang = "es",
+    target_dimen = nil,
     on_select = nil,
     on_cancel = nil,
 }
@@ -77,19 +78,21 @@ function MoodMenuDialog:init()
     self:buildLayout()
 end
 
-function MoodMenuDialog:buildOptionCard(item, card_w, now)
+function MoodMenuDialog:buildOptionCard(item, card_w, card_h, now)
     local t = I18n.t
     local lang = self.lang or "es"
     local pad = Size.padding.default
-    local icon_size = Screen:scaleBySize(48)
-    local gap = Size.padding.default
-
     local cd_min = (item.id == "pet")
         and Engine.getPetCooldownMinutes(self.state, now)
         or Engine.getGameCooldownMinutes(self.state, item.id, now)
     local available = (cd_min <= 0)
 
-    local border = available and Size.border.button or Size.border.thin
+    local border = available and UIHelpers.STYLE.card_border or UIHelpers.STYLE.card_border_disabled
+    local inner_w = math.max(100, card_w - pad * 2 - border * 2)
+    local inner_h = math.max(Screen:scaleBySize(36), card_h - pad * 2 - border * 2)
+    local icon_size = math.min(Screen:scaleBySize(48), math.max(Screen:scaleBySize(32), inner_h))
+    local gap = Size.padding.default
+
     local card_bg = available and Blitbuffer.COLOR_WHITE or Blitbuffer.COLOR_GRAY_E
     local border_col = available and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_GRAY_9
     local title_fg = available and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_GRAY_7
@@ -109,7 +112,7 @@ function MoodMenuDialog:buildOptionCard(item, card_w, now)
         cd_w = cd_tw:getSize().w + gap
     end
 
-    local text_w = math.max(100, card_w - pad * 2 - border * 2 - icon_size - gap - cd_w)
+    local text_w = math.max(100, inner_w - icon_size - gap - cd_w)
 
     local icon_img = ImageWidget:new{
         file = self.sprite_dir .. sprite_file,
@@ -142,32 +145,35 @@ function MoodMenuDialog:buildOptionCard(item, card_w, now)
         sub_tw,
     }
 
-    local row_h = math.max(icon_size, text_col:getSize().h)
     local row = HorizontalGroup:new{
         align = "center",
         icon_img,
         HorizontalSpan:new{ width = gap },
         LeftContainer:new{
-            dimen = Geom:new{ w = text_w, h = row_h },
+            dimen = Geom:new{ w = text_w, h = inner_h },
             text_col,
         },
     }
     if cd_tw then
         table.insert(row, HorizontalSpan:new{ width = gap })
         table.insert(row, RightContainer:new{
-            dimen = Geom:new{ w = cd_w - gap, h = row_h },
+            dimen = Geom:new{ w = cd_w - gap, h = inner_h },
             cd_tw,
         })
     end
 
     local card = FrameContainer:new{
         width = card_w,
+        height = card_h,
         background = card_bg,
         color = border_col,
         bordersize = border,
-        radius = Size.radius.default,
+        radius = UIHelpers.STYLE.card_radius,
         padding = pad,
-        row,
+        LeftContainer:new{
+            dimen = Geom:new{ w = inner_w, h = inner_h },
+            row,
+        },
     }
 
     if available then
@@ -190,13 +196,10 @@ function MoodMenuDialog:buildLayout()
     local t = I18n.t
     local lang = self.lang or "es"
     local now = os.time()
-    local sw = Screen:getWidth()
-    local dialog_w = math.floor(math.min(sw * 0.88, Screen:scaleBySize(520)))
-    local inner_pad = Size.padding.large
-    local card_w = dialog_w - inner_pad * 2
+    local dialog_w, stage_box_h = UIHelpers.resolveStageBoxDimen(self.target_dimen)
 
     local title_bar = TitleBar:new{
-        width = dialog_w,
+        width = dialog_w - Size.border.window * 2,
         title = t(lang, "mood_menu_title"),
         with_bottom_line = true,
         show_parent = self,
@@ -205,34 +208,48 @@ function MoodMenuDialog:buildLayout()
         end,
     }
 
+    local title_h = title_bar:getSize().h
+    local inner_pad = Size.padding.default
+    local item_gap = Size.padding.small
+    local item_count = #MENU_ITEMS
+    local body_h = math.max(
+        Screen:scaleBySize(220),
+        stage_box_h - title_h - Size.border.window * 2
+    )
+    local avail_h = body_h - inner_pad * 2 - item_gap * (item_count - 1)
+    local card_h = math.max(Screen:scaleBySize(64), math.floor(avail_h / item_count))
+    local card_w = dialog_w - inner_pad * 2 - Size.border.window * 2
+
     local cards_col = VerticalGroup:new{ align = "center" }
     for idx, item in ipairs(MENU_ITEMS) do
         if idx > 1 then
-            table.insert(cards_col, VerticalSpan:new{ width = Size.padding.default })
+            table.insert(cards_col, VerticalSpan:new{ width = item_gap })
         end
-        table.insert(cards_col, self:buildOptionCard(item, card_w, now))
+        table.insert(cards_col, self:buildOptionCard(item, card_w, card_h, now))
     end
 
-    local body = VerticalGroup:new{
-        align = "center",
-        title_bar,
-        VerticalSpan:new{ width = Size.padding.large },
+    local dialog_h = title_h + body_h + Size.border.window * 2
+
+    local body = CenterContainer:new{
+        dimen = Geom:new{ w = dialog_w - Size.border.window * 2, h = body_h },
         cards_col,
-        VerticalSpan:new{ width = Size.padding.large },
     }
 
     self.frame = FrameContainer:new{
+        width = dialog_w,
+        height = dialog_h,
         background = Blitbuffer.COLOR_WHITE,
-        bordersize = Size.border.window,
-        radius = Size.radius.window,
+        bordersize = UIHelpers.STYLE.window_border,
+        radius = UIHelpers.STYLE.window_radius,
         padding = 0,
-        body,
+        VerticalGroup:new{
+            align = "center",
+            title_bar,
+            body,
+        },
     }
 
-    self[1] = CenterContainer:new{
-        dimen = Geom:new{ w = sw, h = Screen:getHeight() },
-        self.frame,
-    }
+    self[1] = UIHelpers.positionInStageBox(self.frame, self.target_dimen, dialog_w, dialog_h)
     self.dimen = self[1].dimen
 end
 
