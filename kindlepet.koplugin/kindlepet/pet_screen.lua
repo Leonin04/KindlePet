@@ -265,6 +265,7 @@ function PetScreen:buildIconTapTarget(sprite_file, icon_size, pad, callback)
             file = self.sprite_dir .. sprite_file,
             width = icon_size,
             height = icon_size,
+            alpha = true,
         },
     }
     if callback then
@@ -904,24 +905,11 @@ end
 function PetScreen:showFeedDialog()
     self:pauseAnimation()
     local lang = self:getLang()
-    local t = I18n.t
-    local total = Engine.getTotalFoodCount(self.state)
-    local hint_text = nil
-    if total <= 0 then
-        local today_min = math.floor(self.today_seconds / 60)
-        local goal_min = self.state.settings.daily_goal_minutes or 30
-        local rem = (today_min >= goal_min)
-            and (goal_min - (today_min % goal_min))
-            or math.max(1, goal_min - today_min)
-        hint_text = t(lang, "feed_empty_short", rem)
-    end
-
     local dlg = FeedDialog:new{
         plugin_dir = self.plugin_dir,
         sprite_dir = self.sprite_dir,
         state = self.state,
         lang = lang,
-        hint_text = hint_text,
         target_dimen = self.stage_inner_box and self.stage_inner_box.dimen,
         on_select = function(fid)
             self:mutateAndRefresh(function(state, now)
@@ -1248,6 +1236,9 @@ function PetScreen:closeScreen()
     self._closing_for_suspend = false
     self.is_open = false
     self:stopAnimation()
+    if self.on_state_changed then
+        pcall(self.on_state_changed)
+    end
     UIManager:close(self, "full")
 end
 

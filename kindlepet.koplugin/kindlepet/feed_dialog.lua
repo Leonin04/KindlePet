@@ -29,7 +29,6 @@ local FeedDialog = InputContainer:extend{
     sprite_dir = "",
     state = nil,
     lang = "es",
-    hint_text = nil,
     target_dimen = nil,
     on_select = nil,
     on_cancel = nil,
@@ -193,13 +192,15 @@ function FeedDialog:buildLayout()
 
     local hint_tw = nil
     local hint_h = 0
-    if self.hint_text then
+    if Engine.getTotalFoodCount(self.state) <= 0 then
         hint_tw = TextWidget:new{
-            text = self.hint_text,
+            text = t(lang, "feed_pantry_hint"),
             face = Font:getFace("x_smallinfofont", 13),
+            fgcolor = Blitbuffer.COLOR_GRAY_3,
+            bgcolor = Blitbuffer.COLOR_WHITE,
             max_width = inner_w,
         }
-        hint_h = hint_tw:getSize().h + Size.padding.tiny
+        hint_h = hint_tw:getSize().h + Size.padding.small
     end
 
     local food_list = Engine.FOOD_ORDER
@@ -281,7 +282,7 @@ function FeedDialog:buildLayout()
     local content_col = VerticalGroup:new{ align = "center" }
     if hint_tw then
         table.insert(content_col, hint_tw)
-        table.insert(content_col, VerticalSpan:new{ width = Size.padding.tiny })
+        table.insert(content_col, VerticalSpan:new{ width = Size.padding.small })
     end
     table.insert(content_col, grid_col)
     table.insert(content_col, VerticalSpan:new{ width = nav_gap })

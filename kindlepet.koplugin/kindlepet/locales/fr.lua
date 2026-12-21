@@ -100,12 +100,12 @@ return {
     food_tea = "Thé vert",
     food_golden_candy = "Bonbon doré",
     feed_title = "Garde-manger",
+    feed_pantry_hint = "Complétez votre série quotidienne pour gagner de la nourriture.",
     feed_card_qty = "x%d",
     feed_card_hunger = "+%d Faim",
     feed_card_mood = "+%d Humeur",
     feed_card_hygiene = "+%d Hyg.",
     feed_card_streak_restore = "Restaure la série perdue",
-    feed_empty_short = "Garde-manger vide : lisez encore %d min.",
     feed_empty = "Votre garde-manger est vide.\n\nLisez encore %d min aujourd'hui pour atteindre votre objectif (%d min) et gagner 1 à 3 aliments au hasard.",
     btn_cancel = "Annuler",
 

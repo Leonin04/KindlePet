@@ -2609,7 +2609,10 @@ def render_vacation_icon(size: int = 128, color: bool = False) -> Image.Image:
         foam = build_wave_crest(y_base=113.5, amp=2.0, phase=0.75, period=37.0, x0=seg_x0, x1=seg_x1)
         draw.line(pts(foam), fill=(255, 255, 255, 225), width=w_thin)
 
-    return img.resize((size, size), Image.LANCZOS)
+    resized = img.resize((size, size), Image.LANCZOS)
+    rgb = Image.new("RGB", (size, size), (255, 255, 255))
+    rgb.paste(resized, (0, 0), resized)
+    return rgb
 
 
 def _make_stat_circle_template(inner_rows: List[str]) -> List[str]:
@@ -2811,13 +2814,28 @@ def render_grid(grid: List[str], target_size: int) -> Image.Image:
 def render_silhouette(grid: List[str], target_size: int) -> Image.Image:
     h = len(grid)
     w = len(grid[0])
-    exterior = _exterior_dot_mask(grid)
+    # Build a temporary closed grid to keep flood-fill from leaking through 1px outline gaps
+    closed = [list(row) for row in grid]
+    for y in range(h):
+        for x in range(w):
+            if grid[y][x] == ".":
+                l = x > 0 and grid[y][x - 1] != "."
+                r = x + 1 < w and grid[y][x + 1] != "."
+                u = y > 0 and grid[y - 1][x] != "."
+                d = y + 1 < h and grid[y + 1][x] != "."
+                ul = x > 0 and y > 0 and grid[y - 1][x - 1] != "."
+                ur = x + 1 < w and y > 0 and grid[y - 1][x + 1] != "."
+                dl = x > 0 and y + 1 < h and grid[y + 1][x - 1] != "."
+                dr = x + 1 < w and y + 1 < h and grid[y + 1][x + 1] != "."
+                if (l and r) or (u and d) or (ul and dr) or (ur and dl):
+                    closed[y][x] = "#"
+    exterior = _exterior_dot_mask(["".join(r) for r in closed])
     img = Image.new("RGB", (w, h), (255, 255, 255))
     pixels = img.load()
     for y, row in enumerate(grid):
         for x, ch in enumerate(row):
             if ch != "." or not exterior[y][x]:
-                pixels[x, y] = (18, 20, 24)
+                pixels[x, y] = (0, 0, 0)
     return img.resize((target_size, target_size), Image.NEAREST)
 
 
@@ -3131,9 +3149,7 @@ def main() -> None:
     vac_col = render_vacation_icon(128, color=True)
     vac_col.save(color_dir / "icon_vacation.png", format="PNG", optimize=True)
     color_count += 1
-    vac_preview = Image.new("RGB", vac_bw.size, (255, 255, 255))
-    vac_preview.paste(vac_bw, (0, 0), vac_bw)
-    extras_rendered.append(("icon_vacation", vac_preview))
+    extras_rendered.append(("icon_vacation", vac_bw))
 
     if args.main_preview:
         build_contact_sheet(animal_rendered, 7, Path(args.main_preview))

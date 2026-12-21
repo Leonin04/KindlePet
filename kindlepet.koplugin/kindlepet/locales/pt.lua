@@ -100,12 +100,12 @@ return {
     food_tea = "Chá verde",
     food_golden_candy = "Doce dourado",
     feed_title = "Despensa de comida",
+    feed_pantry_hint = "Completa a tua série diária para conseguir comida para o teu mascote.",
     feed_card_qty = "x%d",
     feed_card_hunger = "+%d Fome",
     feed_card_mood = "+%d Ânimo",
     feed_card_hygiene = "+%d Hig.",
     feed_card_streak_restore = "Recupera série perdida",
-    feed_empty_short = "Sem comida: leia mais %d min para ganhar comida.",
     feed_empty = "Não tem comida na despensa.\n\nLeia mais %d min hoje para cumprir a meta (%d min) e ganhar 1 a 3 comidas aleatórias.",
     btn_cancel = "Cancelar",
 

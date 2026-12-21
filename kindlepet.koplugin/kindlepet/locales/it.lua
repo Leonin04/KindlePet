@@ -100,12 +100,12 @@ return {
     food_tea = "Tè verde",
     food_golden_candy = "Caramella dorata",
     feed_title = "Dispensa",
+    feed_pantry_hint = "Completa la tua serie giornaliera per ottenere cibo per il tuo compagno.",
     feed_card_qty = "x%d",
     feed_card_hunger = "+%d Fame",
     feed_card_mood = "+%d Umore",
     feed_card_hygiene = "+%d Ig.",
     feed_card_streak_restore = "Recupera serie persa",
-    feed_empty_short = "Dispensa vuota: leggi altri %d min per ottenere cibo.",
     feed_empty = "Non hai più cibo in dispensa.\n\nLeggi altri %d min oggi per completare il tuo obiettivo (%d min) e guadagnare 1-3 cibi casuali.",
     btn_cancel = "Annulla",
 

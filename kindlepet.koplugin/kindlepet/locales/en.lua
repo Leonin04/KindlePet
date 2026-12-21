@@ -100,12 +100,12 @@ return {
     food_tea = "Green Tea",
     food_golden_candy = "Golden Candy",
     feed_title = "Food Pantry",
+    feed_pantry_hint = "Complete your daily reading streak to earn food for your pet.",
     feed_card_qty = "x%d",
     feed_card_hunger = "+%d Hunger",
     feed_card_mood = "+%d Mood",
     feed_card_hygiene = "+%d Hyg.",
     feed_card_streak_restore = "Restores lost streak",
-    feed_empty_short = "Empty pantry: read %d more min to earn food.",
     feed_empty = "Your pantry is empty.\n\nRead %d more min today to reach your daily goal (%d min) and earn 1-3 random foods.",
     btn_cancel = "Cancel",
 
