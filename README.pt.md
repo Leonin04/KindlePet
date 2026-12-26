@@ -24,7 +24,7 @@ O **KindlePet** transforma o seu Kindle, Kobo ou qualquer leitor com KOReader nu
 - **Cupões de adoção:** Ganhe um **Cupão de adoção** garantido aos **7 dias de série**, por **Cuidado perfeito** (vida natural completa sem nunca adoecer) ou com **2% de probabilidade** diária, com janela explicativa dedicada. Ao nascer um ovo, use 1 cupão para escolher qualquer uma das 16 espécies num seletor visual paginado (`▲`/`▼`).
 - **Evolução visual e Modo Férias (48 h):** Toque na seta no topo esquerdo para ver a **silhueta** da próxima fase com barras de progresso. Vai estar fora? Toque na **ilha com guarda-sol** no topo para congelar fome, higiene, ânimo e **envelhecimento natural** durante **2 dias (48 h)**.
 - **Modo de Cores automático + Preto e Branco:** Nítido em ecrãs monocromáticos e com paleta pastel suave automática em leitores a cores (Kobo Clara Colour, Kindle Colorsoft, etc.), configurável em **Definições gerais**.
-- **Interface tátil unificada com percentagens exatas:** Por baixo do mascote existem 3 círculos grandes com as **percentagens exatas**: toque no **mascote** para dar carinho (com saudações dinâmicas), **garfo e faca** para a **despensa paginada**, **sabonete** para limpar e **cara sorridente** para jogar.
+- **Interface tátil unificada com percentagens exatas:** Por baixo do mascote existem 3 círculos grandes com as **percentagens exatas**: toque no **mascote** para dar carinho (com saudações dinâmicas), no **ícone de estado** no canto superior direito do quadro (estrelinha, caveira ou fome) para ver o significado logo abaixo, **garfo e faca** para a **despensa paginada**, **sabonete** para limpar e **cara sorridente** para jogar.
 - **Despensa visual paginada (8 itens):** Ilustrações PNG para **Maçã, Onigiri, Hambúrguer, Ramen, Gelado, Bolo, Chá verde** e o especial **Doce dourado** (recupera uma série perdida) em páginas 2×2.
 - **Álbum de Mascotes e Histórico:** Toque no **livro** no topo para ver todos os seus mascotes com **ficha visual completa** e **carimbos estilo passaporte** à direita de cada linha (**coroa** por vida plena feliz, **caveira** por descuido e **seta circular** por reinício manual), ou no **relógio** para consultar o histórico paginado de ações.
 - **Ciclo de vida natural e Despedida:** Cada mascote adulto completa tranquilamente o seu ciclo de vida entre os **21 e 24 dias ativos** (em pausa no **Modo Férias**), apresentando uma **mensagem de despedida**, atribuindo o **carimbo de coroa** no Álbum, um **bónus de 3 comidas** na despensa e o prémio **Cuidado perfeito** (**+1 Cupão de adoção** se nunca adoeceu).
@@ -53,11 +53,11 @@ O **KindlePet** transforma o seu Kindle, Kobo ou qualquer leitor com KOReader nu
 
 | 16 animais e widgets Bookshelf / SimpleUI |
 | :---: |
-| <img src="docs/screenshots/animals_and_bookshelf.png" alt="16 animais, Bookshelf e SimpleUI" width="580" /> |
+| <img src="docs/screenshots/animals_and_bookshelf.png" alt="16 animais, Bookshelf, SimpleUI e ZenOS" width="580" /> |
 
-| Evolução, Álbum de Mascotes, Modo Férias e Cupões de adoção |
+| Novidades v1.5: 4 novas espécies, carimbos de passaporte, menu Widgets (ZenOS) e ícones clicáveis |
 | :---: |
-| <img src="docs/screenshots/v14_features.png" alt="Evolução, Álbum, Férias e Cupões" width="580" /> |
+| <img src="docs/screenshots/v15_features.png" alt="Novidades v1.5: 4 novas espécies, carimbos de passaporte, menu Widgets com ZenOS e ícones clicáveis" width="580" /> |
 
 </div>
 

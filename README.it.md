@@ -24,7 +24,7 @@
 - **Buoni adozione:** Ottieni un **Buono adozione** garantito ogni **7 giorni di serie**, con la **Cura perfetta** (vita naturale completa senza mai ammalarsi) o con il **2% di probabilità** giornaliera, con finestra dedicata. Alla schiusa puoi usare 1 buono per scegliere qualsiasi delle 16 specie da un selettore visivo paginato (`▲`/`▼`).
 - **Evoluzione visiva e Modalità Vacanza (48 h):** Tocca la freccia in alto a sinistra per la **silhouette** dello stadio successivo con barre di progresso. Fai una pausa? Tocca l'icona **isola con ombrellone** per congelare fame, igiene, umore e **invecchiamento naturale** per **2 giorni (48 h)**.
 - **Modalità Colori automatica & Bianco e Nero:** Nitido sugli schermi monocromi e automaticamente in colori pastello su dispositivi e-ink a colori (Kobo Clara Colour, Kindle Colorsoft, ecc.), regolabile in **Impostazioni generali**.
-- **Interfaccia touch unificata con percentuali esatte:** Sotto il tuo animale ci sono 3 cerchi grandi con le **percentuali esatte**: tocca l'**animale** per accarezzarlo (con saluti dinamici), **forchetta e coltello** per la **dispensa paginata**, **saponetta** per pulire e **faccina felice** per il menu giochi.
+- **Interfaccia touch unificata con percentuali esatte:** Sotto il tuo animale ci sono 3 cerchi grandi con le **percentuali esatte**: tocca l'**animale** per accarezzarlo (con saluti dinamici), l'**icona di stato** in alto a destra del riquadro (stellina, teschio o fame) per leggerne il significato sotto, **forchetta e coltello** per la **dispensa paginata**, **saponetta** per pulire e **faccina felice** per il menu giochi.
 - **Dispensa visiva paginata (8 oggetti):** Icone PNG per **Mela, Onigiri, Hamburger, Ramen, Gelato, Torta, Tè verde** e la rara **Caramella dorata** (recupera una serie persa) in pagine 2×2.
 - **Album degli Animali e Cronologia:** Tocca il **libro** in alto per l'elenco paginato di tutti i tuoi animali con **scheda dettagliata** e **timbri stile passaporto** a destra di ogni riga (**corona** per una vita piena e felice, **teschio** per trascuratezza e **freccia circolare** per riavvio manuale) o l'**orologio** per le azioni recenti.
 - **Ciclo di vita naturale e Addio:** Ogni animale adulto completa serenamente la sua vita naturale tra i **21 e 24 giorni attivi** (in pausa durante la **Modalità Vacanza**), mostrando un **messaggio d'addio**, assegnando il **timbro corona** nell'Album, un **bonus di 3 cibi** in dispensa e il premio **Cura perfetta** (**+1 Buono adozione** se non si è mai ammalato).
@@ -53,11 +53,11 @@
 
 | 16 animali e widget Bookshelf / SimpleUI |
 | :---: |
-| <img src="docs/screenshots/animals_and_bookshelf.png" alt="16 animali, Bookshelf e SimpleUI" width="580" /> |
+| <img src="docs/screenshots/animals_and_bookshelf.png" alt="16 animali, Bookshelf, SimpleUI e ZenOS" width="580" /> |
 
-| Evoluzione, Album degli Animali, Modalità Vacanza e Buoni adozione |
+| Novità v1.5: 4 nuove specie, timbri passaporto, menu Widget (ZenOS) e icone cliccabili |
 | :---: |
-| <img src="docs/screenshots/v14_features.png" alt="Evoluzione, Album, Vacanza e Buoni adozione" width="580" /> |
+| <img src="docs/screenshots/v15_features.png" alt="Novità v1.5: 4 nuove specie, timbri passaporto, menu Widget con ZenOS e icone cliccabili" width="580" /> |
 
 </div>
 

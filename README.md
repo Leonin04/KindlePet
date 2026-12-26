@@ -24,7 +24,7 @@
 - **Adoption Tickets:** Earn an **Adoption Ticket** guaranteed on every **7-day reading streak**, by completing a full life with **Perfect Care** (never getting sick), or via a **2% chance** on daily goals — complete with a dedicated popup explaining your reward. When an egg hatches, spend 1 ticket to pick any of the 16 species from a paginated visual selector (`▲`/`▼`) instead of hatching at random.
 - **Visual evolution & 2-day Vacation Mode:** Tap the top-left evolution arrow icon to view a silhouette preview of the next stage with progress bars for days and reading minutes. Going away from your e-reader? Tap the **island & umbrella** header icon to enable **48-hour Vacation Mode** and freeze hunger, hygiene, mood, and **natural aging**.
 - **Automatic Color & B/W modes:** Looks razor-sharp on monochrome e-ink displays and automatically switches to soft pastel color sprites on color e-readers (Kobo Clara Colour, Kindle Colorsoft, etc.), with manual override in **General settings**.
-- **Clean, touch-first e-ink interface:** Big circular meters with **exact percentages** sit below your hatched pet and double as quick actions — tap the **pet** to pet them (with time-of-day & absence greetings), **fork & knife** to open the **paginated Food Pantry**, **soap** to clean up, and **smiley face** for the visual play menu.
+- **Clean, touch-first e-ink interface:** Big circular meters with **exact percentages** sit below your hatched pet and double as quick actions — tap the **pet** to pet them (with time-of-day & absence greetings), the top-right **status badge** inside the pet box (sparkle, skull, or hungry) to see what it means right below, **fork & knife** to open the **paginated Food Pantry**, **soap** to clean up, and **smiley face** for the visual play menu.
 - **Visual Food Pantry (8 items):** Monochrome or color PNG icons for **Apple, Onigiri, Burger, Ramen, Ice Cream, Cake, Green Tea**, and the rare **Golden Candy** (restores a lost reading streak without altering stats), displayed across crisp paginated 2×2 pages with out-of-stock foods dimmed.
 - **Pets Album & Action History:** Tap the **book** header icon for a paginated list of every pet you have raised (open any entry to see its full visual **Profile Card** with days lived, reading minutes together, status, and **passport-style stamps** on the right side of each row: **crown** for a full happy life, **skull** for neglect, and **circular arrow** for manual reset), and tap the **clock** header icon to browse your recent actions.
 - **Natural lifespan & Farewell rewards:** Each adult pet peacefully completes its natural life between **21 and 24 active days** (paused during **Vacation Mode**), showing a **Farewell popup**, awarding a **Crown stamp** in your Pets Album, a **3-item Pantry Bonus** for the next egg, and a **Perfect Care** reward (**+1 Adoption Ticket** if they never got sick).
@@ -53,11 +53,11 @@
 
 | Adoptable Animals & Bookshelf/SimpleUI Widgets |
 | :---: |
-| <img src="docs/screenshots/animals_and_bookshelf.png" alt="16 animals and Bookshelf/SimpleUI integration" width="580" /> |
+| <img src="docs/screenshots/animals_and_bookshelf.png" alt="16 animals and Bookshelf, SimpleUI & ZenOS integration" width="580" /> |
 
-| Evolution Silhouette, Pets Album, Vacation Mode & Adoption Tickets |
+| v1.5 Features: 4 New Species, Passport Stamps, Widgets Menu (ZenOS) & Tappable Badges |
 | :---: |
-| <img src="docs/screenshots/v14_features.png" alt="Evolution, Pets Album, Vacation Mode and Adoption Tickets" width="580" /> |
+| <img src="docs/screenshots/v15_features.png" alt="v1.5 features: 4 new species, passport stamps, Widgets menu with ZenOS, lifespan and tappable badges" width="580" /> |
 
 </div>
 

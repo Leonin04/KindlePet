@@ -24,7 +24,7 @@
 - **Bons d'adoption :** Gagnez un **Bon d'adoption** garanti tous les **7 jours de série**, grâce au **Soin parfait** (vie naturelle complète sans jamais tomber malade) ou avec **2 % de chance** à chaque objectif quotidien, avec fenêtre explicative dédiée. À l'éclosion, utilisez 1 bon pour choisir librement l'espèce parmi les 16 disponibles dans un sélecteur paginé (`▲`/`▼`).
 - **Évolution visuelle et Mode Vacances (48 h) :** Touchez la flèche en haut à gauche pour voir la **silhouette** du prochain stade et les barres de progression. Une pause lecture ? Touchez l'icône **île et parasol** pour figer faim, hygiène, humeur et **vieillissement naturel** pendant **2 jours (48 h)**.
 - **Mode Couleur automatique + Noir et Blanc :** Net et contrasté sur liseuses monochromes, il bascule automatiquement vers une palette pastel douce sur les écrans couleur (Kobo Clara Colour, Kindle Colorsoft, etc.), avec choix manuel dans **Paramètres généraux**.
-- **Interface tactile unifiée avec pourcentages exacts :** Sous votre compagnon déjà éclos s'affichent 3 cercles avec leur **pourcentage exact** : touchez le **compagnon** pour le caresser (avec messages selon l'heure), la **fourchette et couteau** pour le **garde-manger paginé**, le **savon** pour nettoyer et le **visage souriant** pour jouer.
+- **Interface tactile unifiée avec pourcentages exacts :** Sous votre compagnon déjà éclos s'affichent 3 cercles avec leur **pourcentage exact** : touchez le **compagnon** pour le caresser (avec messages selon l'heure), l'**icône de statut** en haut à droite du cadre (étoile, crâne ou faim) pour voir sa signification juste en dessous, la **fourchette et couteau** pour le **garde-manger paginé**, le **savon** pour nettoyer et le **visage souriant** pour jouer.
 - **Garde-manger visuel paginé (8 aliments) :** Icônes PNG pour **Pomme, Onigiri, Burger, Ramen, Glace, Gâteau, Thé vert** et le rare **Bonbon doré** (restaure une série perdue) affichés en pages 2×2 ; les aliments à `x0` apparaissent grisés.
 - **Album des compagnons et Historique :** Touchez le **livre** en haut pour consulter la liste paginée de vos compagnons et leurs **fiches détaillées** (avec **tampons style passeport** à droite de chaque ligne : **couronne** pour une vie pleine et heureuse, **crâne** en cas de négligence et **flèche circulaire** pour une réinitialisation manuelle), ou l'**horloge** pour l'historique paginé de vos actions.
 - **Cycle de vie naturel et Adieux :** Chaque compagnon adulte achève paisiblement sa vie naturelle entre **21 et 24 jours actifs** (mis en pause pendant le **Mode Vacances**), avec une **fenêtre d'adieu**, le **tampon couronne** dans l'Album, un **bonus de 3 aliments** dans le garde-manger et la récompense **Soin parfait** (**+1 Bon d'adoption** s'il n'a jamais été malade).
@@ -53,11 +53,11 @@
 
 | 16 animaux adoptables et widgets Bookshelf / SimpleUI |
 | :---: |
-| <img src="docs/screenshots/animals_and_bookshelf.png" alt="16 animaux et intégration Bookshelf/SimpleUI" width="580" /> |
+| <img src="docs/screenshots/animals_and_bookshelf.png" alt="16 animaux et intégration Bookshelf, SimpleUI et ZenOS" width="580" /> |
 
-| Évolution par silhouette, Album, Mode Vacances et Bons d'adoption |
+| Nouveautés v1.5 : 4 nouvelles espèces, tampons passeport, menu Widgets (ZenOS) et badges cliquables |
 | :---: |
-| <img src="docs/screenshots/v14_features.png" alt="Évolution, Album, Mode Vacances et Bons" width="580" /> |
+| <img src="docs/screenshots/v15_features.png" alt="Nouveautés v1.5 : 4 nouvelles espèces, tampons passeport, menu Widgets avec ZenOS et badges cliquables" width="580" /> |
 
 </div>
 
