@@ -211,15 +211,21 @@ function BestiaryDialog:buildDetailCard(entry, inner_w, body_h, lang)
         max_width = row_w,
     }
 
+    local stamp_file = self:getStampSprite(entry)
+    local side_indent = Screen:scaleBySize(18)
+    local stamp_gap = Screen:scaleBySize(14)
+    local max_stamp_size = math.min(Screen:scaleBySize(108), math.floor(row_w * 0.26))
+    local info_w = stamp_file and math.max(120, row_w - max_stamp_size - stamp_gap - side_indent) or row_w
+
     local info_col = VerticalGroup:new{
         align = "left",
-        self:buildDetailRow("icon_pet_paw.png", t(lang, "pet_card_species_stage", sp_label, st_label), row_w, icon_size),
+        self:buildDetailRow("icon_pet_paw.png", t(lang, "pet_card_species_stage", sp_label, st_label), info_w, icon_size),
         VerticalSpan:new{ width = Screen:scaleBySize(8) },
-        self:buildDetailRow("icon_history.png", t(lang, "pet_card_days", entry.age_days or 0), row_w, icon_size),
+        self:buildDetailRow("icon_history.png", t(lang, "pet_card_days", entry.age_days or 0), info_w, icon_size),
         VerticalSpan:new{ width = Screen:scaleBySize(8) },
-        self:buildDetailRow("icon_instructions.png", t(lang, "pet_card_reading", entry.reading_minutes or 0), row_w, icon_size),
+        self:buildDetailRow("icon_instructions.png", t(lang, "pet_card_reading", entry.reading_minutes or 0), info_w, icon_size),
         VerticalSpan:new{ width = Screen:scaleBySize(8) },
-        self:buildDetailRow(self:getStatusIcon(entry), self:getDeathReasonLabel(entry, lang), row_w, icon_size),
+        self:buildDetailRow(self:getStatusIcon(entry), self:getDeathReasonLabel(entry, lang), info_w, icon_size),
     }
 
     local back_icon_size = Screen:scaleBySize(16)
@@ -254,10 +260,35 @@ function BestiaryDialog:buildDetailCard(entry, inner_w, body_h, lang)
     }
     self.back_target = back_btn
 
-    local info_box = LeftContainer:new{
-        dimen = Geom:new{ w = row_w, h = info_col:getSize().h },
-        info_col,
-    }
+    local info_h = info_col:getSize().h
+    local info_box
+    if stamp_file then
+        local stamp_size = math.min(info_h, max_stamp_size)
+        local stamp_slot_w = row_w - info_w - stamp_gap - side_indent
+        info_box = HorizontalGroup:new{
+            align = "center",
+            LeftContainer:new{
+                dimen = Geom:new{ w = info_w, h = info_h },
+                info_col,
+            },
+            HorizontalSpan:new{ width = stamp_gap },
+            RightContainer:new{
+                dimen = Geom:new{ w = stamp_slot_w, h = info_h },
+                ImageWidget:new{
+                    file = self.sprite_dir .. stamp_file,
+                    width = stamp_size,
+                    height = stamp_size,
+                    alpha = true,
+                },
+            },
+            HorizontalSpan:new{ width = side_indent },
+        }
+    else
+        info_box = LeftContainer:new{
+            dimen = Geom:new{ w = row_w, h = info_h },
+            info_col,
+        }
+    end
 
     local card_col = VerticalGroup:new{
         align = "center",
