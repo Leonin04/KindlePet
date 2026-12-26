@@ -21,6 +21,7 @@ return {
     species_pony = "Pony",
     species_rabbit = "Rabbit",
     species_lion = "Lion",
+    species_reindeer = "Reindeer",
     header_species_stage = "%s (%s)",
     age_days_one = "1 day",
     age_days_many = "%d days",
@@ -33,13 +34,13 @@ return {
     adoption_ticket_toast = "KindlePet: You earned an Adoption Ticket! You can pick the species on your next hatch.",
     adoption_ticket_banner = "🎟 Adoption Ticket earned! (%d owned)",
     adoption_ticket_title = "Adoption Ticket",
-    adoption_ticket_earned_msg = "You earned an Adoption Ticket!\n\nYou can spend 1 ticket when your next egg hatches to choose any of the 15 species instead of hatching a random one.\n\nTickets owned: %d",
+    adoption_ticket_earned_msg = "You earned an Adoption Ticket!\n\nYou can spend 1 ticket when your next egg hatches to choose any of the 16 species instead of hatching a random one.\n\nTickets owned: %d",
     adoption_ticket_prompt = "Your egg is ready to hatch!\n\nYou have %d Adoption Ticket(s).\nUse 1 ticket to pick the species, or hatch a random pet?",
     btn_use_ticket = "Choose species (1 ticket)",
     btn_random_species = "Random",
     species_picker_title = "Choose your pet",
     setting_adoption_tickets = "Adoption Tickets: %d",
-    adoption_ticket_info = "You have %d Adoption Ticket(s).\n\nHow to earn them:\n• Guaranteed on a 7-day reading streak (and every 7-day milestone).\n• 2%% chance each day you complete your reading goal.\n\nWhen an egg hatches, you can spend 1 ticket to choose any of the 15 species.",
+    adoption_ticket_info = "You have %d Adoption Ticket(s).\n\nHow to earn them:\n• Guaranteed on a 7-day reading streak (and every 7-day milestone).\n• 2%% chance each day you complete your reading goal.\n\nWhen an egg hatches, you can spend 1 ticket to choose any of the 16 species.",
 
     -- Top buttons
     btn_memorial = "History",
@@ -72,6 +73,9 @@ return {
     status_dirty = "Messy floor! Clean up after %s.",
     status_sad = "%s feels bored. Pet them or play a quick game.",
     status_happy = "%s is happy and healthy.",
+    badge_hint_sick = "%s is sick: give them tea from Feed to cure them.",
+    badge_hint_hungry = "%s is very hungry: give them something to eat.",
+    badge_hint_sparkle = "%s is thriving! Hunger, hygiene, and happiness are all high.",
     status_evolved = "%s evolved into %s!",
 
     -- Action feedback captions
@@ -165,10 +169,10 @@ Every 3-day streak grants a special treat (Cake, Green Tea, Ice Cream, or Golden
 3. Smiley face (Mood) → Visual menu with Shell Game (1h cooldown), Rock, Paper, Scissors (1h cooldown), and Pet (30 min). Up to 5 mood rewards/day.
 
 • Animals, Color Mode, growth & care
-Each egg hatches randomly into 1 of 12 animals: Dog, Cat, Chicken, Frog, Axolotl, Squirrel, Dragon, Owl, Snake, Hamster, Shrimp, or Lobster. If you earn an Adoption Ticket (guaranteed at a 7-day streak or 2% daily chance), you can choose the species when hatching. Supports Color Mode and 5 languages (Español, English, Français, Italiano, Português). Pets evolve with days alive & reading time (Egg → Baby → Young → Adult). Manual resets have a 24h cooldown while your pet is alive.
+Each egg hatches randomly into 1 of 16 animals: Dog, Cat, Chicken, Frog, Axolotl, Squirrel, Dragon, Owl, Snake, Hamster, Shrimp, Lobster, Pony, Rabbit, Lion, or Reindeer. If you earn an Adoption Ticket (guaranteed at a 7-day streak or 2% daily chance), you can choose the species when hatching. Supports Color Mode and 5 languages (Español, English, Français, Italiano, Português). Pets evolve with days alive & reading time (Egg → Baby → Young → Adult). Manual resets have a 24h cooldown while your pet is alive.
 
-• Bookshelf, SimpleUI & safe updates
-Compatible with Bookshelf and SimpleUI home widgets. Save data lives outside the plugin folder, so updating never erases your pet.]],
+• Widgets (Bookshelf, SimpleUI, ZenOS) & safe updates
+Compatible with Bookshelf, SimpleUI, and the ZenOS bottom bar via Settings → Widgets. Save data lives outside the plugin folder, so updating never erases your pet.]],
 
     -- Memorial dialog
 
@@ -237,6 +241,16 @@ Compatible with Bookshelf and SimpleUI home widgets. Save data lives outside the
     simpleui_home_added = "KindlePet added to SimpleUI Home Screen.",
     simpleui_home_removed = "KindlePet removed from SimpleUI Home Screen.",
     simpleui_home_failed = "Could not update SimpleUI Home Screen.",
+
+    -- Widgets submenu & ZenOS module
+    setting_cat_widgets = "Widgets",
+    val_unavailable = "Unavailable",
+    widget_not_available = "%s is not installed or active in KOReader.",
+    setting_zenos_home = "Show on ZenOS home: %s",
+    zenos_home_added = "KindlePet added to ZenOS bottom bar.",
+    zenos_home_removed = "KindlePet removed from ZenOS bottom bar.",
+    zenos_home_full = "ZenOS bottom bar already has the maximum of 7 buttons. Disable one first.",
+    zenos_home_failed = "Could not update ZenOS Home Screen.",
 
     -- Bestiary & Action History
     activity_title = "Action History",

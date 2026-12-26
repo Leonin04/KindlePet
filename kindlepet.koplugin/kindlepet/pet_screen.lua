@@ -255,6 +255,33 @@ function PetScreen:getDefaultStatusCaption(lang)
     return t(lang, "status_happy", pet.name)
 end
 
+local STATUS_BADGE_HINT_KEYS = {
+    ["badge_sick.png"] = "badge_hint_sick",
+    ["badge_hungry.png"] = "badge_hint_hungry",
+    ["badge_sparkle.png"] = "badge_hint_sparkle",
+}
+
+function PetScreen:showCaption(text)
+    self.caption_override = text
+    UIManager:nextTick(function()
+        if not self.is_open then
+            return
+        end
+        self:buildLayout()
+        UIManager:setDirty(self, "ui")
+        self:resumeAnimation()
+    end)
+end
+
+function PetScreen:handleBadgeTap(badge_file)
+    local hint_key = STATUS_BADGE_HINT_KEYS[badge_file]
+    if not hint_key then
+        return
+    end
+    local name = (self.state and self.state.pet and self.state.pet.name) or "Mochi"
+    self:showCaption(I18n.t(self:getLang(), hint_key, name))
+end
+
 function PetScreen:buildIconTapTarget(sprite_file, icon_size, pad, callback)
     local holder = FrameContainer:new{
         bordersize = 0,
@@ -513,11 +540,9 @@ function PetScreen:buildLayout()
     local badge_row_w = content_w - Size.padding.default * 2 - Size.border.window * 2
     local badge_widget
     if badge_file then
-        badge_widget = ImageWidget:new{
-            file = self.sprite_dir .. badge_file,
-            width = badge_size,
-            height = badge_size,
-        }
+        badge_widget = self:buildIconTapTarget(badge_file, badge_size, 0, function()
+            self:handleBadgeTap(badge_file)
+        end)
     else
         badge_widget = VerticalSpan:new{ width = badge_size }
     end

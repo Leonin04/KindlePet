@@ -21,6 +21,7 @@ return {
     species_pony = "Poney",
     species_rabbit = "Lapin",
     species_lion = "Lion",
+    species_reindeer = "Renne",
     header_species_stage = "%s (%s)",
     age_days_one = "1 jour",
     age_days_many = "%d jours",
@@ -33,13 +34,13 @@ return {
     adoption_ticket_toast = "KindlePet : Vous avez gagné un Bon d'adoption ! Vous pourrez choisir l'espèce à la prochaine éclosion.",
     adoption_ticket_banner = "🎟 Bon d'adoption gagné ! (%d en stock)",
     adoption_ticket_title = "Bon d'adoption",
-    adoption_ticket_earned_msg = "Vous avez gagné un Bon d'adoption !\n\nUtilisez 1 bon à la prochaine éclosion pour choisir librement l'espèce parmi les 15 disponibles au lieu d'un tirage au sort.\n\nBons disponibles : %d",
+    adoption_ticket_earned_msg = "Vous avez gagné un Bon d'adoption !\n\nUtilisez 1 bon à la prochaine éclosion pour choisir librement l'espèce parmi les 16 disponibles au lieu d'un tirage au sort.\n\nBons disponibles : %d",
     adoption_ticket_prompt = "Votre œuf est prêt à éclore !\n\nVous avez %d Bon(s) d'adoption.\nUtiliser 1 bon pour choisir l'espèce ou laisser le hasard décider ?",
     btn_use_ticket = "Choisir l'espèce (1 bon)",
     btn_random_species = "Aléatoire",
     species_picker_title = "Choisissez votre compagnon",
     setting_adoption_tickets = "Bons d'adoption : %d",
-    adoption_ticket_info = "Vous avez %d Bon(s) d'adoption.\n\nComment en obtenir :\n• Garanti après 7 jours de série (et chaque palier de 7 jours).\n• 2%% de chance chaque jour en atteignant votre objectif.\n\nÀ l'éclosion d'un œuf, vous pouvez utiliser 1 bon pour choisir parmi les 15 espèces.",
+    adoption_ticket_info = "Vous avez %d Bon(s) d'adoption.\n\nComment en obtenir :\n• Garanti après 7 jours de série (et chaque palier de 7 jours).\n• 2%% de chance chaque jour en atteignant votre objectif.\n\nÀ l'éclosion d'un œuf, vous pouvez utiliser 1 bon pour choisir parmi les 16 espèces.",
 
     -- Top buttons
     btn_memorial = "Historique",
@@ -72,6 +73,9 @@ return {
     status_dirty = "C'est sale ! Nettoyez l'espace de %s.",
     status_sad = "%s s'ennuie. Caressez-le ou faites une partie.",
     status_happy = "%s est heureux et en pleine forme.",
+    badge_hint_sick = "%s est malade : donne-lui du thé dans Nourrir pour le soigner.",
+    badge_hint_hungry = "%s a très faim : donne-lui quelque chose à manger.",
+    badge_hint_sparkle = "%s rayonne ! Faim, hygiène et bonheur sont très élevés.",
     status_evolved = "%s a évolué en %s !",
 
     -- Action feedback captions
@@ -165,10 +169,10 @@ Tous les 3 jours de série vous recevez une friandise spéciale (Gâteau, Thé v
 3. Visage souriant (Humeur) → Menu Gobelets (1 h), Pierre, Feuille, Ciseaux (1 h) et Caresser (30 min). Jusqu'à 5 récompenses/jour.
 
 • Animaux, mode couleur et soins
-Chaque œuf donne 1 des 12 animaux : Chien, Chat, Poule, Grenouille, Axolotl, Écureuil, Dragon, Hibou, Serpent, Hamster, Crevette ou Homard. Avec un Bon d'adoption (garanti à 7 jours de série ou 2% de chance/jour), vous pouvez choisir l'espèce à l'éclosion. Compatible mode couleur et 5 langues (Español, English, Français, Italiano, Português). Évolution selon les jours et minutes lues (Œuf → Bébé → Jeune → Adulte). Réinitialisation manuelle limitée à 1 fois toutes les 24 h.
+Chaque œuf donne 1 des 16 animaux : Chien, Chat, Poule, Grenouille, Axolotl, Écureuil, Dragon, Hibou, Serpent, Hamster, Crevette, Homard, Poney, Lapin, Lion ou Renne. Avec un Bon d'adoption (garanti à 7 jours de série ou 2% de chance/jour), vous pouvez choisir l'espèce à l'éclosion. Compatible mode couleur et 5 langues (Español, English, Français, Italiano, Português). Évolution selon les jours et minutes lues (Œuf → Bébé → Jeune → Adulte). Réinitialisation manuelle limitée à 1 fois toutes les 24 h.
 
-• Bookshelf, SimpleUI et mises à jour sûres
-Compatible avec Bookshelf et SimpleUI sur l'écran d'accueil. La sauvegarde est hors du dossier du plugin, les mises à jour conservent votre partie intacte.]],
+• Widgets (Bookshelf, SimpleUI, ZenOS) et mises à jour sûres
+Compatible avec Bookshelf, SimpleUI et la barre inférieure de ZenOS depuis Paramètres → Widgets. La sauvegarde est hors du dossier du plugin, les mises à jour conservent votre partie intacte.]],
 
     -- Memorial dialog
 
@@ -237,6 +241,16 @@ Compatible avec Bookshelf et SimpleUI sur l'écran d'accueil. La sauvegarde est 
     simpleui_home_added = "KindlePet ajouté à l'écran d'accueil SimpleUI.",
     simpleui_home_removed = "KindlePet retiré de l'écran d'accueil SimpleUI.",
     simpleui_home_failed = "Impossible de mettre à jour l'écran d'accueil SimpleUI.",
+
+    -- Widgets submenu & ZenOS module
+    setting_cat_widgets = "Widgets",
+    val_unavailable = "Indisponible",
+    widget_not_available = "%s n'est pas installé ou actif dans KOReader.",
+    setting_zenos_home = "Afficher dans ZenOS : %s",
+    zenos_home_added = "KindlePet ajouté à la barre inférieure de ZenOS.",
+    zenos_home_removed = "KindlePet retiré de la barre inférieure de ZenOS.",
+    zenos_home_full = "La barre inférieure de ZenOS a déjà le maximum de 7 boutons. Désactivez-en un d'abord.",
+    zenos_home_failed = "Impossible de mettre à jour l'écran d'accueil ZenOS.",
 
     -- Bestiary & Action History
     activity_title = "Historique d'actions",

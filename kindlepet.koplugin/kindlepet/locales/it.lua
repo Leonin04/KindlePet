@@ -21,6 +21,7 @@ return {
     species_pony = "Pony",
     species_rabbit = "Coniglio",
     species_lion = "Leone",
+    species_reindeer = "Renna",
     header_species_stage = "%s (%s)",
     age_days_one = "1 giorno",
     age_days_many = "%d giorni",
@@ -33,13 +34,13 @@ return {
     adoption_ticket_toast = "KindlePet: Hai vinto un Buono adozione! Potrai scegliere la specie alla prossima schiusa.",
     adoption_ticket_banner = "🎟 Buono adozione ottenuto! (%d disponibili)",
     adoption_ticket_title = "Buono adozione",
-    adoption_ticket_earned_msg = "Hai ottenuto un Buono adozione!\n\nPuoi usare 1 buono alla prossima schiusa per scegliere una delle 15 specie al posto dell'estrazione casuale.\n\nBuoni disponibili: %d",
+    adoption_ticket_earned_msg = "Hai ottenuto un Buono adozione!\n\nPuoi usare 1 buono alla prossima schiusa per scegliere una delle 16 specie al posto dell'estrazione casuale.\n\nBuoni disponibili: %d",
     adoption_ticket_prompt = "Il tuo uovo è pronto a schiudersi!\n\nHai %d Buono/i adozione.\nVuoi usare 1 buono per scegliere la specie o lasciare al caso?",
     btn_use_ticket = "Scegli specie (1 buono)",
     btn_random_species = "Casuale",
     species_picker_title = "Scegli il tuo compagno",
     setting_adoption_tickets = "Buoni adozione: %d",
-    adoption_ticket_info = "Hai %d Buono/i adozione.\n\nCome ottenerli:\n• Garantito con 7 giorni di serie consecutivi (e ogni multiplo di 7).\n• 2%% di probabilità ogni giorno al completamento dell'obiettivo.\n\nAlla schiusa di un uovo puoi usare 1 buono per scegliere tra le 15 specie.",
+    adoption_ticket_info = "Hai %d Buono/i adozione.\n\nCome ottenerli:\n• Garantito con 7 giorni di serie consecutivi (e ogni multiplo di 7).\n• 2%% di probabilità ogni giorno al completamento dell'obiettivo.\n\nAlla schiusa di un uovo puoi usare 1 buono per scegliere tra le 16 specie.",
 
     -- Top buttons
     btn_memorial = "Cronologia",
@@ -72,6 +73,9 @@ return {
     status_dirty = "È sporco! Pulisci %s perché torni a stare comodo.",
     status_sad = "%s si annoia. Accarezzalo o fai una partita.",
     status_happy = "%s è felice e in salute.",
+    badge_hint_sick = "%s è malato/a: dagli del tè da Cibo per curarlo.",
+    badge_hint_hungry = "%s ha molta fame: dagli qualcosa da mangiare.",
+    badge_hint_sparkle = "%s splende! Fame, igiene e felicità sono molto alti.",
     status_evolved = "%s si è evoluto in %s!",
 
     -- Action feedback captions
@@ -165,10 +169,10 @@ Ogni 3 giorni consecutivi ricevi un premio speciale (Torta, Tè verde, Gelato o 
 3. Faccina felice (Umore) → Menu Bicchieri (1 h), Sasso, Carta, Forbici (1 h) e Accarezza (30 min). Fino a 5 premi al giorno.
 
 • Animali, colori, evoluzione e cure
-Ogni uovo schiude 1 di 12 animali: Cane, Gatto, Gallina, Rana, Axolotl, Scoiattolo, Drago, Gufo, Serpente, Criceto, Gambero o Aragosta. Con un Buono adozione (garantito a 7 giorni di serie o 2% al giorno) puoi scegliere la specie alla schiusa. Supporta modalità a colori e 5 lingue (Español, English, Français, Italiano, Português). Evolve con giorni e minuti letti (Uovo → Cucciolo → Giovane → Adulto). Riavvio manuale limitato a 1 volta ogni 24 ore.
+Ogni uovo schiude 1 di 16 animali: Cane, Gatto, Gallina, Rana, Axolotl, Scoiattolo, Drago, Gufo, Serpente, Criceto, Gambero, Aragosta, Pony, Coniglio, Leone o Renna. Con un Buono adozione (garantito a 7 giorni di serie o 2% al giorno) puoi scegliere la specie alla schiusa. Supporta modalità a colori e 5 lingue (Español, English, Français, Italiano, Português). Evolve con giorni e minuti letti (Uovo → Cucciolo → Giovane → Adulto). Riavvio manuale limitato a 1 volta ogni 24 ore.
 
-• Bookshelf, SimpleUI e aggiornamenti sicuri
-Compatibile con Bookshelf e SimpleUI sulla schermata iniziale. I salvataggi restano fuori dalla cartella del plugin.]],
+• Widget (Bookshelf, SimpleUI, ZenOS) e aggiornamenti sicuri
+Compatibile con Bookshelf, SimpleUI e la barra inferiore di ZenOS da Impostazioni → Widget. I salvataggi restano fuori dalla cartella del plugin.]],
 
     -- Memorial dialog
 
@@ -237,6 +241,16 @@ Compatibile con Bookshelf e SimpleUI sulla schermata iniziale. I salvataggi rest
     simpleui_home_added = "KindlePet aggiunto alla schermata iniziale di SimpleUI.",
     simpleui_home_removed = "KindlePet rimosso dalla schermata iniziale di SimpleUI.",
     simpleui_home_failed = "Impossibile aggiornare la schermata iniziale di SimpleUI.",
+
+    -- Widgets submenu & ZenOS module
+    setting_cat_widgets = "Widget",
+    val_unavailable = "Non disponibile",
+    widget_not_available = "%s non è installato o attivo in KOReader.",
+    setting_zenos_home = "Mostra su ZenOS: %s",
+    zenos_home_added = "KindlePet aggiunto alla barra inferiore di ZenOS.",
+    zenos_home_removed = "KindlePet rimosso dalla barra inferiore di ZenOS.",
+    zenos_home_full = "La barra inferiore di ZenOS ha già il massimo di 7 pulsanti. Disattivane uno prima.",
+    zenos_home_failed = "Impossibile aggiornare la schermata iniziale di ZenOS.",
 
     -- Bestiary & Action History
     activity_title = "Cronologia azioni",

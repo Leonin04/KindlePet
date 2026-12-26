@@ -21,6 +21,7 @@ return {
     species_pony = "Pónei",
     species_rabbit = "Coelho",
     species_lion = "Leão",
+    species_reindeer = "Rena",
     header_species_stage = "%s (%s)",
     age_days_one = "1 dia",
     age_days_many = "%d dias",
@@ -33,13 +34,13 @@ return {
     adoption_ticket_toast = "KindlePet: Ganhaste um Cupão de adoção! Poderás escolher a espécie no próximo nascimento.",
     adoption_ticket_banner = "🎟 Cupão de adoção ganho! (%d disponíveis)",
     adoption_ticket_title = "Cupão de adoção",
-    adoption_ticket_earned_msg = "Ganhaste um Cupão de adoção!\n\nPodes usar 1 cupão no próximo nascimento para escolher qualquer uma das 15 espécies em vez de ser aleatório.\n\nCupões disponíveis: %d",
+    adoption_ticket_earned_msg = "Ganhaste um Cupão de adoção!\n\nPodes usar 1 cupão no próximo nascimento para escolher qualquer uma das 16 espécies em vez de ser aleatório.\n\nCupões disponíveis: %d",
     adoption_ticket_prompt = "O teu ovo está pronto a nascer!\n\nTens %d Cupão(ões) de adoção.\nQueres usar 1 cupão para escolher a espécie ou deixar ao acaso?",
     btn_use_ticket = "Escolher espécie (1 cupão)",
     btn_random_species = "Aleatório",
     species_picker_title = "Escolhe o teu mascote",
     setting_adoption_tickets = "Cupões de adoção: %d",
-    adoption_ticket_info = "Tens %d Cupão(ões) de adoção.\n\nComo consegui-los:\n• Garantido aos 7 dias seguidos a ler (e a cada múltiplo de 7).\n• 2%% de probabilidade por dia ao concluir a meta diária.\n\nAo nascer um ovo, podes gastar 1 cupão para escolher qualquer uma das 15 espécies.",
+    adoption_ticket_info = "Tens %d Cupão(ões) de adoção.\n\nComo consegui-los:\n• Garantido aos 7 dias seguidos a ler (e a cada múltiplo de 7).\n• 2%% de probabilidade por dia ao concluir a meta diária.\n\nAo nascer um ovo, podes gastar 1 cupão para escolher qualquer uma das 16 espécies.",
 
     -- Top buttons
     btn_memorial = "Histórico",
@@ -72,6 +73,9 @@ return {
     status_dirty = "Está sujo! Limpe %s para ficar confortável.",
     status_sad = "%s está aborrecido. Faça carinho ou jogue com ele.",
     status_happy = "%s está feliz e saudável.",
+    badge_hint_sick = "%s está doente: dá-lhe chá em Comida para curar.",
+    badge_hint_hungry = "%s está com muita fome: dá-lhe algo para comer.",
+    badge_hint_sparkle = "%s está radiante! Fome, higiene e felicidade estão bem altos.",
     status_evolved = "%s evoluiu para %s!",
 
     -- Action feedback captions
@@ -165,10 +169,10 @@ A cada 3 dias seguidos recebe um prémio especial (Bolo, Chá verde, Gelado ou D
 3. Cara sorridente (Ânimo) → Menu Copos (1 h), Pedra, Papel, Tesoura (1 h) e Carinho (30 min). Até 5 prémios por dia.
 
 • Animais, cores, evolução e cuidados
-Cada ovo gera aleatoriamente 1 de 12 animais: Cão, Gato, Galinha, Rã, Axolote, Esquilo, Dragão, Coruja, Cobra, Hamster, Camarão ou Lagosta. Se conseguires um Cupão de adoção (garantido aos 7 dias de série ou 2% por dia), podes escolher a espécie ao nascer. Suporta modo de cores e 5 idiomas (Español, English, Français, Italiano, Português). Evolui com os dias e minutos lidos (Ovo → Bebé → Jovem → Adulto). Reinício manual limitado a 1 vez a cada 24 h.
+Cada ovo gera aleatoriamente 1 de 16 animais: Cão, Gato, Galinha, Rã, Axolote, Esquilo, Dragão, Coruja, Cobra, Hamster, Camarão, Lagosta, Pónei, Coelho, Leão ou Rena. Se conseguires um Cupão de adoção (garantido aos 7 dias de série ou 2% por dia), podes escolher a espécie ao nascer. Suporta modo de cores e 5 idiomas (Español, English, Français, Italiano, Português). Evolui com os dias e minutos lidos (Ovo → Bebé → Jovem → Adulto). Reinício manual limitado a 1 vez a cada 24 h.
 
-• Bookshelf, SimpleUI e atualizações seguras
-Compatível com Bookshelf e SimpleUI no ecrã inicial. Os dados são guardados fora da pasta do plugin, por isso nunca os perde ao atualizar.]],
+• Widgets (Bookshelf, SimpleUI, ZenOS) e atualizações seguras
+Compatível com Bookshelf, SimpleUI e a barra inferior do ZenOS em Definições → Widgets. Os dados são guardados fora da pasta do plugin, por isso nunca os perde ao atualizar.]],
 
     -- Memorial dialog
 
@@ -237,6 +241,16 @@ Compatível com Bookshelf e SimpleUI no ecrã inicial. Os dados são guardados f
     simpleui_home_added = "KindlePet adicionado ao ecrã inicial do SimpleUI.",
     simpleui_home_removed = "KindlePet removido do ecrã inicial do SimpleUI.",
     simpleui_home_failed = "Não foi possível atualizar o ecrã inicial do SimpleUI.",
+
+    -- Widgets submenu & ZenOS module
+    setting_cat_widgets = "Widgets",
+    val_unavailable = "Indisponível",
+    widget_not_available = "%s não está instalado ou ativo no KOReader.",
+    setting_zenos_home = "Mostrar no ZenOS: %s",
+    zenos_home_added = "KindlePet adicionado à barra inferior do ZenOS.",
+    zenos_home_removed = "KindlePet removido da barra inferior do ZenOS.",
+    zenos_home_full = "A barra inferior do ZenOS já tem o máximo de 7 botões. Desative um primeiro.",
+    zenos_home_failed = "Não foi possível atualizar o ecrã inicial do ZenOS.",
 
     -- Bestiary & Action History
     activity_title = "Histórico de ações",

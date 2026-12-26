@@ -47,74 +47,165 @@ function SettingsDialogs.showSettings(screen)
                 SettingsDialogs.showPetSettings(screen)
             end,
         },
+        {
+            icon = "icon_widgets.png",
+            text = t(lang, "setting_cat_widgets"),
+            callback = function()
+                SettingsDialogs.showWidgetsSettings(screen)
+            end,
+        },
+        {
+            icon = "icon_instructions.png",
+            text = t(lang, "setting_instructions"),
+            callback = function()
+                SettingsDialogs.showInstructionsDialog(screen)
+            end,
+        },
     }
 
-    local ok_kit, Kit = pcall(require, "lib/bookshelf_module_kit")
-    local has_bookshelf_shelf = ok_kit and type(Kit) == "table" and Kit.setOnHomeShelf ~= nil and Kit.onHomeShelf ~= nil
-    if has_bookshelf_shelf then
-        local is_on_shelf = Kit.onHomeShelf("kindlepet_pet") == true
-        local shelf_val_label = is_on_shelf and t(lang, "val_on") or t(lang, "val_off")
-        table.insert(items, {
-            icon = "icon_bookshelf.png",
-            text = t(lang, "setting_bookshelf_shelf", shelf_val_label),
+    local dlg = SettingsMenuDialog:new{
+        plugin_dir = screen.plugin_dir,
+        sprite_dir = screen.sprite_dir,
+        state = screen.state,
+        lang = lang,
+        title = t(lang, "settings_title"),
+        items = items,
+        target_dimen = screen.stage_inner_box and screen.stage_inner_box.dimen,
+        on_cancel = function()
+            screen:resumeAnimation()
+        end,
+    }
+    UIManager:show(dlg)
+    UIManager:setDirty(dlg, "ui")
+end
+
+local function showWidgetToast(screen, text)
+    UIManager:show(InfoMessage:new{
+        text = text,
+        timeout = 2,
+        dismiss_callback = function()
+            if screen.is_open then
+                SettingsDialogs.showWidgetsSettings(screen)
+            end
+        end,
+    })
+end
+
+local function buildWidgetToggleItem(screen, lang, spec)
+    local t = I18n.t
+    local mod = spec.load()
+    if not mod then
+        return {
+            icon = spec.icon,
+            text = t(lang, spec.label_key, t(lang, "val_unavailable")),
             callback = function()
-                local ok_call, ok_set = pcall(Kit.setOnHomeShelf, "kindlepet_pet", not is_on_shelf)
-                local msg_key
-                if ok_call and ok_set then
-                    msg_key = (not is_on_shelf) and "bookshelf_shelf_added" or "bookshelf_shelf_removed"
-                else
-                    msg_key = "bookshelf_shelf_failed"
-                end
-                UIManager:show(InfoMessage:new{
-                    text = t(lang, msg_key),
-                    timeout = 2,
-                    dismiss_callback = function()
-                        if screen.is_open then
-                            SettingsDialogs.showSettings(screen)
-                        end
-                    end,
-                })
+                showWidgetToast(screen, t(lang, "widget_not_available", spec.name))
             end,
-        })
+        }
     end
 
-    local ok_sui, SimpleUIModule = pcall(require, "kindlepet/simpleui_module")
-    local has_simpleui = ok_sui
-        and type(SimpleUIModule) == "table"
-        and type(SimpleUIModule.isAvailable) == "function"
-        and SimpleUIModule.isAvailable()
-    if has_simpleui then
-        local is_on_sui = SimpleUIModule.isOnHomeScreen() == true
-        local sui_val_label = is_on_sui and t(lang, "val_on") or t(lang, "val_off")
-        table.insert(items, {
-            icon = "icon_simpleui.png",
-            text = t(lang, "setting_simpleui_home", sui_val_label),
-            callback = function()
-                local ok_call, ok_set = pcall(SimpleUIModule.setOnHomeScreen, not is_on_sui)
-                local msg_key
-                if ok_call and ok_set then
-                    msg_key = (not is_on_sui) and "simpleui_home_added" or "simpleui_home_removed"
-                else
-                    msg_key = "simpleui_home_failed"
-                end
-                UIManager:show(InfoMessage:new{
-                    text = t(lang, msg_key),
-                    timeout = 2,
-                    dismiss_callback = function()
-                        if screen.is_open then
-                            SettingsDialogs.showSettings(screen)
-                        end
-                    end,
-                })
-            end,
-        })
+    local enabled = spec.is_enabled(mod) == true
+    local val_label = enabled and t(lang, "val_on") or t(lang, "val_off")
+    return {
+        icon = spec.icon,
+        text = t(lang, spec.label_key, val_label),
+        callback = function()
+            local ok_call, ok_set, reason = pcall(spec.toggle, mod, not enabled)
+            local msg_key
+            if ok_call and ok_set then
+                msg_key = (not enabled) and spec.msg_added or spec.msg_removed
+            elseif spec.msg_reason_map and reason and spec.msg_reason_map[reason] then
+                msg_key = spec.msg_reason_map[reason]
+            else
+                msg_key = spec.msg_failed
+            end
+            showWidgetToast(screen, t(lang, msg_key))
+        end,
+    }
+end
+
+local WIDGET_INTEGRATIONS = {
+    {
+        name = "Bookshelf",
+        icon = "icon_bookshelf.png",
+        label_key = "setting_bookshelf_shelf",
+        load = function()
+            local ok, Kit = pcall(require, "lib/bookshelf_module_kit")
+            if ok and type(Kit) == "table" and Kit.setOnHomeShelf ~= nil and Kit.onHomeShelf ~= nil then
+                return Kit
+            end
+            return nil
+        end,
+        is_enabled = function(Kit)
+            return Kit.onHomeShelf("kindlepet_pet") == true
+        end,
+        toggle = function(Kit, next_state)
+            return Kit.setOnHomeShelf("kindlepet_pet", next_state)
+        end,
+        msg_added = "bookshelf_shelf_added",
+        msg_removed = "bookshelf_shelf_removed",
+        msg_failed = "bookshelf_shelf_failed",
+    },
+    {
+        name = "SimpleUI",
+        icon = "icon_simpleui.png",
+        label_key = "setting_simpleui_home",
+        load = function()
+            local ok, mod = pcall(require, "kindlepet/simpleui_module")
+            if ok and type(mod) == "table" and type(mod.isAvailable) == "function" and mod.isAvailable() then
+                return mod
+            end
+            return nil
+        end,
+        is_enabled = function(mod)
+            return mod.isOnHomeScreen() == true
+        end,
+        toggle = function(mod, next_state)
+            return mod.setOnHomeScreen(next_state)
+        end,
+        msg_added = "simpleui_home_added",
+        msg_removed = "simpleui_home_removed",
+        msg_failed = "simpleui_home_failed",
+    },
+    {
+        name = "ZenOS",
+        icon = "icon_zenos.png",
+        label_key = "setting_zenos_home",
+        load = function()
+            local ok, mod = pcall(require, "kindlepet/zenos_module")
+            if ok and type(mod) == "table" and type(mod.isAvailable) == "function" and mod.isAvailable() then
+                return mod
+            end
+            return nil
+        end,
+        is_enabled = function(mod)
+            return mod.isOnHomeScreen() == true
+        end,
+        toggle = function(mod, next_state)
+            return mod.setOnHomeScreen(next_state)
+        end,
+        msg_added = "zenos_home_added",
+        msg_removed = "zenos_home_removed",
+        msg_failed = "zenos_home_failed",
+        msg_reason_map = { full = "zenos_home_full" },
+    },
+}
+
+function SettingsDialogs.showWidgetsSettings(screen)
+    screen:pauseAnimation()
+    local lang = screen:getLang()
+    local t = I18n.t
+    local items = {}
+
+    for _, spec in ipairs(WIDGET_INTEGRATIONS) do
+        table.insert(items, buildWidgetToggleItem(screen, lang, spec))
     end
 
     table.insert(items, {
-        icon = "icon_instructions.png",
-        text = t(lang, "setting_instructions"),
+        icon = "arrow_left.png",
+        text = t(lang, "btn_back"),
         callback = function()
-            SettingsDialogs.showInstructionsDialog(screen)
+            SettingsDialogs.showSettings(screen)
         end,
     })
 
@@ -123,7 +214,7 @@ function SettingsDialogs.showSettings(screen)
         sprite_dir = screen.sprite_dir,
         state = screen.state,
         lang = lang,
-        title = t(lang, "settings_title"),
+        title = t(lang, "setting_cat_widgets"),
         items = items,
         target_dimen = screen.stage_inner_box and screen.stage_inner_box.dimen,
         on_cancel = function()

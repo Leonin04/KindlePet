@@ -10,6 +10,7 @@ local HorizontalSpan = require("ui/widget/horizontalspan")
 local ImageWidget = require("ui/widget/imagewidget")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local LeftContainer = require("ui/widget/container/leftcontainer")
+local RightContainer = require("ui/widget/container/rightcontainer")
 local Size = require("ui/size")
 local TextBoxWidget = require("ui/widget/textboxwidget")
 local TextWidget = require("ui/widget/textwidget")
@@ -65,7 +66,7 @@ function BestiaryDialog:getEntries()
     local entries = {}
     local now = os.time()
     local pet = self.state and self.state.pet
-    if pet and pet.stage and pet.stage ~= "egg" then
+    if pet and pet.alive and pet.stage and pet.stage ~= "egg" then
         table.insert(entries, {
             name = pet.name or "Mochi",
             species = pet.species,
@@ -116,18 +117,21 @@ function BestiaryDialog:getDeathReasonLabel(entry, lang)
     return t(lang, "death_reason_unknown")
 end
 
+local REASON_STAMPS = {
+    old_age = "stamp_crown.png",
+    neglect = "stamp_skull.png",
+    reset = "stamp_reset.png",
+}
+
+function BestiaryDialog:getStampSprite(entry)
+    return entry and REASON_STAMPS[entry.death_reason] or nil
+end
+
 function BestiaryDialog:getStatusIcon(entry)
-    local reason = entry and entry.death_reason
-    if entry and entry.is_current and reason == "alive" then
+    if entry and entry.is_current and entry.death_reason == "alive" then
         return "badge_heart.png"
-    elseif reason == "old_age" then
-        return "icon_crown.png"
-    elseif reason == "reset" then
-        return "icon_reset.png"
-    elseif reason == "neglect" then
-        return "badge_sick.png"
     end
-    return "icon_pet_paw.png"
+    return self:getStampSprite(entry) or "icon_pet_paw.png"
 end
 
 function BestiaryDialog:buildDetailRow(icon_file, text_str, row_w, icon_size)
@@ -281,7 +285,10 @@ function BestiaryDialog:buildEntryCard(entry, card_w, card_h)
     local inner_w = math.max(80, card_w - pad * 2 - border * 2)
     local inner_h = math.max(Screen:scaleBySize(28), card_h - pad * 2 - border * 2)
     local sprite_size = math.min(Screen:scaleBySize(34), inner_h)
-    local text_w = math.max(60, inner_w - sprite_size - gap)
+    local stamp_file = self:getStampSprite(entry)
+    local stamp_size = math.min(Screen:scaleBySize(38), inner_h)
+    local stamp_w = stamp_file and (stamp_size + gap) or 0
+    local text_w = math.max(60, inner_w - sprite_size - gap - stamp_w)
 
     local sp_label = entry.species and t(lang, Engine.getSpeciesLabelKey(entry.species)) or "?"
     local st_label = t(lang, Engine.getStageLabelKey({
@@ -291,8 +298,6 @@ function BestiaryDialog:buildEntryCard(entry, card_w, card_h)
     local title_text = entry.name or "Mochi"
     if entry.is_current then
         title_text = title_text .. " • " .. t(lang, "pet_status_current")
-    elseif entry.death_reason == "old_age" then
-        title_text = title_text .. " ★"
     end
     local sub_text = string.format("%s (%s) • %d d • %d min", sp_label, st_label, entry.age_days or 0, entry.reading_minutes or 0)
 
@@ -335,6 +340,18 @@ function BestiaryDialog:buildEntryCard(entry, card_w, card_h)
             text_col,
         },
     }
+    if stamp_file then
+        table.insert(row, HorizontalSpan:new{ width = gap })
+        table.insert(row, RightContainer:new{
+            dimen = Geom:new{ w = stamp_size, h = inner_h },
+            ImageWidget:new{
+                file = self.sprite_dir .. stamp_file,
+                width = stamp_size,
+                height = stamp_size,
+                alpha = true,
+            },
+        })
+    end
 
     local card = FrameContainer:new{
         width = card_w,

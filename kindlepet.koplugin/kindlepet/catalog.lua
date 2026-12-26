@@ -22,7 +22,7 @@ Catalog.OLD_AGE_BONUS_FOOD_COUNT = 3
 Catalog.MAX_MEMORIAL_ENTRIES = 30
 Catalog.MAX_ACTIVITY_LOG_ENTRIES = 40
 
-Catalog.SPECIES_ORDER = { "dog", "cat", "chicken", "frog", "axolotl", "squirrel", "dragon", "owl", "snake", "hamster", "shrimp", "lobster", "pony", "rabbit", "lion" }
+Catalog.SPECIES_ORDER = { "dog", "cat", "chicken", "frog", "axolotl", "squirrel", "dragon", "owl", "snake", "hamster", "shrimp", "lobster", "pony", "rabbit", "lion", "reindeer" }
 
 Catalog.VALID_SPECIES = {
     dog = true,
@@ -40,6 +40,7 @@ Catalog.VALID_SPECIES = {
     pony = true,
     rabbit = true,
     lion = true,
+    reindeer = true,
 }
 
 Catalog.FOOD_ORDER = { "apple", "onigiri", "burger", "ramen", "icecream", "cake", "tea", "golden_candy" }

@@ -28,12 +28,44 @@ function KindlePet:init()
     self.ui.menu:registerToMainMenu(self)
     self:onDispatcherRegisterActions()
     self:registerSimpleUIModule()
+    self:registerZenOSModule()
     if UIManager and type(UIManager.nextTick) == "function" then
         UIManager:nextTick(function()
             self:registerSimpleUIModule()
+            self:registerZenOSModule()
         end)
     end
 end
+
+local function loadOptionalModule(mod_name, rel_path)
+    local ok_mod, mod = pcall(require, mod_name)
+    if ok_mod and mod then
+        return mod
+    end
+    ok_mod, mod = pcall(dofile, PLUGIN_DIR .. rel_path)
+    if ok_mod and mod then
+        return mod
+    end
+    return nil
+end
+
+function KindlePet:registerZenOSModule()
+    if self._zenos_registered then
+        return
+    end
+    local mod = loadOptionalModule("kindlepet/zenos_module", "kindlepet/zenos_module.lua")
+    if mod then
+        self._zenos_module = mod
+        if type(mod.register) == "function" and mod.register() then
+            self._zenos_registered = true
+        end
+    end
+end
+
+function KindlePet:onZenOSReady()
+    self:registerZenOSModule()
+end
+KindlePet.onZenUIReady = KindlePet.onZenOSReady
 
 function KindlePet:registerSimpleUIModule()
     if self._simpleui_registered then
@@ -44,11 +76,8 @@ function KindlePet:registerSimpleUIModule()
         ok_reg, Registry = pcall(require, "desktop_modules/moduleregistry")
     end
     if ok_reg and type(Registry) == "table" and type(Registry.register) == "function" then
-        local ok_mod, mod = pcall(require, "kindlepet/simpleui_module")
-        if not ok_mod or not mod then
-            ok_mod, mod = pcall(dofile, PLUGIN_DIR .. "kindlepet/simpleui_module.lua")
-        end
-        if ok_mod and mod then
+        local mod = loadOptionalModule("kindlepet/simpleui_module", "kindlepet/simpleui_module.lua")
+        if mod then
             local ok_call = pcall(Registry.register, mod)
             if ok_call then
                 self._simpleui_registered = true
@@ -66,6 +95,9 @@ end
 function KindlePet:notifyBookshelfRefresh()
     if type(self._bookshelf_refresh) == "function" then
         pcall(self._bookshelf_refresh)
+    end
+    if self._zenos_module and type(self._zenos_module.refreshHome) == "function" then
+        pcall(self._zenos_module.refreshHome)
     end
 end
 

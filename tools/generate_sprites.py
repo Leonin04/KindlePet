@@ -1748,6 +1748,119 @@ ANIMAL_SPECS: Dict[str, Dict[str, Dict[str, List[str]]]] = {
             },
         ),
     },
+    "reindeer": {
+        "baby": make_variants(
+            [
+                "........................",
+                "........................",
+                "........................",
+                "........#......#........",
+                "........#......#........",
+                ".......##########.......",
+                ".....##..........##.....",
+                "..###..............###..",
+                ".#...#.##......##.#...#.",
+                ".#...#.##......##.#...#.",
+                "..###....#gggg#....###..",
+                ".....#...#gggg#...#.....",
+                ".....#....####....#.....",
+                "......#..#.##.#..#......",
+                ".......###gggg###.......",
+                "......#..gggggg..#......",
+                ".....#............###...",
+                "....#...#......#...#.#..",
+                "....#.#.#..##..#.#.##...",
+                ".....####.#..#.####.....",
+                "........###..###........",
+                "........................",
+                "........................",
+                "........................",
+            ],
+            {
+                "happy": [],
+                "happy_blink": [(8, 7, ".."), (8, 15, ".."), (9, 7, "##"), (9, 15, "##")],
+                "happy_talk": [(13, 10, "####")],
+                "eat": [(13, 10, "####"), (14, 1, "#g#"), (15, 1, ".#.")],
+                "eat2": [(8, 7, ".."), (8, 15, ".."), (9, 7, "##"), (9, 15, "##"), (10, 6, "g"), (10, 17, "g")],
+                "sad": [(8, 7, ".#"), (8, 15, "#."), (9, 7, "#."), (9, 15, ".#"), (13, 9, "..##..")],
+                "sad_blink": [(8, 7, ".."), (8, 15, ".."), (9, 7, "##"), (9, 15, "##"), (13, 9, "..##..")],
+            },
+        ),
+        "young": make_variants(
+            [
+                "........................",
+                ".....#..#......#..#.....",
+                "......##........##......",
+                ".......#........#.......",
+                ".......#........#.......",
+                "......############......",
+                ".....#............#.....",
+                "..###..............###..",
+                ".#...#.##......##.#...#.",
+                ".#...#.##......##.#...#.",
+                "..###....#gggg#....###..",
+                ".....#...#gggg#...#.....",
+                ".....#....####....#.....",
+                "......#..#.##.#..#......",
+                ".......###gggg###.......",
+                "......#..gggggg..#......",
+                ".....#............###...",
+                "....#..............#.#..",
+                "....#...#......#...##...",
+                "....#.#.#..##..#.#.#....",
+                ".....####.#..#.####.....",
+                "........###..###........",
+                "........................",
+                "........................",
+            ],
+            {
+                "happy": [],
+                "happy_blink": [(8, 7, ".."), (8, 15, ".."), (9, 7, "##"), (9, 15, "##")],
+                "happy_talk": [(13, 10, "####")],
+                "eat": [(13, 10, "####"), (14, 1, "#g#"), (15, 1, ".#.")],
+                "eat2": [(8, 7, ".."), (8, 15, ".."), (9, 7, "##"), (9, 15, "##"), (10, 6, "g"), (10, 17, "g")],
+                "sad": [(8, 7, ".#"), (8, 15, "#."), (9, 7, "#."), (9, 15, ".#"), (13, 9, "..##..")],
+                "sad_blink": [(8, 7, ".."), (8, 15, ".."), (9, 7, "##"), (9, 15, "##"), (13, 9, "..##..")],
+            },
+        ),
+        "adult": make_variants(
+            [
+                "...#..#..........#..#...",
+                "....##..#......#..##....",
+                ".....#.#........#.#.....",
+                "......##........##......",
+                ".......#........#.......",
+                "......############......",
+                ".....#............#.....",
+                "..###..............###..",
+                ".#...#.##......##.#...#.",
+                ".#...#.##......##.#...#.",
+                "..###....#gggg#....###..",
+                "....#....#gggg#....#....",
+                "....#.....####.....#....",
+                ".....#...#.##.#...#.....",
+                "......####gggg####......",
+                ".....#...gggggg...#.....",
+                "....#..............#....",
+                "....#..............###..",
+                "...#....#......#....#.#.",
+                "...#....#......#....##..",
+                "...#.#..#..##..#..#.#...",
+                "....#####.#..#.#####....",
+                "........###..###........",
+                "........................",
+            ],
+            {
+                "happy": [],
+                "happy_blink": [(8, 7, ".."), (8, 15, ".."), (9, 7, "##"), (9, 15, "##")],
+                "happy_talk": [(13, 10, "####")],
+                "eat": [(13, 10, "####"), (14, 1, "#g#"), (15, 1, ".#.")],
+                "eat2": [(8, 7, ".."), (8, 15, ".."), (9, 7, "##"), (9, 15, "##"), (10, 6, "g"), (10, 17, "g")],
+                "sad": [(8, 7, ".#"), (8, 15, "#."), (9, 7, "#."), (9, 15, ".#"), (13, 9, "..##..")],
+                "sad_blink": [(8, 7, ".."), (8, 15, ".."), (9, 7, "##"), (9, 15, "##"), (13, 9, "..##..")],
+            },
+        ),
+    },
 }
 
 UNIVERSAL_PET_SPRITES: Dict[str, List[str]] = {
@@ -2070,6 +2183,42 @@ ICON_SPRITES: Dict[str, List[str]] = {
         "................",
         "................",
     ],
+    "icon_widgets": [
+        "................",
+        ".######..######.",
+        ".#gggg#..#gggg#.",
+        ".#gggg#..#gggg#.",
+        ".#gggg#..#gggg#.",
+        ".#gggg#..#gggg#.",
+        ".#gggg#..######.",
+        ".#gggg#.........",
+        ".#gggg#..######.",
+        ".#gggg#..#gggg#.",
+        ".#gggg#..#gggg#.",
+        ".#gggg#..#gggg#.",
+        ".#gggg#..#gggg#.",
+        ".######..######.",
+        "................",
+        "................",
+    ],
+    "icon_zenos": [
+        "................",
+        "..############..",
+        ".#gggggggggggg#.",
+        ".#g##########g#.",
+        ".#g#........#g#.",
+        ".#g#.######.#g#.",
+        ".#g#.....#..#g#.",
+        ".#g#....#...#g#.",
+        ".#g#...#....#g#.",
+        ".#g#..#.....#g#.",
+        ".#g#.######.#g#.",
+        ".#g#........#g#.",
+        ".#g##########g#.",
+        ".#gggggggggggg#.",
+        "..############..",
+        "................",
+    ],
     "icon_instructions": [
         "................",
         ".######..######.",
@@ -2250,6 +2399,7 @@ SPECIES_COLOR_PALETTES: Dict[str, Tuple[Tuple[int, int, int], Tuple[int, int, in
     "pony": ((216, 222, 232), (168, 96, 68)),
     "rabbit": ((250, 248, 246), (246, 176, 198)),
     "lion": ((246, 194, 78), (176, 92, 42)),
+    "reindeer": ((224, 178, 132), (232, 58, 58)),
 }
 
 UNIVERSAL_COLOR_PALETTES: Dict[str, Tuple[Tuple[int, int, int], Tuple[int, int, int]]] = {
@@ -2269,6 +2419,8 @@ UNIVERSAL_COLOR_PALETTES: Dict[str, Tuple[Tuple[int, int, int], Tuple[int, int, 
     "icon_pet_paw": ((248, 206, 214), (222, 114, 146)),
     "icon_bookshelf": ((224, 174, 120), (148, 92, 54)),
     "icon_simpleui": ((228, 238, 250), (96, 154, 216)),
+    "icon_widgets": ((224, 242, 232), (82, 166, 128)),
+    "icon_zenos": ((236, 232, 248), (118, 98, 186)),
     "icon_instructions": ((250, 246, 232), (112, 142, 186)),
     "icon_goal": ((248, 226, 226), (218, 78, 78)),
     "icon_language": ((214, 236, 250), (72, 142, 206)),
@@ -2800,7 +2952,116 @@ def render_menu_png(
 
     return img.resize((size, size), Image.LANCZOS)
 
-# 32x36 classic B/W Tamagotchi handheld shell with transparent exterior (" ")
+
+STAMP_IDS = ["crown", "skull", "reset"]
+
+
+def render_stamp_png(kind: str, size: int = 128, color: bool = False) -> Image.Image:
+    """Render a slightly rotated passport/loyalty-card circular rubber stamp."""
+    ss = 4
+    w = size * ss
+    c = w / 128.0
+    img = Image.new("RGBA", (w, w), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    if color:
+        if kind == "crown":
+            ink = (184, 122, 24, 255)
+            fill = (246, 212, 92, 255)
+        elif kind == "reset":
+            ink = (46, 118, 152, 255)
+            fill = (176, 218, 236, 255)
+        else:
+            ink = (92, 68, 108, 255)
+            fill = (216, 206, 224, 255)
+    else:
+        ink = (24, 24, 24, 255)
+        fill = (196, 196, 196, 255)
+
+    def box(x0: float, y0: float, x1: float, y1: float) -> Tuple[float, float, float, float]:
+        return (x0 * c, y0 * c, x1 * c, y1 * c)
+
+    def pts(coords: List[Tuple[float, float]]) -> List[Tuple[float, float]]:
+        return [(x * c, y * c) for x, y in coords]
+
+    w_outer = max(3, round(5.5 * c))
+    w_inner = max(2, round(2.5 * c))
+    w_shape = max(2, round(4.0 * c))
+    w_thin = max(2, round(2.6 * c))
+
+    # Outer thick stamp ring + inner thin ring
+    d.ellipse(box(8, 8, 120, 120), outline=ink, width=w_outer)
+    d.ellipse(box(21, 21, 107, 107), outline=ink, width=w_inner)
+
+    # 12 evenly spaced passport-stamp dots between the two rings
+    ring_r = 49.5
+    dot_r = 2.6
+    for i in range(12):
+        ang = 2.0 * math.pi * i / 12.0
+        dx = 64.0 + ring_r * math.cos(ang)
+        dy = 64.0 + ring_r * math.sin(ang)
+        d.ellipse(box(dx - dot_r, dy - dot_r, dx + dot_r, dy + dot_r), fill=ink)
+
+    if kind == "crown":
+        # 3-point royal crown silhouette inside the inner ring
+        crown = pts([
+            (37, 81),
+            (34, 52),
+            (50, 64),
+            (64, 42),
+            (78, 64),
+            (94, 52),
+            (91, 81),
+        ])
+        d.polygon(crown, fill=fill)
+        d.line(crown + [crown[0]], fill=ink, width=w_shape, joint="curve")
+        # Horizontal base band
+        band = box(37, 74, 91, 84)
+        d.rectangle(band, fill=fill, outline=ink, width=w_thin)
+        # Small tip pearls
+        for tx, ty in [(34, 50), (64, 40), (94, 50)]:
+            d.ellipse(box(tx - 4.2, ty - 4.2, tx + 4.2, ty + 4.2), fill=fill, outline=ink, width=w_thin)
+    elif kind == "skull":
+        # Rounded cranium + narrow jaw
+        jaw = box(49, 68, 79, 89)
+        d.rounded_rectangle(jaw, radius=round(5 * c), fill=fill, outline=ink, width=w_shape)
+        cranium = box(38, 36, 90, 77)
+        d.ellipse(cranium, fill=fill, outline=ink, width=w_shape)
+        # Seam blend between cranium and jaw
+        d.rectangle(box(52, 65, 76, 77), fill=fill)
+        # Eye sockets
+        d.ellipse(box(47, 52, 59, 64), fill=ink)
+        d.ellipse(box(69, 52, 81, 64), fill=ink)
+        # Small nose triangle
+        nose = pts([(64, 63), (60, 70), (68, 70)])
+        d.polygon(nose, fill=ink)
+        # Teeth divider lines
+        for tx in (57, 64, 71):
+            d.line(pts([(tx, 77), (tx, 87)]), fill=ink, width=w_thin)
+    elif kind == "reset":
+        # Bold circular loop-around reset arrow inside the inner ring
+        arc_w = max(4, round(7.5 * c))
+        d.arc(box(43, 43, 85, 85), start=45, end=325, fill=ink, width=arc_w)
+        # Round cap on trailing tail (45 deg)
+        r_mid = 21.0 - 7.5 / 2.0
+        tail_ang = math.radians(45)
+        tx0 = 64.0 + r_mid * math.cos(tail_ang)
+        ty0 = 64.0 + r_mid * math.sin(tail_ang)
+        cap_r = 3.6
+        d.ellipse(box(tx0 - cap_r, ty0 - cap_r, tx0 + cap_r, ty0 + cap_r), fill=ink)
+        # Arrowhead at leading end (325 deg), pointing clockwise into the gap
+        head_ang = math.radians(325)
+        hx = 64.0 + r_mid * math.cos(head_ang)
+        hy = 64.0 + r_mid * math.sin(head_ang)
+        tan_x, tan_y = -math.sin(head_ang), math.cos(head_ang)
+        rad_x, rad_y = math.cos(head_ang), math.sin(head_ang)
+        tip = (hx + tan_x * 11.0, hy + tan_y * 11.0)
+        b1 = (hx - tan_x * 3.0 + rad_x * 9.5, hy - tan_y * 3.0 + rad_y * 9.5)
+        b2 = (hx - tan_x * 3.0 - rad_x * 9.5, hy - tan_y * 3.0 - rad_y * 9.5)
+        d.polygon(pts([tip, b1, b2]), fill=ink)
+
+    rotated = img.rotate(-10, resample=Image.Resampling.BICUBIC, expand=False)
+    return rotated.resize((size, size), Image.Resampling.LANCZOS)
 # Exact LCD interior coordinates: x = 7..24 (18px), y = 9..26 (18px)
 TAMAGOTCHI_SHELL_GRID: List[str] = [
     "             ######             ",
@@ -3464,6 +3725,14 @@ def main() -> None:
         m_col_dim = render_menu_png(kind, 128, color=True, dimmed=True)
         m_col_dim.save(color_dir / f"menu_{kind}_dim.png", format="PNG", optimize=True)
         color_count += 2
+
+    for kind in STAMP_IDS:
+        st_bw = render_stamp_png(kind, 128, color=False)
+        st_bw.save(out_dir / f"stamp_{kind}.png", format="PNG", optimize=True)
+        st_col = render_stamp_png(kind, 128, color=True)
+        st_col.save(color_dir / f"stamp_{kind}.png", format="PNG", optimize=True)
+        bw_count += 1
+        color_count += 1
 
     shell_img = render_grid_rgba(TAMAGOTCHI_SHELL_GRID, 10)
     shell_img.save(out_dir / "tamagotchi_shell.png", format="PNG", optimize=True)

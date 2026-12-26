@@ -21,6 +21,7 @@ return {
     species_pony = "Pony",
     species_rabbit = "Conejo",
     species_lion = "León",
+    species_reindeer = "Reno",
     header_species_stage = "%s (%s)",
     age_days_one = "1 día",
     age_days_many = "%d días",
@@ -33,13 +34,13 @@ return {
     adoption_ticket_toast = "KindlePet: ¡Ganaste un Cupón de adopción! Podrás elegir especie al nacer tu próximo huevo.",
     adoption_ticket_banner = "🎟 ¡Cupón de adopción ganado! (Tienes %d)",
     adoption_ticket_title = "Cupón de adopción",
-    adoption_ticket_earned_msg = "¡Has conseguido un Cupón de adopción!\n\nSirve para elegir manualmente cualquiera de las 15 especies cuando nazca tu próximo huevo (en vez de salir al azar).\n\nCupones disponibles: %d",
+    adoption_ticket_earned_msg = "¡Has conseguido un Cupón de adopción!\n\nSirve para elegir manualmente cualquiera de las 16 especies cuando nazca tu próximo huevo (en vez de salir al azar).\n\nCupones disponibles: %d",
     adoption_ticket_prompt = "¡Tu huevo está listo para nacer!\n\nTienes %d Cupón(es) de adopción.\n¿Quieres usar 1 cupón para elegir la especie o dejarla al azar?",
     btn_use_ticket = "Elegir especie (1 cupón)",
     btn_random_species = "Al azar",
     species_picker_title = "Elige tu mascota",
     setting_adoption_tickets = "Cupones de adopción: %d",
-    adoption_ticket_info = "Tienes %d Cupón(es) de adopción.\n\nCómo conseguirlos:\n• Seguro al llegar a 7 días seguidos leyendo (y cada múltiplo de 7).\n• 2%% de probabilidad al completar tu meta diaria.\n\nAl nacer un huevo, puedes gastar 1 cupón para elegir cualquiera de las 15 especies.",
+    adoption_ticket_info = "Tienes %d Cupón(es) de adopción.\n\nCómo conseguirlos:\n• Seguro al llegar a 7 días seguidos leyendo (y cada múltiplo de 7).\n• 2%% de probabilidad al completar tu meta diaria.\n\nAl nacer un huevo, puedes gastar 1 cupón para elegir cualquiera de las 16 especies.",
 
     -- Top buttons
     btn_memorial = "Historial",
@@ -72,6 +73,9 @@ return {
     status_dirty = "¡Hay suciedad! Limpia a %s para que vuelva a estar cómodo.",
     status_sad = "%s está aburrido. Acarícialo o juega con él.",
     status_happy = "%s está feliz y sano.",
+    badge_hint_sick = "%s está enfermo/a: dale té desde Comida para curarle.",
+    badge_hint_hungry = "%s tiene mucha hambre: dale algo de comer.",
+    badge_hint_sparkle = "¡%s está radiante! Hambre, higiene y felicidad están muy altos.",
     status_evolved = "¡%s evolucionó a %s!",
 
     -- Action feedback captions
@@ -165,10 +169,10 @@ Cada 3 días seguidos cumpliendo tu meta recibes un premio especial (Pastel, Té
 3. Carita feliz (Ánimo) → Menú de Vasitos (1 h), Piedra, Papel, Tijera (1 h) y Acariciar (30 min). Hasta 5 premios de ánimo al día.
 
 • Animales, color, evolución y cuidados
-Al incubar nace al azar uno de 12 animales: Perro, Gato, Gallina, Rana, Ajolote, Ardilla, Dragón, Búho, Serpiente, Hámster, Gamba o Langosta. Si consigues un Cupón de adopción (seguro a los 7 días de racha o 2% diario), podrás elegir la especie al nacer. Se adapta automáticamente a color o B/N (Español, English, Français, Italiano, Português). Evolucionan con los días y minutos leídos (Huevo → Bebé → Joven → Adulto). Solo se puede reiniciar manualmente una vez cada 24 h.
+Al incubar nace al azar uno de 16 animales: Perro, Gato, Gallina, Rana, Ajolote, Ardilla, Dragón, Búho, Serpiente, Hámster, Gamba, Langosta, Pony, Conejo, León o Reno. Si consigues un Cupón de adopción (seguro a los 7 días de racha o 2% diario), podrás elegir la especie al nacer. Se adapta automáticamente a color o B/N (Español, English, Français, Italiano, Português). Evolucionan con los días y minutos leídos (Huevo → Bebé → Joven → Adulto). Solo se puede reiniciar manualmente una vez cada 24 h.
 
-• Bookshelf, SimpleUI y actualizaciones
-Compatible con Bookshelf y SimpleUI para tener tu mascota visible al abrir el lector. Tu partida se guarda fuera del plugin, así que actualizar nunca borra tu mascota.]],
+• Widgets (Bookshelf, SimpleUI, ZenOS) y actualizaciones
+Compatible con Bookshelf, SimpleUI y la barra inferior de ZenOS desde Ajustes → Widgets. Tu partida se guarda fuera del plugin, así que actualizar nunca borra tu mascota.]],
 
     -- Memorial dialog
 
@@ -237,6 +241,16 @@ Compatible con Bookshelf y SimpleUI para tener tu mascota visible al abrir el le
     simpleui_home_added = "KindlePet añadido a la pantalla de inicio de SimpleUI.",
     simpleui_home_removed = "KindlePet quitado de la pantalla de inicio de SimpleUI.",
     simpleui_home_failed = "No se pudo actualizar SimpleUI.",
+
+    -- Widgets submenu & ZenOS module
+    setting_cat_widgets = "Widgets",
+    val_unavailable = "No disponible",
+    widget_not_available = "%s no está instalado o activo en KOReader.",
+    setting_zenos_home = "Mostrar en ZenOS: %s",
+    zenos_home_added = "KindlePet añadido a la barra inferior de ZenOS.",
+    zenos_home_removed = "KindlePet quitado de la barra inferior de ZenOS.",
+    zenos_home_full = "La barra inferior de ZenOS ya tiene el máximo de 7 botones. Desactiva uno primero.",
+    zenos_home_failed = "No se pudo actualizar ZenOS.",
 
     -- Bestiary & Action History
     activity_title = "Historial de acciones",

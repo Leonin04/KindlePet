@@ -21,6 +21,7 @@ local TextWidget = require("ui/widget/textwidget")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
+local Widget = require("ui/widget/widget")
 
 local ok_kit, Kit = pcall(require, "lib/bookshelf_module_kit")
 if not ok_kit or type(Kit) ~= "table" then
@@ -89,22 +90,171 @@ local function openKindlePet()
     UIManager:broadcastEvent(Event:new("OpenKindlePet"))
 end
 
-local function buildTamagotchiWidget(sprite_dir, avail_w, icon_max_h, sprite_name, indicator_file)
-    local scale_unit = math.min(avail_w / 32, icon_max_h / 36)
-    local shell_w = math.max(32, math.floor(32 * scale_unit))
-    local shell_h = math.max(36, math.floor(36 * scale_unit))
+local SHELL_GRID_W = 32
+local SHELL_GRID_H = 36
 
-    local shell_img = ImageWidget:new{
-        file = sprite_dir .. "tamagotchi_shell.png",
-        width = shell_w,
-        height = shell_h,
-        alpha = true,
-    }
+-- 32x36 classic Tamagotchi handheld shell (exact mirror of tools/generate_sprites.py).
+-- Painted directly via Blitbuffer rectangles so exterior " " stays transparent without
+-- relying on RGBA alpha-blitting (which can drop the shell on Kobo Clara Colour / 24-32bpp).
+local TAMAGOTCHI_SHELL_GRID = {
+    "             ######             ",
+    "            ##....##            ",
+    "            #..##..#            ",
+    "            ##....##            ",
+    "          ############          ",
+    "        ###..........###        ",
+    "      ##................##      ",
+    "     #....................#     ",
+    "    #.####################.#    ",
+    "   #..#..................#..#   ",
+    "   #..#..................#..#   ",
+    "  #...#..................#...#  ",
+    "  #...#..................#...#  ",
+    "  #...#..................#...#  ",
+    " #....#..................#....# ",
+    " #....#..................#....# ",
+    " #....#..................#....# ",
+    " #....#..................#....# ",
+    " #....#..................#...g# ",
+    " #....#..................#...g# ",
+    " #....#..................#...g# ",
+    " #....#..................#...g# ",
+    " #....#..................#...g# ",
+    " #g...#..................#...g# ",
+    "  #g..#..................#..g#  ",
+    "  #g..#..................#..g#  ",
+    "  #gg.#..................#.gg#  ",
+    "   #g.####################.g#   ",
+    "   #gg....................gg#   ",
+    "    #g...###........###...g#    ",
+    "     #g..###..####..###..g#     ",
+    "     #gg......####......gg#     ",
+    "      #ggg............ggg#      ",
+    "       ##gggggggggggggg##       ",
+    "         ##gggggggggg##         ",
+    "           ##########           ",
+}
 
-    local lcd_x = math.floor(shell_w * 7 / 32 + 0.5)
-    local lcd_y = math.floor(shell_h * 9 / 36 + 0.5)
-    local lcd_r = math.floor(shell_w * 25 / 32 + 0.5)
-    local lcd_b = math.floor(shell_h * 27 / 36 + 0.5)
+local function classifyShellCell(ch, row, col)
+    if ch == "#" then
+        return "outline"
+    elseif ch == "g" then
+        return "shade"
+    elseif ch == "." then
+        local in_lcd = (col >= 7 and col <= 24 and row >= 9 and row <= 26)
+        return in_lcd and "lcd" or "body"
+    end
+    return nil
+end
+
+local function compileShellRuns(grid)
+    local runs = {}
+    for row_idx, line in ipairs(grid) do
+        local row = row_idx - 1
+        local col = 0
+        local len = #line
+        while col < len do
+            local kind = classifyShellCell(line:sub(col + 1, col + 1), row, col)
+            if kind then
+                local start_col = col
+                col = col + 1
+                while col < len and classifyShellCell(line:sub(col + 1, col + 1), row, col) == kind do
+                    col = col + 1
+                end
+                table.insert(runs, {
+                    row = row,
+                    col = start_col,
+                    len = col - start_col,
+                    kind = kind,
+                })
+            else
+                col = col + 1
+            end
+        end
+    end
+    return runs
+end
+
+local SHELL_RUNS = compileShellRuns(TAMAGOTCHI_SHELL_GRID)
+
+local SHELL_PALETTE_COLOR = {
+    outline = Blitbuffer.ColorRGB32(22, 28, 34, 255),
+    shade = Blitbuffer.ColorRGB32(86, 166, 164, 255),
+    body = Blitbuffer.ColorRGB32(136, 208, 206, 255),
+    lcd = Blitbuffer.ColorRGB32(255, 255, 255, 255),
+}
+
+local SHELL_PALETTE_BW = {
+    outline = Blitbuffer.COLOR_BLACK,
+    shade = Blitbuffer.COLOR_GRAY_B,
+    body = Blitbuffer.COLOR_WHITE,
+    lcd = Blitbuffer.COLOR_WHITE,
+}
+
+local TamagotchiWidget = Widget:extend{
+    width = 32,
+    height = 36,
+    is_color = false,
+    pet_img = nil,
+    pet_ox = 0,
+    pet_oy = 0,
+    ind_img = nil,
+    ind_ox = 0,
+    ind_oy = 0,
+}
+
+function TamagotchiWidget:getSize()
+    return Geom:new{ w = self.width, h = self.height }
+end
+
+function TamagotchiWidget:paintTo(bb, x, y)
+    local w = self.width
+    local h = self.height
+    self.dimen = Geom:new{ x = x, y = y, w = w, h = h }
+
+    local use_rgb = self.is_color and type(bb.paintRectRGB32) == "function"
+    local palette = use_rgb and SHELL_PALETTE_COLOR or SHELL_PALETTE_BW
+    local paint_fn = use_rgb and bb.paintRectRGB32 or bb.paintRect
+
+    for i = 1, #SHELL_RUNS do
+        local run = SHELL_RUNS[i]
+        local rx = x + math.floor(run.col * w / SHELL_GRID_W + 0.5)
+        local rx2 = x + math.floor((run.col + run.len) * w / SHELL_GRID_W + 0.5)
+        local ry = y + math.floor(run.row * h / SHELL_GRID_H + 0.5)
+        local ry2 = y + math.floor((run.row + 1) * h / SHELL_GRID_H + 0.5)
+        if rx2 > rx and ry2 > ry then
+            paint_fn(bb, rx, ry, rx2 - rx, ry2 - ry, palette[run.kind])
+        end
+    end
+
+    if self.pet_img then
+        self.pet_img:paintTo(bb, x + self.pet_ox, y + self.pet_oy)
+    end
+    if self.ind_img then
+        self.ind_img:paintTo(bb, x + self.ind_ox, y + self.ind_oy)
+    end
+end
+
+function TamagotchiWidget:onCloseWidget()
+    if self.pet_img and self.pet_img.free then
+        self.pet_img:free()
+    end
+    self.pet_img = nil
+    if self.ind_img and self.ind_img.free then
+        self.ind_img:free()
+    end
+    self.ind_img = nil
+end
+
+local function buildTamagotchiWidget(sprite_dir, is_color, avail_w, icon_max_h, sprite_name, indicator_file)
+    local scale_unit = math.min(avail_w / SHELL_GRID_W, icon_max_h / SHELL_GRID_H)
+    local shell_w = math.max(SHELL_GRID_W, math.floor(SHELL_GRID_W * scale_unit))
+    local shell_h = math.max(SHELL_GRID_H, math.floor(SHELL_GRID_H * scale_unit))
+
+    local lcd_x = math.floor(shell_w * 7 / SHELL_GRID_W + 0.5)
+    local lcd_y = math.floor(shell_h * 9 / SHELL_GRID_H + 0.5)
+    local lcd_r = math.floor(shell_w * 25 / SHELL_GRID_W + 0.5)
+    local lcd_b = math.floor(shell_h * 27 / SHELL_GRID_H + 0.5)
     local lcd_w = math.max(12, lcd_r - lcd_x)
     local lcd_h = math.max(12, lcd_b - lcd_y)
     local pet_pad = math.max(2, math.floor(math.min(lcd_w, lcd_h) * 0.08))
@@ -118,30 +268,32 @@ local function buildTamagotchiWidget(sprite_dir, avail_w, icon_max_h, sprite_nam
         file = sprite_dir .. sprite_name,
         width = pet_size,
         height = pet_size,
-        overlap_offset = { pet_ox, pet_oy },
     }
 
-    local group = OverlapGroup:new{
-        allow_mirroring = false,
-        dimen = Geom:new{ w = shell_w, h = shell_h },
-        shell_img,
-        pet_img,
-    }
-
+    local ind_img, ind_ox, ind_oy = nil, 0, 0
     if indicator_file and pet_size >= 24 then
         local ind_size = math.max(10, math.floor(math.min(lcd_w, lcd_h) * 0.28))
         local ind_margin = math.max(1, math.floor(lcd_w * 0.04))
-        local ind_ox = lcd_r - ind_size - ind_margin
-        local ind_oy = lcd_y + ind_margin
-        table.insert(group, ImageWidget:new{
+        ind_ox = lcd_r - ind_size - ind_margin
+        ind_oy = lcd_y + ind_margin
+        ind_img = ImageWidget:new{
             file = sprite_dir .. indicator_file,
             width = ind_size,
             height = ind_size,
-            overlap_offset = { ind_ox, ind_oy },
-        })
+        }
     end
 
-    return group
+    return TamagotchiWidget:new{
+        width = shell_w,
+        height = shell_h,
+        is_color = is_color == true,
+        pet_img = pet_img,
+        pet_ox = pet_ox,
+        pet_oy = pet_oy,
+        ind_img = ind_img,
+        ind_ox = ind_ox,
+        ind_oy = ind_oy,
+    }
 end
 
 local function buildPetOnlyWidget(sprite_dir, avail_w, icon_max_h, sprite_name, indicator_file)
@@ -316,7 +468,7 @@ return {
         if style == "pet" then
             icon_widget = buildPetOnlyWidget(sprite_dir, avail_w, icon_max_h, sprite_name, indicator_file)
         else
-            icon_widget = buildTamagotchiWidget(sprite_dir, avail_w, icon_max_h, sprite_name, indicator_file)
+            icon_widget = buildTamagotchiWidget(sprite_dir, Engine.isColorMode(state), avail_w, icon_max_h, sprite_name, indicator_file)
         end
 
         local content
