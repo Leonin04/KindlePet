@@ -19,11 +19,11 @@ local Screen = Device.screen
 
 local ConfirmDialog = require("kindlepet/confirm_dialog")
 local Engine = require("kindlepet/engine")
-local GoalPickerDialog = require("kindlepet/goal_picker_dialog")
 local I18n = require("kindlepet/i18n")
 local MemorialDialog = require("kindlepet/memorial_dialog")
 local SettingsMenuDialog = require("kindlepet/settings_menu_dialog")
 local UIHelpers = require("kindlepet/ui_helpers")
+local Updater = require("kindlepet/updater")
 
 local SettingsDialogs = {}
 
@@ -59,6 +59,13 @@ function SettingsDialogs.showSettings(screen)
             text = t(lang, "setting_instructions"),
             callback = function()
                 SettingsDialogs.showInstructionsDialog(screen)
+            end,
+        },
+        {
+            icon = "icon_evolution.png",
+            text = t(lang, "setting_check_updates", Updater.getCurrentVersion(screen.plugin_dir)),
+            callback = function()
+                SettingsDialogs.runUpdateCheck(screen)
             end,
         },
     }
@@ -257,33 +264,7 @@ function SettingsDialogs.showGeneralSettings(screen)
         and t(lang, "source_statistics")
         or t(lang, "source_session")
 
-    local goal_min = screen.state.settings.daily_goal_minutes or 30
-    local is_goal_locked = (screen.state.pet and screen.state.pet.stage ~= "egg")
     local items = {
-        {
-            icon = "icon_goal.png",
-            text = is_goal_locked and t(lang, "setting_goal_locked", goal_min) or t(lang, "setting_goal", goal_min),
-            callback = function()
-                if is_goal_locked then
-                    UIManager:show(ConfirmDialog:new{
-                        title = t(lang, "setting_goal_title"),
-                        text = t(lang, "setting_goal_locked_info", goal_min),
-                        ok_text = t(lang, "btn_ok"),
-                        cancel_text = nil,
-                        single_button = true,
-                        icon_file = screen.sprite_dir .. "icon_goal.png",
-                        target_dimen = screen.stage_inner_box and screen.stage_inner_box.dimen,
-                        ok_callback = function()
-                            if screen.is_open then
-                                SettingsDialogs.showGeneralSettings(screen)
-                            end
-                        end,
-                    })
-                else
-                    SettingsDialogs.showGoalSpinDialog(screen)
-                end
-            end,
-        },
         {
             icon = "icon_language.png",
             text = t(lang, "setting_lang", lang_display),
@@ -359,6 +340,107 @@ function SettingsDialogs.showGeneralSettings(screen)
     }
     UIManager:show(dlg)
     UIManager:setDirty(dlg, "ui")
+end
+
+local function showUpdateResultDialog(screen, text)
+    local lang = screen:getLang()
+    local t = I18n.t
+    local dlg = ConfirmDialog:new{
+        title = t(lang, "update_title"),
+        text = text,
+        ok_text = t(lang, "btn_ok"),
+        cancel_text = nil,
+        single_button = true,
+        icon_file = screen.sprite_dir .. "icon_evolution.png",
+        target_dimen = screen.stage_inner_box and screen.stage_inner_box.dimen,
+        ok_callback = function()
+            if screen.is_open then
+                SettingsDialogs.showSettings(screen)
+            end
+        end,
+    }
+    UIManager:show(dlg)
+    UIManager:setDirty(dlg, "ui")
+end
+
+function SettingsDialogs.startUpdateInstall(screen, info)
+    local lang = screen:getLang()
+    local t = I18n.t
+    local downloading = InfoMessage:new{
+        text = t(lang, "update_downloading", info.latest_version),
+        show_icon = false,
+    }
+    UIManager:show(downloading)
+    UIManager:forceRePaint()
+    UIManager:scheduleIn(0.1, function()
+        local res = Updater.downloadAndInstall(screen.plugin_dir, info.download_url)
+        UIManager:close(downloading)
+        UIManager:setDirty(screen, "ui")
+        if res and res.ok then
+            UIManager:askForRestart(t(lang, "update_installed_restart", info.latest_version))
+        else
+            local err_text
+            if res and res.err == "dev_symlink" then
+                err_text = t(lang, "update_dev_symlink")
+            else
+                err_text = t(lang, "update_install_failed", tostring(res and res.err or "error"))
+            end
+            showUpdateResultDialog(screen, err_text)
+        end
+    end)
+end
+
+function SettingsDialogs.runUpdateCheck(screen)
+    local lang = screen:getLang()
+    local t = I18n.t
+    local function doCheck()
+        local checking = InfoMessage:new{
+            text = t(lang, "update_checking"),
+            show_icon = false,
+        }
+        UIManager:show(checking)
+        UIManager:forceRePaint()
+        UIManager:scheduleIn(0.1, function()
+            local info = Updater.checkLatest(screen.plugin_dir)
+            UIManager:close(checking)
+            UIManager:setDirty(screen, "ui")
+            if not (info and info.ok) then
+                showUpdateResultDialog(screen, t(lang, "update_check_failed", tostring(info and info.err or "error")))
+                return
+            end
+
+            if not info.has_update then
+                showUpdateResultDialog(screen, t(lang, "update_up_to_date", info.current_version))
+                return
+            end
+
+            local dlg = ConfirmDialog:new{
+                title = t(lang, "update_title"),
+                text = t(lang, "update_available_body", info.latest_version, info.current_version),
+                ok_text = t(lang, "btn_update_now"),
+                cancel_text = t(lang, "btn_cancel"),
+                icon_file = screen.sprite_dir .. "icon_evolution.png",
+                target_dimen = screen.stage_inner_box and screen.stage_inner_box.dimen,
+                ok_callback = function()
+                    SettingsDialogs.startUpdateInstall(screen, info)
+                end,
+                cancel_callback = function()
+                    if screen.is_open then
+                        SettingsDialogs.showSettings(screen)
+                    end
+                end,
+            }
+            UIManager:show(dlg)
+            UIManager:setDirty(dlg, "ui")
+        end)
+    end
+
+    local ok_nm, NetworkMgr = pcall(require, "ui/network/manager")
+    if ok_nm and NetworkMgr and type(NetworkMgr.runWhenOnline) == "function" then
+        NetworkMgr:runWhenOnline(doCheck)
+    else
+        doCheck()
+    end
 end
 
 function SettingsDialogs.showPetSettings(screen)
@@ -605,39 +687,6 @@ function SettingsDialogs.showNameDialog(screen, is_hatching, chosen_species)
 
     UIManager:show(dlg)
     dlg:onShowKeyboard()
-end
-
-function SettingsDialogs.showGoalSpinDialog(screen)
-    screen:pauseAnimation()
-    local lang = screen:getLang()
-    local t = I18n.t
-    local dlg = GoalPickerDialog:new{
-        title = t(lang, "setting_goal_title"),
-        info_text = t(lang, "setting_goal_info"),
-        value = screen.state.settings.daily_goal_minutes or 30,
-        value_min = 5,
-        value_max = 240,
-        ok_text = t(lang, "btn_ok"),
-        cancel_text = t(lang, "btn_cancel"),
-        target_dimen = screen.stage_inner_box and screen.stage_inner_box.dimen,
-        on_confirm = function(new_goal)
-            screen:mutateAndRefresh(function(state)
-                state.settings.daily_goal_minutes = new_goal
-                return nil, nil, nil
-            end, nil, function()
-                if screen.is_open then
-                    SettingsDialogs.showGeneralSettings(screen)
-                end
-            end)
-        end,
-        on_cancel = function()
-            if screen.is_open then
-                SettingsDialogs.showGeneralSettings(screen)
-            end
-        end,
-    }
-    UIManager:show(dlg)
-    UIManager:setDirty(dlg, "ui")
 end
 
 function SettingsDialogs.showInstructionsDialog(screen)

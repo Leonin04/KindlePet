@@ -1276,10 +1276,6 @@ function PetScreen:showInstructionsDialog()
     SettingsDialogs.showInstructionsDialog(self)
 end
 
-function PetScreen:showGoalSpinDialog()
-    SettingsDialogs.showGoalSpinDialog(self)
-end
-
 function PetScreen:showMemorialDialog()
     SettingsDialogs.showMemorialDialog(self)
 end
