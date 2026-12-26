@@ -178,7 +178,7 @@ A cada 3 dias seguidos recebe um prémio especial (Bolo, Chá verde, Gelado ou D
 Cada ovo gera aleatoriamente 1 de 16 animais: Cão, Gato, Galinha, Rã, Axolote, Esquilo, Dragão, Coruja, Cobra, Hamster, Camarão, Lagosta, Pónei, Coelho, Leão ou Rena. Se conseguires um Cupão de adoção (garantido aos 7 dias de série ou 2% por dia), podes escolher a espécie ao nascer. Suporta modo de cores e 5 idiomas (Español, English, Français, Italiano, Português). Evolui com os dias e minutos lidos (Ovo → Bebé → Jovem → Adulto). Reinício manual limitado a 1 vez a cada 24 h.
 
 • Widgets (Bookshelf, SimpleUI, ZenOS) e atualizações seguras
-Compatível com Bookshelf, SimpleUI e a barra inferior do ZenOS em Definições → Widgets. Os dados são guardados fora da pasta do plugin, por isso nunca os perde ao atualizar.]],
+Compatível com Bookshelf, SimpleUI e a barra inferior do ZenOS em Definições → Widgets. Toque no ícone de estado no canto superior direito do quadro (estrelinha, caveira ou fome) para ver o que significa. Procure e instale atualizações em Definições → Procurar atualizações (os dados são guardados fora da pasta do plugin e nunca se perdem).]],
 
     -- Memorial dialog
 

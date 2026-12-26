@@ -178,7 +178,7 @@ Cada 3 días seguidos cumpliendo tu meta recibes un premio especial (Pastel, Té
 Al incubar nace al azar uno de 16 animales: Perro, Gato, Gallina, Rana, Ajolote, Ardilla, Dragón, Búho, Serpiente, Hámster, Gamba, Langosta, Pony, Conejo, León o Reno. Si consigues un Cupón de adopción (seguro a los 7 días de racha o 2% diario), podrás elegir la especie al nacer. Se adapta automáticamente a color o B/N (Español, English, Français, Italiano, Português). Evolucionan con los días y minutos leídos (Huevo → Bebé → Joven → Adulto). Solo se puede reiniciar manualmente una vez cada 24 h.
 
 • Widgets (Bookshelf, SimpleUI, ZenOS) y actualizaciones
-Compatible con Bookshelf, SimpleUI y la barra inferior de ZenOS desde Ajustes → Widgets. Tu partida se guarda fuera del plugin, así que actualizar nunca borra tu mascota.]],
+Compatible con Bookshelf, SimpleUI y la barra inferior de ZenOS desde Ajustes → Widgets. Toca el icono de estado arriba a la derecha del recuadro (estrellita, calavera o hambre) para ver qué significa. Puedes buscar e instalar nuevas versiones desde Ajustes → Buscar actualizaciones (tu partida se guarda fuera del plugin, nunca se borra).]],
 
     -- Memorial dialog
 

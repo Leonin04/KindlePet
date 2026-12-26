@@ -178,7 +178,7 @@ Tous les 3 jours de série vous recevez une friandise spéciale (Gâteau, Thé v
 Chaque œuf donne 1 des 16 animaux : Chien, Chat, Poule, Grenouille, Axolotl, Écureuil, Dragon, Hibou, Serpent, Hamster, Crevette, Homard, Poney, Lapin, Lion ou Renne. Avec un Bon d'adoption (garanti à 7 jours de série ou 2% de chance/jour), vous pouvez choisir l'espèce à l'éclosion. Compatible mode couleur et 5 langues (Español, English, Français, Italiano, Português). Évolution selon les jours et minutes lues (Œuf → Bébé → Jeune → Adulte). Réinitialisation manuelle limitée à 1 fois toutes les 24 h.
 
 • Widgets (Bookshelf, SimpleUI, ZenOS) et mises à jour sûres
-Compatible avec Bookshelf, SimpleUI et la barre inférieure de ZenOS depuis Paramètres → Widgets. La sauvegarde est hors du dossier du plugin, les mises à jour conservent votre partie intacte.]],
+Compatible avec Bookshelf, SimpleUI et la barre inférieure de ZenOS depuis Paramètres → Widgets. Touchez l'icône de statut en haut à droite du cadre (étoile, crâne ou faim) pour voir sa signification. Vérifiez et installez les mises à jour depuis Paramètres → Vérifier les mises à jour (la sauvegarde est hors du dossier du plugin et reste intacte).]],
 
     -- Memorial dialog
 

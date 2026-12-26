@@ -178,7 +178,7 @@ Ogni 3 giorni consecutivi ricevi un premio speciale (Torta, Tè verde, Gelato o 
 Ogni uovo schiude 1 di 16 animali: Cane, Gatto, Gallina, Rana, Axolotl, Scoiattolo, Drago, Gufo, Serpente, Criceto, Gambero, Aragosta, Pony, Coniglio, Leone o Renna. Con un Buono adozione (garantito a 7 giorni di serie o 2% al giorno) puoi scegliere la specie alla schiusa. Supporta modalità a colori e 5 lingue (Español, English, Français, Italiano, Português). Evolve con giorni e minuti letti (Uovo → Cucciolo → Giovane → Adulto). Riavvio manuale limitato a 1 volta ogni 24 ore.
 
 • Widget (Bookshelf, SimpleUI, ZenOS) e aggiornamenti sicuri
-Compatibile con Bookshelf, SimpleUI e la barra inferiore di ZenOS da Impostazioni → Widget. I salvataggi restano fuori dalla cartella del plugin.]],
+Compatibile con Bookshelf, SimpleUI e la barra inferiore di ZenOS da Impostazioni → Widget. Tocca l'icona di stato in alto a destra nel riquadro (stellina, teschio o fame) per leggerne il significato. Controlla e installa gli aggiornamenti da Impostazioni → Cerca aggiornamenti (i salvataggi restano fuori dalla cartella del plugin).]],
 
     -- Memorial dialog
 

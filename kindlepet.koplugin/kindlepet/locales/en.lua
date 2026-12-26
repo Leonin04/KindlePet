@@ -178,7 +178,7 @@ Every 3-day streak grants a special treat (Cake, Green Tea, Ice Cream, or Golden
 Each egg hatches randomly into 1 of 16 animals: Dog, Cat, Chicken, Frog, Axolotl, Squirrel, Dragon, Owl, Snake, Hamster, Shrimp, Lobster, Pony, Rabbit, Lion, or Reindeer. If you earn an Adoption Ticket (guaranteed at a 7-day streak or 2% daily chance), you can choose the species when hatching. Supports Color Mode and 5 languages (Español, English, Français, Italiano, Português). Pets evolve with days alive & reading time (Egg → Baby → Young → Adult). Manual resets have a 24h cooldown while your pet is alive.
 
 • Widgets (Bookshelf, SimpleUI, ZenOS) & safe updates
-Compatible with Bookshelf, SimpleUI, and the ZenOS bottom bar via Settings → Widgets. Save data lives outside the plugin folder, so updating never erases your pet.]],
+Compatible with Bookshelf, SimpleUI, and the ZenOS bottom bar via Settings → Widgets. Tap the top-right status badge inside the pet box (sparkle, skull, or hungry) to see what it means. Check and install updates directly from Settings → Check for updates (save data lives outside the plugin folder, so updating never erases your pet).]],
 
     -- Memorial dialog
 

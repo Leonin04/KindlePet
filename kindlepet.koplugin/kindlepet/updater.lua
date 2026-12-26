@@ -43,31 +43,33 @@ end
 
 function Updater.parseVersion(v)
     if type(v) ~= "string" then
-        return { 0, 0, 0 }
+        return { 0 }
     end
     local clean = v:gsub("^%s*[vV]", "")
-    local a, b, c = clean:match("^(%d+)%.(%d+)%.(%d+)")
-    if a then
-        return { tonumber(a) or 0, tonumber(b) or 0, tonumber(c) or 0 }
+    local numeric = clean:match("^(%d[%d%.]*)")
+    if not numeric then
+        return { 0 }
     end
-    a, b = clean:match("^(%d+)%.(%d+)")
-    if a then
-        return { tonumber(a) or 0, tonumber(b) or 0, 0 }
+    local parts = {}
+    for seg in numeric:gmatch("%d+") do
+        table.insert(parts, tonumber(seg) or 0)
     end
-    a = clean:match("^(%d+)")
-    if a then
-        return { tonumber(a) or 0, 0, 0 }
+    if #parts == 0 then
+        return { 0 }
     end
-    return { 0, 0, 0 }
+    return parts
 end
 
 function Updater.compareVersions(a, b)
     local va = Updater.parseVersion(a)
     local vb = Updater.parseVersion(b)
-    for i = 1, 3 do
-        if va[i] > vb[i] then
+    local max_len = math.max(#va, #vb)
+    for i = 1, max_len do
+        local na = va[i] or 0
+        local nb = vb[i] or 0
+        if na > nb then
             return 1
-        elseif va[i] < vb[i] then
+        elseif na < nb then
             return -1
         end
     end
