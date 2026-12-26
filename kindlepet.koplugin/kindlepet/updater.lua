@@ -122,7 +122,7 @@ function Updater.findZipAssetUrl(release_tbl)
     return fallback_url
 end
 
-local function httpsRequest(url, sink_fn, headers, timeout_s)
+local function httpsRequest(url, make_sink, headers, timeout_s)
     if not Updater.isAllowedUrl(url) then
         return nil, "disallowed_url"
     end
@@ -135,6 +135,10 @@ local function httpsRequest(url, sink_fn, headers, timeout_s)
     for _ = 0, MAX_REDIRECTS do
         if not Updater.isAllowedUrl(cur_url) then
             return nil, "disallowed_redirect"
+        end
+        local sink, cleanup_or_err = make_sink()
+        if not sink then
+            return nil, tostring(cleanup_or_err or "sink_error")
         end
         local req_headers = {
             ["User-Agent"] = "KindlePet-KOReader",
@@ -152,10 +156,13 @@ local function httpsRequest(url, sink_fn, headers, timeout_s)
             method = "GET",
             redirect = false,
             headers = req_headers,
-            sink = sink_fn,
+            sink = sink,
         })
         if ok_su and socketutil and type(socketutil.reset_timeout) == "function" then
             socketutil:reset_timeout()
+        end
+        if type(cleanup_or_err) == "function" then
+            pcall(cleanup_or_err)
         end
         if not ok_req then
             return nil, tostring(res)
@@ -187,7 +194,10 @@ function Updater.checkLatest(plugin_dir)
     local chunks = {}
     local code, req_err = httpsRequest(
         LATEST_API_URL,
-        ltn12.sink.table(chunks),
+        function()
+            chunks = {}
+            return ltn12.sink.table(chunks)
+        end,
         { ["Accept"] = "application/vnd.github+json" },
         HTTP_TIMEOUT
     )
@@ -245,34 +255,26 @@ local function extractZipArchive(zip_path, extract_root)
         return false, reader.err or "archive_open_failed"
     end
 
-    local entries = {}
     for entry in reader:iterate() do
         if entry.path and entry.path ~= "" then
             if not Updater.isSafeRelPath(entry.path) then
                 reader:close()
                 return false, "unsafe_archive_path"
             end
-            table.insert(entries, {
-                path = entry.path,
-                mode = entry.mode,
-            })
-        end
-    end
-
-    for _, entry in ipairs(entries) do
-        local dest = extract_root .. "/" .. entry.path
-        if entry.mode == "directory" then
-            util.makePath(dest)
-        elseif entry.mode == "file" then
-            local parent = dest:match("^(.*)/[^/]+$")
-            if parent and parent ~= "" then
-                util.makePath(parent)
-            end
-            local ok_ex = reader:extractToPath(entry.path, dest)
-            if not ok_ex then
-                local err = reader.err or "extract_failed"
-                reader:close()
-                return false, err
+            local dest = extract_root .. "/" .. entry.path
+            if entry.mode == "directory" then
+                util.makePath(dest)
+            elseif entry.mode == "file" then
+                local parent = dest:match("^(.*)/[^/]+$")
+                if parent and parent ~= "" then
+                    util.makePath(parent)
+                end
+                local ok_ex = reader:extractToPath(entry.index, dest)
+                if not ok_ex then
+                    local err = reader.err or "extract_failed"
+                    reader:close()
+                    return false, err
+                end
             end
         end
     end
@@ -312,13 +314,15 @@ function Updater.downloadAndInstall(plugin_dir, download_url)
     cleanupDir(backup_dir)
     util.makePath(extract_root)
 
-    local out_f, open_err = io.open(zip_path, "wb")
-    if not out_f then
-        cleanupDir(tmp_dir)
-        return { ok = false, err = tostring(open_err or "cannot_write_tmp") }
-    end
-
-    local code, req_err = httpsRequest(download_url, ltn12.sink.file(out_f), nil, DOWNLOAD_TIMEOUT)
+    local code, req_err = httpsRequest(download_url, function()
+        local out_f, open_err = io.open(zip_path, "wb")
+        if not out_f then
+            return nil, tostring(open_err or "cannot_write_tmp")
+        end
+        return ltn12.sink.file(out_f), function()
+            pcall(out_f.close, out_f)
+        end
+    end, nil, DOWNLOAD_TIMEOUT)
     if code ~= 200 then
         cleanupDir(tmp_dir)
         return { ok = false, err = code and ("http_" .. tostring(code)) or tostring(req_err or "download_failed") }
