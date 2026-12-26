@@ -88,6 +88,8 @@ function MemorialDialog:getEntrySprite(entry)
         return self.sprite_dir .. "icon_ticket.png"
     elseif kind == "vacation_start" or kind == "vacation_end" then
         return self.sprite_dir .. "icon_vacation.png"
+    elseif kind == "old_age" then
+        return self.sprite_dir .. "icon_crown.png"
     end
     return self.sprite_dir .. "icon_pet_paw.png"
 end
@@ -125,6 +127,8 @@ function MemorialDialog:formatEntryText(entry, lang)
         return t(lang, "act_vacation_start")
     elseif kind == "vacation_end" then
         return t(lang, "act_vacation_end")
+    elseif kind == "old_age" then
+        return t(lang, "act_old_age", pet_name, entry.age_days or 21)
     end
     return pet_name
 end

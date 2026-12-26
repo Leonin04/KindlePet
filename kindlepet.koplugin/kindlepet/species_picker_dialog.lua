@@ -21,6 +21,8 @@ local Engine = require("kindlepet/engine")
 local I18n = require("kindlepet/i18n")
 local UIHelpers = require("kindlepet/ui_helpers")
 
+local ITEMS_PER_PAGE = 8
+
 local SpeciesPickerDialog = InputContainer:extend{
     name = "kindlepet_species_picker",
     plugin_dir = "",
@@ -37,7 +39,9 @@ function SpeciesPickerDialog:init()
         self.sprite_dir = Engine.getSpriteDir(self.plugin_dir, self.state)
     end
     self.is_open = true
+    self.page = 1
     self.card_targets = {}
+    self.nav_targets = {}
 
     if Device:hasKeys() then
         self.key_events.Close = { { Device.input.group.Back } }
@@ -115,21 +119,21 @@ function SpeciesPickerDialog:buildLayout()
         self[1] = nil
     end
     self.card_targets = {}
+    self.nav_targets = {}
 
     local t = I18n.t
     local lang = self.lang or "es"
     local dialog_w, stage_box_h = UIHelpers.resolveStageBoxDimen(self.target_dimen)
 
     local inner_pad = Size.padding.small
-    local inner_w = dialog_w - inner_pad * 2 - Size.border.window * 2
+    local inner_w = dialog_w - inner_pad * 2 - UIHelpers.STYLE.window_border * 2
     local col_gap = Size.padding.small
     local cols = 4
     local card_w = math.floor((inner_w - col_gap * (cols - 1)) / cols)
-    local max_inner_w = math.max(44, card_w - Size.padding.small * 2 - Size.border.button * 2)
-    local sprite_size = math.min(Screen:scaleBySize(40), math.floor(stage_box_h * 0.13))
+    local max_inner_w = math.max(44, card_w - Size.padding.small * 2 - UIHelpers.STYLE.card_border * 2)
 
     local title_bar = TitleBar:new{
-        width = dialog_w - Size.border.window * 2,
+        width = dialog_w - UIHelpers.STYLE.window_border * 2,
         title = t(lang, "species_picker_title"),
         with_bottom_line = true,
         show_parent = self,
@@ -138,9 +142,27 @@ function SpeciesPickerDialog:buildLayout()
         end,
     }
 
+    local title_h = title_bar:getSize().h
+    local body_avail_h = math.max(Screen:scaleBySize(220), stage_box_h - title_h - UIHelpers.STYLE.window_border * 2)
+    local nav_h = Screen:scaleBySize(32)
+    local nav_gap = Size.padding.small
+    local grid_avail_h = body_avail_h - inner_pad * 2 - nav_h - nav_gap
+    local sprite_size = math.max(Screen:scaleBySize(44), math.min(Screen:scaleBySize(64), math.floor(grid_avail_h * 0.30)))
+
+    local species_list = Engine.SPECIES_ORDER
+    local total_pages = math.max(1, math.ceil(#species_list / ITEMS_PER_PAGE))
+    if self.page < 1 then
+        self.page = 1
+    elseif self.page > total_pages then
+        self.page = total_pages
+    end
+    local start_idx = (self.page - 1) * ITEMS_PER_PAGE + 1
+    local end_idx = math.min(#species_list, self.page * ITEMS_PER_PAGE)
+
     local prepared = {}
-    local max_inner_h = sprite_size + Screen:scaleBySize(18)
-    for _, sp in ipairs(Engine.SPECIES_ORDER) do
+    local max_inner_h = sprite_size + Screen:scaleBySize(20)
+    for i = start_idx, end_idx do
+        local sp = species_list[i]
         local inner_col = self:buildCardContent(sp, max_inner_w, sprite_size)
         local h = inner_col:getSize().h
         if h > max_inner_h then
@@ -149,29 +171,66 @@ function SpeciesPickerDialog:buildLayout()
         table.insert(prepared, { species = sp, inner_col = inner_col })
     end
 
+    local target_card_h = math.max(
+        max_inner_h + Size.padding.small * 2 + UIHelpers.STYLE.card_border * 2,
+        math.floor((grid_avail_h - col_gap) / 2)
+    )
+    local card_inner_h = target_card_h - Size.padding.small * 2 - UIHelpers.STYLE.card_border * 2
+
     local grid = VerticalGroup:new{ align = "center" }
-    local row = nil
-    for idx, item in ipairs(prepared) do
-        local col_idx = ((idx - 1) % cols) + 1
-        if col_idx == 1 then
-            if idx > 1 then
-                table.insert(grid, VerticalSpan:new{ width = col_gap })
-            end
-            row = HorizontalGroup:new{ align = "center" }
-            table.insert(grid, row)
-        else
-            table.insert(row, HorizontalSpan:new{ width = col_gap })
+    local idx = 1
+    while idx <= #prepared do
+        if idx > 1 then
+            table.insert(grid, VerticalSpan:new{ width = col_gap })
         end
-        table.insert(row, self:wrapSpeciesCard(item.species, item.inner_col, card_w, max_inner_h))
+        local row = HorizontalGroup:new{ align = "center" }
+        for col = 0, cols - 1 do
+            if col > 0 then
+                table.insert(row, HorizontalSpan:new{ width = col_gap })
+            end
+            local item = prepared[idx + col]
+            if item then
+                table.insert(row, self:wrapSpeciesCard(item.species, item.inner_col, card_w, card_inner_h))
+            else
+                table.insert(row, HorizontalSpan:new{ width = card_w })
+            end
+        end
+        table.insert(grid, row)
+        idx = idx + cols
     end
 
-    local title_h = title_bar:getSize().h
-    local body_h = math.max(grid:getSize().h + inner_pad * 2, stage_box_h - title_h - Size.border.window * 2)
-    local dialog_h = title_h + body_h + Size.border.window * 2
+    local btn_w = Screen:scaleBySize(56)
+    local btn_up = UIHelpers.buildNavButton("▲", self.page > 1, -1, btn_w, nav_h, self.nav_targets)
+    local btn_down = UIHelpers.buildNavButton("▼", self.page < total_pages, 1, btn_w, nav_h, self.nav_targets)
+    local page_tw = TextWidget:new{
+        text = string.format("%d / %d", self.page, total_pages),
+        face = Font:getFace("smallinfofont", 15),
+        bold = true,
+        fgcolor = Blitbuffer.COLOR_BLACK,
+        bgcolor = Blitbuffer.COLOR_WHITE,
+    }
+    local nav_row = HorizontalGroup:new{
+        align = "center",
+        btn_up,
+        HorizontalSpan:new{ width = Size.padding.large },
+        page_tw,
+        HorizontalSpan:new{ width = Size.padding.large },
+        btn_down,
+    }
+
+    local content_col = VerticalGroup:new{
+        align = "center",
+        grid,
+        VerticalSpan:new{ width = nav_gap },
+        nav_row,
+    }
+
+    local body_h = math.max(content_col:getSize().h + inner_pad * 2, body_avail_h)
+    local dialog_h = title_h + body_h + UIHelpers.STYLE.window_border * 2
 
     local body = CenterContainer:new{
-        dimen = Geom:new{ w = dialog_w - Size.border.window * 2, h = body_h },
-        grid,
+        dimen = Geom:new{ w = dialog_w - UIHelpers.STYLE.window_border * 2, h = body_h },
+        content_col,
     }
 
     self.frame = FrameContainer:new{
@@ -198,6 +257,14 @@ function SpeciesPickerDialog:onTap(_, ges)
         if self.frame and self.frame.dimen and not UIHelpers.pointInDimen(self.frame.dimen, ges.pos) then
             self:cancelDialog()
             return true
+        end
+        for _, target in ipairs(self.nav_targets) do
+            if UIHelpers.pointInDimen(target.widget and target.widget.dimen, ges.pos) then
+                self.page = self.page + target.delta
+                self:buildLayout()
+                UIManager:setDirty(self, "ui")
+                return true
+            end
         end
         for _, target in ipairs(self.card_targets) do
             if UIHelpers.pointInDimen(target.widget and target.widget.dimen, ges.pos) then
@@ -247,6 +314,7 @@ SpeciesPickerDialog.onEnterStandby = SpeciesPickerDialog.onSuspend
 function SpeciesPickerDialog:onCloseWidget()
     self.is_open = false
     self.card_targets = {}
+    self.nav_targets = {}
     if self[1] then
         self[1]:free()
         self[1] = nil

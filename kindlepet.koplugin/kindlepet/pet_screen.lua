@@ -1055,6 +1055,58 @@ function PetScreen:showNameDialog(is_hatching, chosen_species)
     SettingsDialogs.showNameDialog(self, is_hatching, chosen_species)
 end
 
+function PetScreen:showFarewellDialog(on_done)
+    local fw = self.state and self.state.pending_farewell
+    if not fw then
+        if on_done then
+            on_done()
+        end
+        return
+    end
+    self.state.pending_farewell = nil
+    Storage.save(self.state)
+    self:pauseAnimation()
+    local lang = self:getLang()
+    local t = I18n.t
+    local food_names = {}
+    for _, fid in ipairs(fw.bonus_foods or {}) do
+        local f = Engine.FOODS[fid]
+        if f then
+            table.insert(food_names, t(lang, f.name_key))
+        end
+    end
+    local foods_str = table.concat(food_names, ", ")
+    local body = t(lang, "farewell_body", fw.name or "Mochi", fw.age_days or 21, fw.reading_minutes or 0, foods_str)
+    if fw.perfect_care then
+        body = body .. "\n\n" .. t(lang, "farewell_perfect_bonus")
+    end
+    local sp_file = "icon_crown.png"
+    if fw.species then
+        sp_file = Engine.getSpriteName({
+            alive = true,
+            species = fw.species,
+            stage = fw.stage or "adult",
+        }, "happy")
+    end
+    UIManager:show(ConfirmDialog:new{
+        title = t(lang, "farewell_title"),
+        text = body,
+        ok_text = t(lang, "btn_ok"),
+        cancel_text = nil,
+        single_button = true,
+        icon_file = self.sprite_dir .. sp_file,
+        target_dimen = self.stage_inner_box and self.stage_inner_box.dimen,
+        ok_callback = function()
+            if self.is_open then
+                self:resumeAnimation()
+            end
+            if on_done then
+                UIManager:nextTick(on_done)
+            end
+        end,
+    })
+end
+
 function PetScreen:showTicketEarnedDialog(on_done)
     if self.state then
         self.state.pending_ticket_popup = false

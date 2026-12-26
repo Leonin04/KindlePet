@@ -30,6 +30,9 @@ Engine.MAX_EXTRA_MILESTONES_PER_DAY = Catalog.MAX_EXTRA_MILESTONES_PER_DAY
 Engine.EGG_HATCH_MINUTES = Catalog.EGG_HATCH_MINUTES
 Engine.ADOPTION_TICKET_STREAK_DAYS = Catalog.ADOPTION_TICKET_STREAK_DAYS
 Engine.ADOPTION_TICKET_CHANCE_PERCENT = Catalog.ADOPTION_TICKET_CHANCE_PERCENT
+Engine.MIN_LIFESPAN_DAYS = Catalog.MIN_LIFESPAN_DAYS
+Engine.MAX_LIFESPAN_DAYS = Catalog.MAX_LIFESPAN_DAYS
+Engine.OLD_AGE_BONUS_FOOD_COUNT = Catalog.OLD_AGE_BONUS_FOOD_COUNT
 Engine.MAX_MEMORIAL_ENTRIES = Catalog.MAX_MEMORIAL_ENTRIES
 Engine.MAX_ACTIVITY_LOG_ENTRIES = Catalog.MAX_ACTIVITY_LOG_ENTRIES
 
@@ -89,6 +92,8 @@ local function createFreshPet(now)
         reading_minutes_with_pet = 0,
         egg_reading_minutes = 0,
         vacation_until = 0,
+        vacation_paused_seconds = 0,
+        max_lifespan_days = nil,
         care_score_sum = 0,
         care_score_count = 0,
     }
@@ -133,6 +138,7 @@ function Engine.newDefaultState(now)
         last_reset_at = 0,
         adoption_tickets = 0,
         pending_ticket_popup = false,
+        pending_farewell = nil,
         activity_log = {},
         memorial = {},
     }
@@ -149,6 +155,9 @@ function Engine.normalizeState(raw, now)
     raw.last_reset_at = math.max(0, tonumber(raw.last_reset_at) or 0)
     raw.adoption_tickets = math.max(0, math.floor(tonumber(raw.adoption_tickets) or 0))
     raw.pending_ticket_popup = (raw.pending_ticket_popup == true)
+    if type(raw.pending_farewell) ~= "table" then
+        raw.pending_farewell = nil
+    end
 
     if type(raw.settings) ~= "table" then
         raw.settings = defaults.settings
@@ -208,6 +217,18 @@ function Engine.normalizeState(raw, now)
         p.reading_minutes_with_pet = math.max(0, math.floor(tonumber(p.reading_minutes_with_pet) or 0))
         p.egg_reading_minutes = math.max(0, math.floor(tonumber(p.egg_reading_minutes) or 0))
         p.vacation_until = math.max(0, math.floor(tonumber(p.vacation_until) or 0))
+        p.vacation_paused_seconds = math.max(0, tonumber(p.vacation_paused_seconds) or 0)
+        local max_life = tonumber(p.max_lifespan_days)
+        if p.stage ~= "egg" and p.alive then
+            if not max_life or max_life < Catalog.MIN_LIFESPAN_DAYS or max_life > Catalog.MAX_LIFESPAN_DAYS then
+                Engine.ensureRngSeeded()
+                p.max_lifespan_days = math.random(Catalog.MIN_LIFESPAN_DAYS, Catalog.MAX_LIFESPAN_DAYS)
+            else
+                p.max_lifespan_days = math.floor(max_life)
+            end
+        else
+            p.max_lifespan_days = nil
+        end
         p.care_score_sum = math.max(0, tonumber(p.care_score_sum) or 0)
         p.care_score_count = math.max(0, math.floor(tonumber(p.care_score_count) or 0))
     end
@@ -283,10 +304,11 @@ function Engine.getPetAgeDays(pet, now)
     now = now or os.time()
     local ref = pet.hatched_at or pet.born_at or now
     local end_ts = pet.alive and now or (pet.died_at or now)
+    local paused = math.max(0, tonumber(pet.vacation_paused_seconds) or 0)
     if end_ts < ref then
         return 0
     end
-    return math.floor((end_ts - ref) / 86400)
+    return math.floor(math.max(0, end_ts - ref - paused) / 86400)
 end
 
 local function recordCareSample(pet)
@@ -305,7 +327,7 @@ local function recoverNeglectFromCare(pet)
     end
 end
 
-function Engine.archivePetToMemorial(state, now, reason)
+function Engine.archivePetToMemorial(state, now, reason, extra)
     local pet = state.pet
     if not pet or pet.stage == "egg" then
         return
@@ -319,6 +341,7 @@ function Engine.archivePetToMemorial(state, now, reason)
         born_at = pet.hatched_at or pet.born_at or now,
         died_at = pet.died_at or now,
         death_reason = reason or "unknown",
+        perfect_care = (extra and extra.perfect_care == true) or false,
     }
     table.insert(state.memorial, 1, entry)
     while #state.memorial > Engine.MAX_MEMORIAL_ENTRIES do
@@ -372,11 +395,14 @@ function Engine.tick(state, now)
     local vac_until = tonumber(pet.vacation_until) or 0
     if vac_until > 0 then
         if now <= vac_until then
+            local paused_dt = math.max(0, now - (pet.last_update_at or now))
+            pet.vacation_paused_seconds = (pet.vacation_paused_seconds or 0) + paused_dt
             pet.last_update_at = now
             return events
         end
         pet.vacation_until = 0
-        if pet.last_update_at < vac_until then
+        if (pet.last_update_at or now) < vac_until then
+            pet.vacation_paused_seconds = (pet.vacation_paused_seconds or 0) + (vac_until - pet.last_update_at)
             pet.last_update_at = vac_until
         end
         if now <= pet.last_update_at then
@@ -450,13 +476,64 @@ function Engine.tick(state, now)
 
     pet.last_update_at = now
 
+    -- Natural lifespan check (random 21-24 active days, paused during Vacation Mode)
+    local ref = pet.hatched_at or pet.born_at or now
+    local paused = math.max(0, tonumber(pet.vacation_paused_seconds) or 0)
+    local active_age_days = math.max(0, (now - ref - paused) / 86400)
+    local max_life = tonumber(pet.max_lifespan_days)
+    if not max_life or max_life < Catalog.MIN_LIFESPAN_DAYS or max_life > Catalog.MAX_LIFESPAN_DAYS then
+        Engine.ensureRngSeeded()
+        max_life = math.random(Catalog.MIN_LIFESPAN_DAYS, Catalog.MAX_LIFESPAN_DAYS)
+        pet.max_lifespan_days = max_life
+    end
+    if active_age_days >= max_life then
+        Engine.ensureRngSeeded()
+        pet.alive = false
+        pet.is_sick = false
+        pet.died_at = now
+        local perfect_care = (pet.ever_sick ~= true)
+        local bonus_foods = {}
+        local pool = Catalog.STREAK_BONUS_POOL
+        for _ = 1, Catalog.OLD_AGE_BONUS_FOOD_COUNT do
+            local fid = pool[math.random(1, #pool)]
+            state.inventory[fid] = (state.inventory[fid] or 0) + 1
+            table.insert(bonus_foods, fid)
+        end
+        if perfect_care then
+            state.adoption_tickets = (state.adoption_tickets or 0) + 1
+        end
+        local age_days_int = math.floor(active_age_days)
+        Engine.archivePetToMemorial(state, now, "old_age", { perfect_care = perfect_care })
+        Engine.addActivityLog(state, {
+            ts = now,
+            kind = "old_age",
+            pet_name = pet.name,
+            species = pet.species,
+            stage = pet.stage,
+            age_days = age_days_int,
+            perfect_care = perfect_care,
+        })
+        state.pending_farewell = {
+            name = pet.name,
+            species = pet.species,
+            stage = pet.stage,
+            age_days = age_days_int,
+            reading_minutes = math.floor(pet.reading_minutes_with_pet or 0),
+            perfect_care = perfect_care,
+            bonus_foods = bonus_foods,
+            ticket_granted = perfect_care,
+        }
+        events.died = true
+        events.died_of_old_age = true
+        return events
+    end
+
     -- Evolution checks (only while healthy)
     if not pet.is_sick then
         local rule = Catalog.EVOLUTION_RULES[pet.stage]
         if rule then
-            local age_days = (now - (pet.hatched_at or pet.born_at)) / 86400
-            if (age_days >= rule.min_days and pet.reading_minutes_with_pet >= rule.min_minutes)
-                or age_days >= rule.fallback_days
+            if (active_age_days >= rule.min_days and pet.reading_minutes_with_pet >= rule.min_minutes)
+                or active_age_days >= rule.fallback_days
             then
                 pet.stage = rule.next_stage
                 events.evolved_to = rule.next_stage
@@ -481,7 +558,8 @@ function Engine.isEggReadyToHatch(pet)
         and (pet.egg_reading_minutes or 0) >= Engine.EGG_HATCH_MINUTES
 end
 
-function Engine.hatchEgg(state, name, now, chosen_species)
+function Engine.hatchEgg(state, name, now, chosen_species, chosen_goal_minutes)
+    Engine.ensureRngSeeded()
     now = now or os.time()
     local pet = state.pet
     if pet.stage ~= "egg" then
@@ -489,6 +567,9 @@ function Engine.hatchEgg(state, name, now, chosen_species)
     end
     if not Engine.isEggReadyToHatch(pet) then
         return { ok = false, reason = "not_ready" }
+    end
+    if chosen_goal_minutes ~= nil then
+        state.settings.daily_goal_minutes = clamp(math.floor(tonumber(chosen_goal_minutes) or 30), 5, 240)
     end
     local species = nil
     local used_ticket = false
@@ -505,6 +586,9 @@ function Engine.hatchEgg(state, name, now, chosen_species)
     pet.alive = true
     pet.hatched_at = now
     pet.last_update_at = now
+    pet.vacation_until = 0
+    pet.vacation_paused_seconds = 0
+    pet.max_lifespan_days = math.random(Catalog.MIN_LIFESPAN_DAYS, Catalog.MAX_LIFESPAN_DAYS)
     pet.hunger = 85
     pet.hygiene = 90
     pet.happiness = 85
@@ -867,7 +951,8 @@ function Engine.getEvolutionProgress(pet, now)
         return nil
     end
     local ref = pet.hatched_at or pet.born_at or now
-    local exact_days = math.max(0, (now - ref) / 86400)
+    local paused = math.max(0, tonumber(pet.vacation_paused_seconds) or 0)
+    local exact_days = math.max(0, (now - ref - paused) / 86400)
     local read_min = pet.reading_minutes_with_pet or 0
     return {
         is_max = false,

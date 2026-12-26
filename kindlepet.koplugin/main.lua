@@ -356,23 +356,29 @@ function KindlePet:onOpenKindlePet()
     UIManager:show(screen)
     UIManager:setDirty(screen, "full")
     if UIManager and type(UIManager.nextTick) == "function" then
-        if state.pending_ticket_popup then
-            UIManager:nextTick(function()
-                if not screen.is_open then
-                    return
-                end
+        local function afterFarewell()
+            if not screen.is_open then
+                return
+            end
+            if state.pending_ticket_popup then
                 screen:showTicketEarnedDialog(function()
                     if screen.is_open and Engine.isEggReadyToHatch(screen.state and screen.state.pet) then
                         screen:startHatchFlow()
                     end
                 end)
-            end)
-        elseif Engine.isEggReadyToHatch(state.pet) then
+            elseif Engine.isEggReadyToHatch(screen.state and screen.state.pet) then
+                screen:startHatchFlow()
+            end
+        end
+
+        if state.pending_farewell then
             UIManager:nextTick(function()
-                if screen.is_open and Engine.isEggReadyToHatch(screen.state and screen.state.pet) then
-                    screen:startHatchFlow()
+                if screen.is_open then
+                    screen:showFarewellDialog(afterFarewell)
                 end
             end)
+        elseif state.pending_ticket_popup or Engine.isEggReadyToHatch(state.pet) then
+            UIManager:nextTick(afterFarewell)
         end
     end
     return true

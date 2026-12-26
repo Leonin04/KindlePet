@@ -16,10 +16,13 @@ Catalog.EXTRA_GOAL_OPTIONS = { 15, 20, 25 }
 Catalog.EGG_HATCH_MINUTES = 15
 Catalog.ADOPTION_TICKET_STREAK_DAYS = 7
 Catalog.ADOPTION_TICKET_CHANCE_PERCENT = 2
+Catalog.MIN_LIFESPAN_DAYS = 21
+Catalog.MAX_LIFESPAN_DAYS = 24
+Catalog.OLD_AGE_BONUS_FOOD_COUNT = 3
 Catalog.MAX_MEMORIAL_ENTRIES = 30
 Catalog.MAX_ACTIVITY_LOG_ENTRIES = 40
 
-Catalog.SPECIES_ORDER = { "dog", "cat", "chicken", "frog", "axolotl", "squirrel", "dragon", "owl", "snake", "hamster", "shrimp", "lobster" }
+Catalog.SPECIES_ORDER = { "dog", "cat", "chicken", "frog", "axolotl", "squirrel", "dragon", "owl", "snake", "hamster", "shrimp", "lobster", "pony", "rabbit", "lion" }
 
 Catalog.VALID_SPECIES = {
     dog = true,
@@ -34,6 +37,9 @@ Catalog.VALID_SPECIES = {
     hamster = true,
     shrimp = true,
     lobster = true,
+    pony = true,
+    rabbit = true,
+    lion = true,
 }
 
 Catalog.FOOD_ORDER = { "apple", "onigiri", "burger", "ramen", "icecream", "cake", "tea", "golden_candy" }

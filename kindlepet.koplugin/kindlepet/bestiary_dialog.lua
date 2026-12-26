@@ -103,6 +103,11 @@ function BestiaryDialog:getDeathReasonLabel(entry, lang)
     local reason = entry and entry.death_reason
     if entry and entry.is_current and reason == "alive" then
         return t(lang, "death_reason_alive")
+    elseif reason == "old_age" then
+        if entry.perfect_care then
+            return t(lang, "death_reason_old_age_perfect")
+        end
+        return t(lang, "death_reason_old_age")
     elseif reason == "neglect" then
         return t(lang, "death_reason_neglect")
     elseif reason == "reset" then
@@ -115,6 +120,8 @@ function BestiaryDialog:getStatusIcon(entry)
     local reason = entry and entry.death_reason
     if entry and entry.is_current and reason == "alive" then
         return "badge_heart.png"
+    elseif reason == "old_age" then
+        return "icon_crown.png"
     elseif reason == "reset" then
         return "icon_reset.png"
     elseif reason == "neglect" then
@@ -284,6 +291,8 @@ function BestiaryDialog:buildEntryCard(entry, card_w, card_h)
     local title_text = entry.name or "Mochi"
     if entry.is_current then
         title_text = title_text .. " • " .. t(lang, "pet_status_current")
+    elseif entry.death_reason == "old_age" then
+        title_text = title_text .. " ★"
     end
     local sub_text = string.format("%s (%s) • %d d • %d min", sp_label, st_label, entry.age_days or 0, entry.reading_minutes or 0)
 

@@ -1,7 +1,21 @@
+local Blitbuffer = require("ffi/blitbuffer")
+local Button = require("ui/widget/button")
+local CenterContainer = require("ui/widget/container/centercontainer")
+local Device = require("device")
+local Font = require("ui/font")
+local FrameContainer = require("ui/widget/container/framecontainer")
+local Geom = require("ui/geometry")
+local HorizontalGroup = require("ui/widget/horizontalgroup")
+local HorizontalSpan = require("ui/widget/horizontalspan")
 local InfoMessage = require("ui/widget/infomessage")
 local InputDialog = require("ui/widget/inputdialog")
+local Size = require("ui/size")
 local TextViewer = require("ui/widget/textviewer")
+local TextWidget = require("ui/widget/textwidget")
 local UIManager = require("ui/uimanager")
+local VerticalGroup = require("ui/widget/verticalgroup")
+local VerticalSpan = require("ui/widget/verticalspan")
+local Screen = Device.screen
 
 local ConfirmDialog = require("kindlepet/confirm_dialog")
 local Engine = require("kindlepet/engine")
@@ -9,6 +23,7 @@ local GoalPickerDialog = require("kindlepet/goal_picker_dialog")
 local I18n = require("kindlepet/i18n")
 local MemorialDialog = require("kindlepet/memorial_dialog")
 local SettingsMenuDialog = require("kindlepet/settings_menu_dialog")
+local UIHelpers = require("kindlepet/ui_helpers")
 
 local SettingsDialogs = {}
 
@@ -151,12 +166,31 @@ function SettingsDialogs.showGeneralSettings(screen)
         and t(lang, "source_statistics")
         or t(lang, "source_session")
 
+    local goal_min = screen.state.settings.daily_goal_minutes or 30
+    local is_goal_locked = (screen.state.pet and screen.state.pet.stage ~= "egg")
     local items = {
         {
             icon = "icon_goal.png",
-            text = t(lang, "setting_goal", screen.state.settings.daily_goal_minutes or 30),
+            text = is_goal_locked and t(lang, "setting_goal_locked", goal_min) or t(lang, "setting_goal", goal_min),
             callback = function()
-                SettingsDialogs.showGoalSpinDialog(screen)
+                if is_goal_locked then
+                    UIManager:show(ConfirmDialog:new{
+                        title = t(lang, "setting_goal_title"),
+                        text = t(lang, "setting_goal_locked_info", goal_min),
+                        ok_text = t(lang, "btn_ok"),
+                        cancel_text = nil,
+                        single_button = true,
+                        icon_file = screen.sprite_dir .. "icon_goal.png",
+                        target_dimen = screen.stage_inner_box and screen.stage_inner_box.dimen,
+                        ok_callback = function()
+                            if screen.is_open then
+                                SettingsDialogs.showGeneralSettings(screen)
+                            end
+                        end,
+                    })
+                else
+                    SettingsDialogs.showGoalSpinDialog(screen)
+                end
             end,
         },
         {
@@ -350,6 +384,7 @@ function SettingsDialogs.showNameDialog(screen, is_hatching, chosen_species)
     local lang = screen:getLang()
     local t = I18n.t
     local initial_input = is_hatching and "" or (screen.state.pet.name or "")
+    local selected_goal = screen.state.settings.daily_goal_minutes or 30
     local confirmed = false
     local dlg
     dlg = InputDialog:new{
@@ -384,7 +419,7 @@ function SettingsDialogs.showNameDialog(screen, is_hatching, chosen_species)
                         UIManager:close(dlg)
                         screen:mutateAndRefresh(function(state, now)
                             if is_hatching and state.pet.stage == "egg" then
-                                local res = Engine.hatchEgg(state, entered, now, chosen_species)
+                                local res = Engine.hatchEgg(state, entered, now, chosen_species, selected_goal)
                                 if res.ok then
                                     local sp_name = t(lang, Engine.getSpeciesLabelKey(res.species))
                                     return t(lang, "msg_hatched", res.name, sp_name), "happy_talk", "joy"
@@ -400,6 +435,83 @@ function SettingsDialogs.showNameDialog(screen, is_hatching, chosen_species)
             },
         },
     }
+
+    if is_hatching then
+        local avail_w = dlg:getAddedWidgetAvailableWidth()
+        local gap = Size.padding.small
+        local val_w = math.max(Screen:scaleBySize(78), math.floor(avail_w * 0.28))
+        local step_w = math.max(Screen:scaleBySize(34), math.floor((avail_w - val_w - gap * 4) / 4))
+        local row_h = Screen:scaleBySize(36)
+        local border = UIHelpers.STYLE.card_border
+
+        local val_tw = TextWidget:new{
+            text = string.format("%d min", selected_goal),
+            face = Font:getFace("smallinfofont", 15),
+            bold = true,
+            fgcolor = Blitbuffer.COLOR_BLACK,
+            bgcolor = Blitbuffer.COLOR_WHITE,
+            max_width = val_w - Size.padding.small * 2 - border * 2,
+        }
+        local val_box = FrameContainer:new{
+            width = val_w,
+            height = row_h,
+            background = Blitbuffer.COLOR_WHITE,
+            color = Blitbuffer.COLOR_BLACK,
+            bordersize = border,
+            radius = UIHelpers.STYLE.card_radius,
+            padding = 0,
+            CenterContainer:new{
+                dimen = Geom:new{ w = val_w - border * 2, h = row_h - border * 2 },
+                val_tw,
+            },
+        }
+        local function makeStepBtn(delta)
+            local lbl = (delta > 0) and ("+" .. tostring(delta)) or tostring(delta)
+            return Button:new{
+                text = lbl,
+                width = step_w,
+                bordersize = border,
+                radius = UIHelpers.STYLE.card_radius,
+                padding_v = Size.padding.small,
+                text_font_size = 14,
+                show_parent = dlg,
+                callback = function()
+                    selected_goal = math.max(5, math.min(240, selected_goal + delta))
+                    val_tw:setText(string.format("%d min", selected_goal))
+                    UIManager:setDirty(dlg, "ui")
+                end,
+            }
+        end
+        local goal_row = HorizontalGroup:new{
+            align = "center",
+            makeStepBtn(-15),
+            HorizontalSpan:new{ width = gap },
+            makeStepBtn(-5),
+            HorizontalSpan:new{ width = gap },
+            val_box,
+            HorizontalSpan:new{ width = gap },
+            makeStepBtn(5),
+            HorizontalSpan:new{ width = gap },
+            makeStepBtn(15),
+        }
+        local goal_widget = VerticalGroup:new{
+            align = "center",
+            VerticalSpan:new{ width = Size.padding.small },
+            TextWidget:new{
+                text = t(lang, "hatch_goal_label"),
+                face = Font:getFace("smallinfofont", 14),
+                bold = true,
+                fgcolor = Blitbuffer.COLOR_BLACK,
+                bgcolor = Blitbuffer.COLOR_WHITE,
+                max_width = avail_w,
+            },
+            VerticalSpan:new{ width = Size.padding.small },
+            goal_row,
+            VerticalSpan:new{ width = Size.padding.small },
+        }
+        dlg:addWidget(goal_widget, false, true)
+    end
+
     UIManager:show(dlg)
     dlg:onShowKeyboard()
 end
